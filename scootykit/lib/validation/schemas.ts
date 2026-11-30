@@ -44,7 +44,7 @@ export const cartLineSchema = z.object({
 });
 
 export const placeOrderSchema = checkoutFormSchema.extend({
-  idempotency_key: z.string().min(16).max(100),
+  idempotency_key: z.uuid(),
   items: z.array(cartLineSchema).min(1, "Your cart is empty").max(50),
 });
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;

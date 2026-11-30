@@ -1,0 +1,2 @@
+-- Read-only: run before setup, expected result: 0 matching tables.
+SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('categories', 'products', 'product_images', 'product_specifications', 'product_sourcing', 'profiles', 'addresses', 'admin_users', 'store_settings', 'delivery_zones', 'coupons', 'orders', 'order_items', 'order_status_history', 'coupon_redemptions', 'carts', 'cart_items', 'wishlists', 'reviews', 'newsletter_subscribers', 'contact_messages', 'rate_limits') ORDER BY table_name;

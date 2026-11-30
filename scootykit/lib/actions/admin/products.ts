@@ -151,22 +151,6 @@ export async function setProductStatus(productId: string, status: "draft" | "act
   return { ok: true, message: status === "archived" ? "Product archived." : status === "active" ? "Product published." : "Moved to drafts." };
 }
 
-/** Hard delete. Order history is preserved via order_items snapshots (product_id → null). */
-export async function deleteProduct(productId: string, redirectTo?: string): Promise<ActionResult> {
-  const auth = await assertAdmin();
-  if ("error" in auth) return { ok: false, error: auth.error };
-  if (!z.uuid().safeParse(productId).success) return { ok: false, error: "Invalid product." };
-  const supabase = await createClient();
-  const { data: imgs } = await supabase.from("product_images").select("storage_path").eq("product_id", productId);
-  const { error } = await supabase.from("products").delete().eq("id", productId);
-  if (error) return { ok: false, error: "Couldn't delete the product." };
-  await removeStorageObjects(supabase, (imgs ?? []).map((i) => i.storage_path).filter(Boolean) as string[]);
-  refreshStorefront();
-  revalidatePath("/admin/products");
-  if (redirectTo === "/admin/products") redirect("/admin/products?deleted=1");
-  return { ok: true, message: "Product deleted." };
-}
-
 export async function updateStock(productId: string, stock: number): Promise<ActionResult> {
   const auth = await assertAdmin();
   if ("error" in auth) return { ok: false, error: auth.error };

@@ -6,7 +6,7 @@ import { ProductForm } from "@/components/admin/product-form";
 import { ActionButton } from "@/components/admin/row-actions";
 import { AdminHeader } from "@/components/admin/ui";
 import { Alert, Badge } from "@/components/ui/misc";
-import { deleteProduct, setProductStatus } from "@/lib/actions/admin/products";
+import { setProductStatus } from "@/lib/actions/admin/products";
 import { getAdminCategories, getAdminProduct } from "@/lib/data/admin";
 import { firstParam } from "@/lib/utils";
 
@@ -42,12 +42,6 @@ export default async function EditProductPage({ params, searchParams }: PageProp
             ) : (
               <ActionButton action={setProductStatus.bind(null, product.id, "draft")} label="Restore to drafts" />
             )}
-            <ActionButton
-              action={deleteProduct.bind(null, product.id, "/admin/products")}
-              label="Delete"
-              variant="danger"
-              confirmText="Permanently delete this product and its images? Past orders keep their item snapshots. This cannot be undone."
-            />
           </>
         }
       />

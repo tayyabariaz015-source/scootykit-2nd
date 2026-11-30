@@ -20,6 +20,7 @@ export function orderErrorMessage(raw: string | undefined | null): string {
     COUPON_USAGE_LIMIT: "That coupon has reached its usage limit.",
     COUPON_MIN_ORDER: "Your order doesn't meet the minimum amount for this coupon.",
     COUPON_CUSTOMER_LIMIT: "You've already used this coupon.",
+    INVALID_IDEMPOTENCY_REUSE: "This checkout attempt was already used with different details. Please review your order before submitting again.",
     INVALID_REQUEST: "Something went wrong. Please refresh the page and try again.",
   };
   return map[msg] ?? "We couldn't place your order. Please try again in a moment.";

@@ -67,7 +67,7 @@ proxy.ts              session refresh + optimistic protection of /account and /a
    npx supabase db push
    ```
    or paste these files into **SQL Editor** one by one:
-   `supabase/migrations/20261119000001_schema.sql` → `…02_security.sql` → `…03_functions.sql`
+   `supabase/migrations/20261119000001_schema.sql` → `…02_security.sql` → `…03_functions.sql` → `…04_explicit_grants.sql`
 3. **Run the seed:** paste `supabase/seed.sql` into the SQL Editor (safe to re-run). This creates the 27 categories, the settings row and a **placeholder** Rs. 250 nationwide delivery zone.
 4. **Auth → URL Configuration**
    - Site URL: `https://your-domain.pk`

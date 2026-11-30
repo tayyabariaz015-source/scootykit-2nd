@@ -174,6 +174,8 @@ set search_path = public
 as $$
 declare
   v_existing      record;
+  v_request_hash  text;
+  v_normal_items  jsonb;
   s               public.store_settings%rowtype;
   v_item          record;
   v_product       record;
@@ -194,16 +196,41 @@ declare
   v_province      text := trim(p_customer ->> 'province');
   v_city          text := trim(p_customer ->> 'city');
 begin
-  if p_idempotency_key is null or char_length(p_idempotency_key) < 16 then
+  if p_idempotency_key is null or char_length(p_idempotency_key) not between 16 and 100 then
     raise exception 'INVALID_REQUEST';
   end if;
+
+  if p_items is null or jsonb_typeof(p_items) is distinct from 'array' then
+    raise exception 'EMPTY_CART';
+  end if;
+  if jsonb_array_length(p_items) = 0 then raise exception 'EMPTY_CART'; end if;
+  if jsonb_array_length(p_items) > 50 then raise exception 'TOO_MANY_ITEMS'; end if;
+  if exists (select 1 from jsonb_array_elements(p_items) e
+    where jsonb_typeof(e) is distinct from 'object'
+      or coalesce(e->>'quantity','') !~ '^(?:[1-9]|[1-4][0-9]|50)$'
+      or coalesce(e->>'product_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') then
+    raise exception 'INVALID_QUANTITY';
+  end if;
+  if p_customer is null or jsonb_typeof(p_customer) is distinct from 'object' then
+    raise exception 'INVALID_REQUEST';
+  end if;
+  select jsonb_agg(to_jsonb(x) order by x.product_id) into v_normal_items
+  from (select (e->>'product_id')::uuid as product_id, sum((e->>'quantity')::int) as quantity
+        from jsonb_array_elements(p_items) e group by 1) x;
+  v_request_hash := encode(sha256(convert_to(jsonb_build_object(
+    'user', p_user_id, 'customer', p_customer, 'items', v_normal_items,
+    'payment', p_payment_method, 'coupon', nullif(upper(trim(p_coupon_code)), '')
+  )::text, 'UTF8')), 'hex');
 
   -- Serialise concurrent submissions of the same checkout attempt.
   perform pg_advisory_xact_lock(hashtext('order:' || p_idempotency_key));
 
-  select order_number, access_token into v_existing
+  select order_number, access_token, request_hash into v_existing
   from public.orders where idempotency_key = p_idempotency_key;
   if found then
+    if v_existing.request_hash is distinct from v_request_hash then
+      raise exception 'INVALID_IDEMPOTENCY_REUSE';
+    end if;
     return jsonb_build_object(
       'order_number', v_existing.order_number,
       'access_token', v_existing.access_token,
@@ -295,16 +322,18 @@ begin
     v_discount := v_coupon.discount;
   end if;
 
+  -- Serialize order number allocation (random suffix retained for tracking format).
+  perform pg_advisory_xact_lock(hashtext('scootykit:order-number'));
   v_order_number := public.generate_order_number();
 
   insert into public.orders (
-    order_number, idempotency_key, user_id,
+    order_number, idempotency_key, request_hash, user_id,
     customer_name, phone, email, province, city, address, notes,
     payment_method, payment_status, status,
     subtotal, delivery_charge, discount, total,
     coupon_id, coupon_code
   ) values (
-    v_order_number, p_idempotency_key, p_user_id,
+    v_order_number, p_idempotency_key, v_request_hash, p_user_id,
     trim(p_customer ->> 'full_name'), v_phone, nullif(trim(p_customer ->> 'email'), ''),
     v_province, v_city, trim(p_customer ->> 'address'), nullif(trim(p_customer ->> 'notes'), ''),
     p_payment_method, v_payment_status, 'pending',
