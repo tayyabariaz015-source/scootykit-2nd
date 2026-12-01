@@ -5,6 +5,8 @@
 
 create extension if not exists pgcrypto;
 create extension if not exists pg_trgm;
+-- Supabase often installs pg_trgm in the extensions schema.
+set search_path = public, extensions, pg_catalog;
 
 -- ---------------------------------------------------------------------
 -- Shared helpers
@@ -297,6 +299,7 @@ create table public.orders (
   -- Secret used in the confirmation URL. Knowing the order number alone is not enough.
   access_token       uuid not null default gen_random_uuid(),
   idempotency_key    text not null unique check (char_length(idempotency_key) between 16 and 100),
+  request_hash       text not null,
   user_id            uuid references auth.users(id) on delete set null,
   customer_name      text not null check (char_length(customer_name) between 2 and 120),
   phone              text not null check (phone ~ '^03[0-9]{9}$'),
@@ -451,3 +454,5 @@ create table public.rate_limits (
   window_start  timestamptz not null default now(),
   count         integer not null default 0
 );
+
+reset search_path;

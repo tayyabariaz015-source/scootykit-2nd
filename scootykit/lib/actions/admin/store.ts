@@ -130,7 +130,8 @@ export async function updateOrder(_prev: ActionResult | null, formData: FormData
   }
   const notes = formData.get("admin_notes");
   if (typeof notes === "string") {
-    await supabase.from("orders").update({ admin_notes: notes.trim().slice(0, 2000) || null }).eq("id", v.order_id);
+    const { error: notesError } = await supabase.from("orders").update({ admin_notes: notes.trim().slice(0, 2000) || null }).eq("id", v.order_id);
+    if (notesError) return { ok: false, error: "Status saved, but internal notes could not be saved." };
   }
   refresh();
   revalidatePath(`/admin/orders/${v.order_id}`);

@@ -1,4 +1,6 @@
 import "server-only";
+import { requireAdmin } from "@/lib/auth/session";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { escapeLike, toNullableNumber, toNumber } from "@/lib/utils";
 import { mapOrder } from "./account";
@@ -194,7 +196,8 @@ export async function getRecentOrders(limit = 6) {
 }
 
 export async function getAdminOrder(id: string): Promise<Order | null> {
-  const supabase = await createClient();
+  await requireAdmin();
+  const supabase = createAdminClient();
   const { data } = await supabase
     .from("orders")
     .select("*, items:order_items(*), history:order_status_history(id,status,payment_status,note,created_at)")

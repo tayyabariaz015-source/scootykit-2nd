@@ -65,13 +65,22 @@ end $$;
 
 -- idempotency: same key returns same order, no second stock decrement
 insert into results values ('order1b', public.create_order(
-  'idem-key-0000000001', null,
+  'idem-key-0000000001', '00000000-0000-0000-0000-00000000000b',
   '{"full_name":"Ayesha Khan","phone":"03001234567","province":"Punjab","city":"Lahore","address":"House 12, Street 4, Model Town"}',
-  '[{"product_id":"10000000-0000-0000-0000-000000000001","quantity":1}]', 'cod', null));
+  '[{"product_id":"10000000-0000-0000-0000-000000000001","quantity":2}]', 'cod', 'WELCOME10'));
 do $$ begin
   assert (select v->>'order_number' from results where k='order1b') = (select v->>'order_number' from results where k='order1'), 'idempotent';
   assert (select (v->>'duplicate')::boolean from results where k='order1b'), 'flagged duplicate';
   assert (select stock from products where slug='test-helmet') = 3, 'no double decrement';
+end $$;
+
+-- Reusing the same key for different details must never disclose another order token.
+do $$ begin
+  perform public.create_order('idem-key-0000000001', null,
+    '{"full_name":"Ayesha Khan","phone":"03001234567","province":"Punjab","city":"Lahore","address":"House 12, Street 4, Model Town"}',
+    '[{"product_id":"10000000-0000-0000-0000-000000000001","quantity":1}]', 'cod', null);
+  raise exception 'should fail';
+exception when others then assert sqlerrm = 'INVALID_IDEMPOTENCY_REUSE', sqlerrm;
 end $$;
 
 -- per-customer coupon limit
@@ -170,9 +179,9 @@ end $$;
 set role anon;
 do $$ begin
   assert (select count(*) from products) = 2, 'anon sees only active products';
-  assert (select count(*) from orders) = 0, 'anon sees no orders';
-  assert (select count(*) from coupons) = 0, 'anon sees no coupons';
-  assert (select count(*) from product_sourcing) = 0, 'anon sees no sourcing';
+  assert not has_table_privilege('public.orders','SELECT'), 'anon cannot read orders';
+  assert not has_table_privilege('public.coupons','SELECT'), 'anon cannot read coupons';
+  assert not has_table_privilege('public.product_sourcing','SELECT'), 'anon cannot read sourcing';
 end $$;
 do $$ begin
   perform public.create_order('idem-key-0000000008', null, '{}', '[]', 'cod', null);
@@ -180,8 +189,7 @@ do $$ begin
 exception when insufficient_privilege then null;
 end $$;
 do $$ begin
-  update products set price = 1 where slug = 'test-helmet';
-  assert (select price from products where slug = 'test-helmet') = 3500, 'anon cannot change price';
+  assert not has_table_privilege('public.products','UPDATE'), 'anon cannot change price';
 end $$;
 reset role;
 
@@ -198,8 +206,8 @@ do $$ begin
 exception when others then assert sqlerrm = 'FORBIDDEN', sqlerrm;
 end $$;
 do $$ begin
-  update orders set total = 1;
-  assert (select total from orders limit 1) <> 1, 'customer cannot edit order';
+  assert not has_column_privilege('public.orders','total','UPDATE'), 'customer cannot edit total';
+  assert not has_column_privilege('public.orders','admin_notes','SELECT'), 'customer cannot read internal notes';
   insert into admin_users (user_id) values ('00000000-0000-0000-0000-00000000000b');
   raise exception 'should fail';
 exception when insufficient_privilege then null;

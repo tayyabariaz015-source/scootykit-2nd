@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Banknote, Building2, Lock, ShoppingBag, Tag, X } from "lucide-react";
@@ -32,11 +32,7 @@ export interface PaymentOptions {
   bankTransfer: boolean;
 }
 
-function newKey() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
-}
+
 
 export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults; payment: PaymentOptions }) {
   const router = useRouter();
@@ -47,7 +43,7 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
   const [quoting, setQuoting] = useState(false);
   const [placed, setPlaced] = useState(false);
-  const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
+  const attempt = useRef<{ hash: string; key: string } | null>(null);
 
   const defaultAddress = defaults.addresses.find((a) => a.is_default) ?? defaults.addresses[0];
   const form = useForm<CheckoutFormValues>({
@@ -112,10 +108,23 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
 
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
-    // Same key for retries of one attempt → the server never creates a duplicate order.
-    const key = idempotencyKey ?? newKey();
-    setIdempotencyKey(key);
-    const res = await placeOrder({ ...values, items, idempotency_key: key });
+    // Keep only a digest and UUID in session storage, never the customer payload.
+    const payload = { ...values, items };
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (b) => b.toString(16).padStart(2, "0")).join("");
+    const storageKey = "scootykit-checkout-attempt-v1";
+    let previous = attempt.current;
+    try { previous = previous ?? JSON.parse(sessionStorage.getItem(storageKey) || "null"); } catch { /* storage may be blocked */ }
+    const key = previous?.hash === hash && typeof previous.key === "string" ? previous.key : crypto.randomUUID();
+    attempt.current = { hash, key };
+    try { sessionStorage.setItem(storageKey, JSON.stringify(attempt.current)); } catch { /* retain in memory */ }
+    let res: Awaited<ReturnType<typeof placeOrder>>;
+    try {
+      res = await placeOrder({ ...payload, idempotency_key: key });
+    } catch {
+      setServerError("Could not confirm the order. Retry the same details to check safely.");
+      return;
+    }
     if (!res.ok) {
       setServerError(res.error);
       if (res.fieldErrors) {
@@ -123,10 +132,10 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
           if (v?.[0] && k in values) form.setError(k as keyof CheckoutFormValues, { message: v[0] });
         }
       }
-      // A failed order was not created; a fresh key lets the corrected attempt go through.
-      setIdempotencyKey(null);
       return;
     }
+    attempt.current = null;
+    try { sessionStorage.removeItem(storageKey); } catch { /* storage may be blocked */ }
     setPlaced(true);
     clearCart();
     couponStore.set("");

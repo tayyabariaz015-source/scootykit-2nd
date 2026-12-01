@@ -14,8 +14,7 @@ export async function getClientIp(): Promise<string> {
 
 /**
  * Postgres-backed fixed-window rate limit (works across serverless instances).
- * Fails OPEN if the limiter itself errors so a DB hiccup doesn't block sales,
- * but logs loudly.
+ * Fails closed when the configured database limiter errors.
  */
 export async function rateLimit(bucket: string, max: number, windowSeconds: number): Promise<boolean> {
   if (!isServiceRoleConfigured()) return true;
@@ -27,7 +26,7 @@ export async function rateLimit(bucket: string, max: number, windowSeconds: numb
   });
   if (error) {
     console.error("[rate-limit]", error);
-    return true;
+    return false;
   }
   return data === true;
 }
