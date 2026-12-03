@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { submitKeepingValues } from "@/lib/client/form-submit";
 import { saveProduct } from "@/lib/actions/admin/products";
 import { slugify } from "@/lib/commerce/slug";
 import { formatPKR } from "@/lib/commerce/format";
@@ -27,7 +28,7 @@ export function ProductForm({ product, categories }: { product: AdminProductDeta
   const margin = sell > 0 && cost ? sell - Number(cost) : null;
 
   return (
-    <form action={formAction} className="grid gap-6 xl:grid-cols-[1fr_340px]" noValidate>
+    <form action={formAction} onSubmit={submitKeepingValues(formAction)} className="grid gap-6 xl:grid-cols-[1fr_340px]" noValidate>
       <div className="space-y-6">
         <FormMessage state={state} />
         <Panel title="Basic information">

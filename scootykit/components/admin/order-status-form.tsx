@@ -1,5 +1,6 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { submitKeepingValues } from "@/lib/client/form-submit";
 import { updateOrder } from "@/lib/actions/admin/store";
 import { ORDER_STATUSES, ORDER_STATUS_LABEL, PAYMENT_STATUSES, PAYMENT_STATUS_LABEL } from "@/lib/commerce/status";
 import { Button } from "@/components/ui/button";
@@ -11,8 +12,15 @@ export function OrderStatusForm({ order }: { order: Order }) {
   const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(updateOrder, null);
   const [status, setStatus] = useState(order.status);
   const locked = order.status === "cancelled";
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // The note belongs to the update just saved; don't add it to the history twice.
+  useEffect(() => {
+    const note = formRef.current?.elements.namedItem("note");
+    if (state?.ok && note instanceof HTMLTextAreaElement) note.value = "";
+  }, [state]);
   return (
-    <form action={formAction} className="space-y-4">
+    <form ref={formRef} action={formAction} onSubmit={submitKeepingValues(formAction)} className="space-y-4">
       <input type="hidden" name="order_id" value={order.id} />
       <FormMessage state={state} />
       <Field label="Order status" htmlFor="status">

@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { submitKeepingValues } from "@/lib/client/form-submit";
 import { saveCategory } from "@/lib/actions/admin/store";
 import { slugify } from "@/lib/commerce/slug";
 import { Button } from "@/components/ui/button";
@@ -15,9 +16,19 @@ export function CategoryForm({ category }: { category: Category | null }) {
   const [slug, setSlug] = useState(category?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(category));
   const [icon, setIcon] = useState(category?.icon ?? "package");
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Clear one-off choices after a save so the next save doesn't repeat them.
+  useEffect(() => {
+    if (!state?.ok) return;
+    const image = formRef.current?.elements.namedItem("image");
+    if (image instanceof HTMLInputElement) image.value = "";
+    const remove = formRef.current?.elements.namedItem("remove_image");
+    if (remove instanceof HTMLInputElement) remove.checked = false;
+  }, [state]);
 
   return (
-    <form action={formAction} className="grid gap-6 xl:grid-cols-[1fr_320px]" noValidate>
+    <form ref={formRef} action={formAction} onSubmit={submitKeepingValues(formAction)} className="grid gap-6 xl:grid-cols-[1fr_320px]" noValidate>
       <div className="space-y-6">
         <FormMessage state={state} />
         <Panel title="Category details">

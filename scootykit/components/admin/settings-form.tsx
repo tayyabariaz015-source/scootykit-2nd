@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import { submitKeepingValues } from "@/lib/client/form-submit";
 import { saveSettings } from "@/lib/actions/admin/store";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Textarea } from "@/components/ui/field";
@@ -11,7 +12,7 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
   const err = (k: string) => (state && !state.ok ? state.fieldErrors?.[k]?.[0] : undefined);
   const v = (k: keyof StoreSettings) => (settings[k] ?? "") as string;
   return (
-    <form action={formAction} noValidate className="max-w-4xl space-y-6">
+    <form action={formAction} onSubmit={submitKeepingValues(formAction)} noValidate className="max-w-4xl space-y-6">
       <FormMessage state={state} />
       <Panel title="Announcement bar">
         <div className="grid gap-4">

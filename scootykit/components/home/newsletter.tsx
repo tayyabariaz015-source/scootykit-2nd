@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { Mail } from "lucide-react";
+import { submitKeepingValues } from "@/lib/client/form-submit";
 import { subscribeNewsletter } from "@/lib/actions/engagement";
 import { Button } from "@/components/ui/button";
 
@@ -26,7 +27,7 @@ export function Newsletter() {
               {state.message}
             </p>
           ) : (
-            <form action={action} className="mt-6 flex flex-col gap-2.5 sm:flex-row" noValidate>
+            <form action={action} onSubmit={submitKeepingValues(action)} className="mt-6 flex flex-col gap-2.5 sm:flex-row" noValidate>
               <label htmlFor="newsletter-email" className="sr-only">
                 Email address
               </label>
