@@ -166,12 +166,12 @@ export function ProductForm({ product, categories }: { product: AdminProductDeta
             </Field>
             {product?.sourcing?.supplier_image_urls?.length ? (
               <div className="text-xs text-muted">
-                <p className="font-semibold text-navy-900">Supplier image references ({product.sourcing.supplier_image_urls.length})</p>
+                <p className="font-semibold text-ink">Supplier image references ({product.sourcing.supplier_image_urls.length})</p>
                 <p className="mt-1">For reference only. Upload images you own or have permission to use.</p>
                 <ul className="mt-1.5 space-y-1">
                   {product.sourcing.supplier_image_urls.slice(0, 5).map((u) => (
                     <li key={u} className="truncate">
-                      <a href={u} target="_blank" rel="noopener noreferrer nofollow" className="text-coral-600 hover:underline">
+                      <a href={u} target="_blank" rel="noopener noreferrer nofollow" className="text-purple-900 hover:underline">
                         {u}
                       </a>
                     </li>

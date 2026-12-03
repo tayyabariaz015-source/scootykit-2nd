@@ -205,6 +205,9 @@ export const getBestSellers = (limit = 8) =>
 export const getNewArrivals = (limit = 8) =>
   rail((q) => q.order("published_at", { ascending: false, nullsFirst: false }), limit);
 
+export const getOnSaleProducts = (limit = 8) =>
+  rail((q) => q.not("sale_price", "is", null).order("published_at", { ascending: false, nullsFirst: false }), limit);
+
 export const getProductsInCategory = (categoryId: string, limit = 4) =>
   rail((q) => q.eq("category_id", categoryId).order("units_sold", { ascending: false }).order("published_at", { ascending: false }), limit);
 

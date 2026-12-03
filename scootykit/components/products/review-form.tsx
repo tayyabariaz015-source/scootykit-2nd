@@ -26,7 +26,7 @@ export function ReviewForm({ productId, productSlug }: { productId: string; prod
     return (
       <p className="text-sm text-muted">
         Bought this product?{" "}
-        <Link href={`/login?next=/product/${productSlug}`} className="font-semibold text-coral-600 hover:underline">
+        <Link href={`/login?next=/product/${productSlug}`} className="font-semibold text-purple-900 hover:underline">
           Sign in
         </Link>{" "}
         to write a review.
@@ -45,7 +45,7 @@ export function ReviewForm({ productId, productSlug }: { productId: string; prod
   return (
     <form
       noValidate
-      className="space-y-4 rounded-2xl border border-line p-5"
+      className="space-y-4 rounded-2xl border border-line bg-card p-5"
       onSubmit={form.handleSubmit(async (values) => {
         const res = await submitReview(values);
         setResult(res.ok ? { ok: true, text: res.message ?? "Thanks!" } : { ok: false, text: res.error });
@@ -57,11 +57,11 @@ export function ReviewForm({ productId, productSlug }: { productId: string; prod
         name="rating"
         render={({ field }) => (
           <fieldset>
-            <legend className="mb-1.5 text-sm font-semibold">Your rating</legend>
+            <legend className="mb-1.5 text-sm font-semibold text-ink">Your rating</legend>
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
                 <button key={n} type="button" onClick={() => field.onChange(n)} aria-label={`${n} star${n > 1 ? "s" : ""}`} aria-pressed={field.value === n} className="rounded p-0.5">
-                  <Star className={cn("h-7 w-7", n <= field.value ? "fill-amber-400 text-amber-400" : "text-slate-300")} />
+                  <Star className={cn("h-7 w-7", n <= field.value ? "fill-amber-400 text-amber-400" : "text-line-strong")} />
                 </button>
               ))}
             </div>

@@ -29,7 +29,9 @@ export function PopularAccessoriesTabs({ tabs }: { tabs: AccessoryTab[] }) {
             onClick={() => setActive(t.slug)}
             className={cn(
               "flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors",
-              t.slug === current.slug ? "border-navy-900 bg-navy-900 text-white" : "border-line bg-white text-navy-800 hover:border-navy-900/30",
+              t.slug === current.slug
+                ? "border-purple-900 bg-purple-900 text-lime-400 shadow-xs"
+                : "border-line bg-card text-ink hover:border-purple-600/40 hover:bg-surface",
             )}
           >
             <CategoryIcon name={t.icon} className="h-4 w-4" />

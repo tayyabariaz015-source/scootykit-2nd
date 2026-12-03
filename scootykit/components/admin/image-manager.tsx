@@ -47,7 +47,7 @@ export function ImageManager({ productId, images }: { productId: string; images:
           <li key={img.id} className="overflow-hidden rounded-xl border border-line">
             <div className="relative aspect-square bg-surface">
               <Image src={img.url} alt={img.alt} fill sizes="240px" className="object-cover" />
-              {i === 0 && <span className="absolute left-2 top-2 rounded-md bg-navy-900 px-2 py-0.5 text-[11px] font-bold text-white">Main</span>}
+              {i === 0 && <span className="absolute left-2 top-2 rounded-md bg-purple-900 px-2 py-0.5 text-[11px] font-bold text-white">Main</span>}
             </div>
             <div className="space-y-2 p-2.5">
               <Input aria-label="Alt text" placeholder="Alt text" value={img.alt} onChange={(e) => setItems((xs) => xs.map((x) => (x.id === img.id ? { ...x, alt: e.target.value } : x)))} className="h-9 text-sm" />
@@ -97,9 +97,9 @@ export function ImageManager({ productId, images }: { productId: string; images:
       )}
       <form action={formAction} className="mt-5 space-y-3 rounded-xl border border-dashed border-line bg-surface/60 p-4">
         <label htmlFor="images" className="flex items-center gap-2 text-sm font-semibold">
-          <ImagePlus className="h-4.5 w-4.5 text-coral-500" /> Upload images
+          <ImagePlus className="h-4.5 w-4.5 text-purple-600" /> Upload images
         </label>
-        <input ref={fileRef} id="images" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white" />
+        <input ref={fileRef} id="images" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-purple-900 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white" />
         <p className="text-xs text-muted">JPG, PNG, WebP or AVIF · max 5 MB each · square images (1:1) look best. Only upload images you own or have rights to use.</p>
         <Button type="submit" size="sm" loading={uploading}>
           Upload

@@ -19,7 +19,7 @@ export default async function MessagesPage() {
       ) : (
         <ul className="space-y-3">
           {messages.map((m) => (
-            <li key={m.id} className={`rounded-2xl border bg-white p-5 ${m.is_read ? "border-line" : "border-coral-200"}`}>
+            <li key={m.id} className={`rounded-2xl border bg-card p-5 ${m.is_read ? "border-line" : "border-purple-200"}`}>
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-semibold">{m.name}</p>
                 {!m.is_read && <Badge tone="coral">New</Badge>}
@@ -39,7 +39,7 @@ export default async function MessagesPage() {
                 )}
               </p>
               {m.subject && <p className="mt-3 font-semibold">{m.subject}</p>}
-              <p className="mt-1 whitespace-pre-line text-sm text-navy-700">{m.message}</p>
+              <p className="mt-1 whitespace-pre-line text-sm text-ink-soft">{m.message}</p>
               <div className="mt-4">
                 <ActionButton action={markMessage.bind(null, m.id, !m.is_read)} label={m.is_read ? "Mark unread" : "Mark as read"} />
               </div>

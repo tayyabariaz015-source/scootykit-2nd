@@ -20,7 +20,7 @@ export function Price({
   const sizes = { sm: "text-[15px]", md: "text-lg", lg: "text-3xl" };
   return (
     <div className={cn("flex flex-wrap items-baseline gap-x-2 gap-y-1", className)}>
-      <span className={cn("font-display font-extrabold text-navy-900", sizes[size])}>{formatPKR(effectivePrice(p))}</span>
+      <span className={cn("font-display font-extrabold text-ink", sizes[size])}>{formatPKR(effectivePrice(p))}</span>
       {onSale && (
         <>
           <span className={cn("text-muted line-through", size === "lg" ? "text-lg" : "text-sm")}>
@@ -28,7 +28,7 @@ export function Price({
             {formatPKR(price)}
           </span>
           {showBadge && (
-            <span className="rounded-md bg-coral-50 px-1.5 py-0.5 text-xs font-bold text-coral-700">-{discountPercent(p)}%</span>
+            <span className="rounded-md bg-lime-400 px-1.5 py-0.5 text-xs font-bold text-ink">-{discountPercent(p)}%</span>
           )}
         </>
       )}

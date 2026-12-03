@@ -26,8 +26,8 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       {passwordUpdated && <Alert tone="success">Your password has been updated.</Alert>}
       <div className="grid gap-3 sm:grid-cols-3">
         {stats.map(({ href, label, value, icon: Icon }) => (
-          <Link key={href} href={href} className="flex items-center gap-4 rounded-2xl border border-line p-5 hover:border-coral-200 hover:shadow-[var(--shadow-card)]">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-coral-50 text-coral-600">
+          <Link key={href} href={href} className="flex items-center gap-4 rounded-2xl border border-line p-5 hover:border-purple-200 hover:shadow-[var(--shadow-card)]">
+            <span className="grid h-11 w-11 place-items-center rounded-xl bg-purple-50 text-purple-900">
               <Icon className="h-5 w-5" />
             </span>
             <span>
@@ -36,8 +36,8 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
             </span>
           </Link>
         ))}
-        <Link href="/wishlist" className="flex items-center gap-4 rounded-2xl border border-line p-5 hover:border-coral-200 hover:shadow-[var(--shadow-card)]">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-coral-50 text-coral-600">
+        <Link href="/wishlist" className="flex items-center gap-4 rounded-2xl border border-line p-5 hover:border-purple-200 hover:shadow-[var(--shadow-card)]">
+          <span className="grid h-11 w-11 place-items-center rounded-xl bg-purple-50 text-purple-900">
             <Heart className="h-5 w-5" />
           </span>
           <span className="text-sm font-semibold">View wishlist</span>
@@ -47,7 +47,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         <div className="mb-4 flex items-end justify-between">
           <h2 className="text-xl font-bold">Recent orders</h2>
           {orders.length > 3 && (
-            <Link href="/account/orders" className="text-sm font-semibold text-coral-600 hover:underline">
+            <Link href="/account/orders" className="text-sm font-semibold text-purple-900 hover:underline">
               View all
             </Link>
           )}

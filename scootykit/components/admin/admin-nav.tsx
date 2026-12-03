@@ -69,7 +69,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     <nav aria-label="Admin" className="space-y-6">
       {GROUPS.map((g) => (
         <div key={g.label}>
-          <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">{g.label}</p>
+          <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-purple-200">{g.label}</p>
           <ul className="space-y-0.5">
             {g.links.map(({ href, label, icon: Icon }) => {
               const active = isActive(pathname, href);
@@ -81,10 +81,10 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                      active ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/5 hover:text-white",
+                      active ? "bg-white/10 text-white" : "text-purple-100 hover:bg-white/5 hover:text-white",
                     )}
                   >
-                    <Icon className={cn("h-4.5 w-4.5", active && "text-coral-500")} />
+                    <Icon className={cn("h-4.5 w-4.5", active && "text-lime-400")} />
                     {label}
                   </Link>
                 </li>
@@ -110,28 +110,28 @@ export function AdminSidebar({ email }: { email: string }) {
     <Link href="/admin" className="flex items-center gap-2.5">
       <LogoMark inverted className="h-8 w-8" />
       <span className="font-display text-lg font-extrabold text-white">
-        Scooty<span className="text-coral-500">Kit</span> <span className="text-xs font-semibold text-slate-400">Admin</span>
+        Scooty<span className="text-lime-400">Kit</span> <span className="text-xs font-semibold text-purple-200">Admin</span>
       </span>
     </Link>
   );
   const footer = (
     <div className="border-t border-white/10 pt-4">
-      <Link href="/" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white">
+      <Link href="/" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-purple-100 hover:bg-white/5 hover:text-white">
         <Store className="h-4 w-4" /> View store
       </Link>
-      <p className="mt-2 truncate px-3 text-xs text-slate-500">{email}</p>
+      <p className="mt-2 truncate px-3 text-xs text-purple-200">{email}</p>
     </div>
   );
 
   return (
     <>
-      <div className="sticky top-0 z-40 flex h-14 items-center justify-between bg-navy-900 px-4 lg:hidden">
+      <div className="sticky top-0 z-40 flex h-14 items-center justify-between bg-purple-950 px-4 lg:hidden">
         {brand}
         <button onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-lg text-white hover:bg-white/10" aria-label="Open admin menu">
           <Menu className="h-5 w-5" />
         </button>
       </div>
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-6 overflow-y-auto bg-navy-900 p-4 lg:flex">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-6 overflow-y-auto bg-purple-950 p-4 lg:flex">
         {brand}
         <div className="flex-1">
           <NavLinks />
@@ -141,7 +141,7 @@ export function AdminSidebar({ email }: { email: string }) {
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
           <button className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} aria-label="Close menu" />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col gap-6 overflow-y-auto bg-navy-900 p-4">
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col gap-6 overflow-y-auto bg-purple-950 p-4">
             <div className="flex items-center justify-between">
               {brand}
               <button onClick={() => setOpen(false)} className="grid h-9 w-9 place-items-center rounded-lg text-white hover:bg-white/10" aria-label="Close menu">

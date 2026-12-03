@@ -35,7 +35,7 @@ export function TrackOrderForm({ initialOrderNumber }: { initialOrderNumber?: st
             setError(res.error);
           }
         })}
-        className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-7"
+        className="rounded-2xl border border-line bg-card p-5 shadow-[var(--shadow-card)] sm:p-7"
       >
         <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-start">
           <Field label="Order number" htmlFor="order_number" error={errors.order_number?.message} required>

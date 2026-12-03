@@ -19,7 +19,7 @@ export default async function RegisterPage() {
       footer={
         <>
           Already have an account?{" "}
-          <Link href="/login" className="font-semibold text-coral-600 hover:underline">
+          <Link href="/login" className="font-semibold text-purple-900 hover:underline">
             Sign in
           </Link>
         </>

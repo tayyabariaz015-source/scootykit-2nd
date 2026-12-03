@@ -58,7 +58,7 @@ export default async function CouponsPage() {
               return (
                 <tr key={c.id}>
                   <Td>
-                    <Link href={`/admin/coupons/${c.id}`} className="font-mono font-semibold hover:text-coral-600">
+                    <Link href={`/admin/coupons/${c.id}`} className="font-mono font-semibold hover:text-purple-900">
                       {c.code}
                     </Link>
                     {c.description && <p className="text-xs text-muted">{c.description}</p>}

@@ -37,11 +37,11 @@ export function FiltersPanel({
       <div className="space-y-6">
         {categories.length > 0 && (
           <fieldset>
-            <legend className="mb-2.5 text-sm font-bold">Category</legend>
+            <legend className="mb-2.5 text-sm font-bold text-ink">Category</legend>
             <div className="max-h-72 space-y-1 overflow-y-auto pr-1">
               {categories.map((c) => (
-                <label key={c.slug} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-sm hover:bg-surface">
-                  <input type="checkbox" name="category" value={c.slug} defaultChecked={params.categories.includes(c.slug)} className="h-4 w-4 accent-coral-500" />
+                <label key={c.slug} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-sm text-ink hover:bg-surface">
+                  <input type="checkbox" name="category" value={c.slug} defaultChecked={params.categories.includes(c.slug)} className="h-4 w-4 accent-purple-900" />
                   <span className="flex-1">{c.name}</span>
                   <span className="text-xs text-muted">{c.count}</span>
                 </label>
@@ -50,7 +50,7 @@ export function FiltersPanel({
           </fieldset>
         )}
         <fieldset>
-          <legend className="mb-2.5 text-sm font-bold">Price (Rs.)</legend>
+          <legend className="mb-2.5 text-sm font-bold text-ink">Price (Rs.)</legend>
           <div className="grid grid-cols-2 gap-2">
             <div>
               <Label htmlFor="f-min" className="sr-only">
@@ -67,15 +67,15 @@ export function FiltersPanel({
           </div>
         </fieldset>
         <fieldset>
-          <legend className="mb-2.5 text-sm font-bold">Availability</legend>
+          <legend className="mb-2.5 text-sm font-bold text-ink">Availability</legend>
           <div className="space-y-1">
             {[
               { v: "", l: "All products" },
               { v: "in_stock", l: "In stock" },
               { v: "out_of_stock", l: "Out of stock" },
             ].map((o) => (
-              <label key={o.v || "all"} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-sm hover:bg-surface">
-                <input type="radio" name="stock" value={o.v} defaultChecked={params.stock === o.v} className="h-4 w-4 accent-coral-500" />
+              <label key={o.v || "all"} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-sm text-ink hover:bg-surface">
+                <input type="radio" name="stock" value={o.v} defaultChecked={params.stock === o.v} className="h-4 w-4 accent-purple-900" />
                 {o.l}
               </label>
             ))}
@@ -87,7 +87,10 @@ export function FiltersPanel({
             Apply filters
           </Button>
           {activeCount > 0 && (
-            <Link href={params.q ? `${basePath}?q=${encodeURIComponent(params.q)}` : basePath} className="inline-flex h-11 items-center rounded-xl px-3 text-sm font-semibold text-coral-600 hover:bg-coral-50">
+            <Link
+              href={params.q ? `${basePath}?q=${encodeURIComponent(params.q)}` : basePath}
+              className="inline-flex h-11 items-center rounded-xl px-3 text-sm font-semibold text-purple-900 hover:bg-purple-50"
+            >
               Clear
             </Link>
           )}
@@ -99,13 +102,13 @@ export function FiltersPanel({
   return (
     <>
       {/* Toolbar: result count + sort + mobile filter toggle */}
-      <div className="flex items-center justify-between gap-3 lg:col-span-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 lg:col-span-2">
         <p className="text-sm text-muted" aria-live="polite">
-          <span className="font-semibold text-navy-900">{resultCount}</span> {resultCount === 1 ? "product" : "products"}
+          <span className="font-semibold text-ink">{resultCount}</span> {resultCount === 1 ? "product" : "products"}
           {params.q && (
             <>
               {" "}
-              for “<span className="font-semibold text-navy-900">{params.q}</span>”
+              for “<span className="font-semibold text-ink">{params.q}</span>”
             </>
           )}
         </p>
@@ -113,11 +116,11 @@ export function FiltersPanel({
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex h-11 items-center gap-2 rounded-xl border border-line px-3.5 text-sm font-semibold lg:hidden"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-3.5 text-sm font-semibold text-ink lg:hidden"
             aria-expanded={open}
           >
             <SlidersHorizontal className="h-4 w-4" />
-            Filters{activeCount > 0 && <span className="rounded-full bg-coral-500 px-1.5 text-xs text-white">{activeCount}</span>}
+            Filters{activeCount > 0 && <span className="rounded-full bg-lime-400 px-1.5 text-xs font-bold text-ink">{activeCount}</span>}
           </button>
           <Form action={basePath} ref={formRef} className="contents">
             {params.q && <input type="hidden" name="q" value={params.q} />}
@@ -148,23 +151,23 @@ export function FiltersPanel({
 
       {/* Desktop sidebar */}
       <aside className="hidden lg:block" aria-label="Filters">
-        <Form action={basePath} className="sticky top-36 rounded-2xl border border-line bg-white p-5">
-          <h2 className="mb-5 text-base font-bold">Filters</h2>
+        <Form action={basePath} className="sticky top-36 rounded-2xl border border-line bg-card p-5 shadow-[var(--shadow-card)]">
+          <h2 className="mb-5 text-base font-bold text-ink">Filters</h2>
           {fields}
         </Form>
       </aside>
 
       {/* Mobile sheet */}
       <div className={cn("fixed inset-0 z-[70] lg:hidden", open ? "" : "pointer-events-none invisible")} aria-hidden={!open}>
-        <button className={cn("absolute inset-0 bg-navy-950/50 transition-opacity", open ? "opacity-100" : "opacity-0")} onClick={() => setOpen(false)} aria-label="Close filters" tabIndex={open ? 0 : -1} />
+        <button className={cn("absolute inset-0 bg-purple-950/55 transition-opacity", open ? "opacity-100" : "opacity-0")} onClick={() => setOpen(false)} aria-label="Close filters" tabIndex={open ? 0 : -1} />
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Filters"
-          className={cn("absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-5 transition-transform", open ? "translate-y-0" : "translate-y-full")}
+          className={cn("absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-card p-5 transition-transform", open ? "translate-y-0" : "translate-y-full")}
         >
           <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-lg font-bold">Filters</h2>
+            <h2 className="text-lg font-bold text-ink">Filters</h2>
             <button onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl hover:bg-surface" aria-label="Close filters" tabIndex={open ? 0 : -1}>
               <X className="h-5 w-5" />
             </button>

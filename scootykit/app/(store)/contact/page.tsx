@@ -37,13 +37,13 @@ export default async function ContactPage() {
           ) : (
             items.map(({ icon: Icon, label, value, href }) => (
               <div key={label} className="flex gap-3.5 rounded-2xl border border-line p-4">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-coral-50 text-coral-600">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-purple-50 text-purple-900">
                   <Icon className="h-4.5 w-4.5" />
                 </span>
                 <div className="text-sm">
                   <p className="font-semibold">{label}</p>
                   {href ? (
-                    <a href={href} className="text-muted hover:text-coral-600" {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                    <a href={href} className="text-muted hover:text-purple-900" {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                       {value}
                     </a>
                   ) : (

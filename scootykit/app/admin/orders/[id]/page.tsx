@@ -40,7 +40,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
                 <li key={i.id} className="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
                   <div>
                     {i.product_id ? (
-                      <Link href={`/admin/products/${i.product_id}`} className="font-medium hover:text-coral-600">
+                      <Link href={`/admin/products/${i.product_id}`} className="font-medium hover:text-purple-900">
                         {i.product_name}
                       </Link>
                     ) : (
@@ -96,7 +96,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
             <ol className="space-y-3">
               {order.history?.map((h, i) => (
                 <li key={h.id ?? i} className="flex gap-3 text-sm">
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-coral-500" />
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-purple-500" />
                   <div>
                     <p className="font-medium">
                       {ORDER_STATUS_LABEL[h.status]} · {h.payment_status ? PAYMENT_STATUS_LABEL[h.payment_status] : ""}

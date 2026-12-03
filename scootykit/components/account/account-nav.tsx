@@ -25,7 +25,7 @@ export function AccountNav({ isAdmin }: { isAdmin: boolean }) {
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors",
-              active ? "bg-navy-900 text-white" : "text-navy-800 hover:bg-surface",
+              active ? "bg-purple-900 text-white" : "text-ink hover:bg-surface",
             )}
           >
             <Icon className="h-4.5 w-4.5" />

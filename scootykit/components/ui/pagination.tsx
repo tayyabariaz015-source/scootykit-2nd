@@ -37,11 +37,11 @@ export function Pagination({
   return (
     <nav aria-label="Pagination" className="mt-12 flex items-center justify-center gap-1.5">
       {page > 1 ? (
-        <Link href={href(page - 1)} className={cn(item, "border border-line hover:bg-surface")} aria-label="Previous page">
+        <Link href={href(page - 1)} className={cn(item, "border border-line bg-card hover:bg-surface")} aria-label="Previous page">
           <ChevronLeft className="h-4 w-4" />
         </Link>
       ) : (
-        <span className={cn(item, "border border-line opacity-40")} aria-hidden="true">
+        <span className={cn(item, "border border-line bg-card opacity-40")} aria-hidden="true">
           <ChevronLeft className="h-4 w-4" />
         </span>
       )}
@@ -55,18 +55,18 @@ export function Pagination({
             key={p}
             href={href(p)}
             aria-current={p === page ? "page" : undefined}
-            className={cn(item, p === page ? "bg-navy-900 text-white" : "border border-line hover:bg-surface")}
+            className={cn(item, p === page ? "bg-purple-900 text-lime-400" : "border border-line bg-card hover:bg-surface")}
           >
             {p}
           </Link>
         ),
       )}
       {page < pageCount ? (
-        <Link href={href(page + 1)} className={cn(item, "border border-line hover:bg-surface")} aria-label="Next page">
+        <Link href={href(page + 1)} className={cn(item, "border border-line bg-card hover:bg-surface")} aria-label="Next page">
           <ChevronRight className="h-4 w-4" />
         </Link>
       ) : (
-        <span className={cn(item, "border border-line opacity-40")} aria-hidden="true">
+        <span className={cn(item, "border border-line bg-card opacity-40")} aria-hidden="true">
           <ChevronRight className="h-4 w-4" />
         </span>
       )}

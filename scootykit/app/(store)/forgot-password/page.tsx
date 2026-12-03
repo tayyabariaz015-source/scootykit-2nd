@@ -11,7 +11,7 @@ export default function ForgotPasswordPage() {
       title="Reset your password"
       description="Enter your account email and we'll send you a secure reset link."
       footer={
-        <Link href="/login" className="font-semibold text-coral-600 hover:underline">
+        <Link href="/login" className="font-semibold text-purple-900 hover:underline">
           Back to sign in
         </Link>
       }

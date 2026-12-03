@@ -87,19 +87,19 @@ export default async function FaqPage() {
       </PageHeader>
       <div className="divide-y divide-line rounded-2xl border border-line">
         {faqs.map((f) => (
-          <details key={f.q} className="group px-5 py-4 [&_a]:font-semibold [&_a]:text-coral-600 [&_a]:underline">
+          <details key={f.q} className="group px-5 py-4 [&_a]:font-semibold [&_a]:text-purple-900 [&_a]:underline">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
               {f.q}
-              <span className="text-xl leading-none text-coral-500 transition-transform group-open:rotate-45" aria-hidden="true">
+              <span className="text-xl leading-none text-purple-600 transition-transform group-open:rotate-45" aria-hidden="true">
                 +
               </span>
             </summary>
-            <p className="mt-3 text-[15px] leading-7 text-navy-700">{f.a}</p>
+            <p className="mt-3 text-[15px] leading-7 text-ink-soft">{f.a}</p>
           </details>
         ))}
       </div>
       <p className="mt-8 text-sm text-muted">
-        Still have a question? <Link href="/contact" className="font-semibold text-coral-600 hover:underline">Contact us</Link>.
+        Still have a question? <Link href="/contact" className="font-semibold text-purple-900 hover:underline">Contact us</Link>.
       </p>
     </div>
   );

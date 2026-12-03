@@ -112,7 +112,7 @@ export function CartView({ estimatedDelivery, freeThreshold }: { estimatedDelive
             </ul>
           </Alert>
         )}
-        <ul className="divide-y divide-line rounded-2xl border border-line bg-white" aria-label="Cart items">
+        <ul className="divide-y divide-line rounded-2xl border border-line bg-card" aria-label="Cart items">
           {lines.map((l) => {
             const unit = effectivePrice({ price: l.price, sale_price: l.salePrice });
             return (
@@ -122,7 +122,7 @@ export function CartView({ estimatedDelivery, freeThreshold }: { estimatedDelive
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-start justify-between gap-3">
-                    <Link href={`/product/${l.slug}`} className="line-clamp-2 text-[15px] font-semibold hover:text-coral-600">
+                    <Link href={`/product/${l.slug}`} className="line-clamp-2 text-[15px] font-semibold hover:text-purple-900">
                       {l.name}
                     </Link>
                     <button onClick={() => removeFromCart(l.productId)} className="-mr-1 -mt-1 rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-red-600" aria-label={`Remove ${l.name}`}>
@@ -143,12 +143,12 @@ export function CartView({ estimatedDelivery, freeThreshold }: { estimatedDelive
             );
           })}
         </ul>
-        <Link href="/shop" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-navy-800 hover:text-coral-600">
+        <Link href="/shop" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-purple-900">
           <ArrowLeft className="h-4 w-4" /> Continue Shopping
         </Link>
       </div>
 
-      <aside className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6 lg:sticky lg:top-36" aria-label="Order summary">
+      <aside className="rounded-2xl border border-line bg-card p-5 shadow-[var(--shadow-card)] sm:p-6 lg:sticky lg:top-36" aria-label="Order summary">
         <h2 className="text-lg font-bold">Order summary</h2>
 
         <div className="mt-5">
@@ -207,7 +207,7 @@ export function CartView({ estimatedDelivery, freeThreshold }: { estimatedDelive
         </dl>
         {delivery !== null && delivery > 0 && <p className="mt-2 text-xs text-muted">*Estimated. Final delivery charge is confirmed at checkout for your city.</p>}
         {freeThreshold !== null && subtotal < freeThreshold && (
-          <p className="mt-3 rounded-xl bg-coral-50 px-3 py-2 text-xs font-medium text-coral-700">
+          <p className="mt-3 rounded-xl bg-lime-100 px-3 py-2 text-xs font-medium text-ink">
             Add {formatPKR(freeThreshold - subtotal)} more for free delivery.
           </p>
         )}

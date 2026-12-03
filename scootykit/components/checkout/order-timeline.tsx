@@ -30,7 +30,7 @@ export function OrderTimeline({ status, history }: { status: OrderStatus; histor
               <span
                 className={cn(
                   "absolute left-[15px] top-8 h-[calc(100%-2rem)] w-0.5 sm:left-[calc(50%+18px)] sm:top-[15px] sm:h-0.5 sm:w-[calc(100%-36px)]",
-                  i < currentIdx ? "bg-coral-500" : "bg-line",
+                  i < currentIdx ? "bg-lime-500" : "bg-line",
                 )}
                 aria-hidden="true"
               />
@@ -38,13 +38,13 @@ export function OrderTimeline({ status, history }: { status: OrderStatus; histor
             <span
               className={cn(
                 "relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold",
-                done ? "bg-coral-500 text-white" : "border-2 border-line bg-white text-muted",
+                done ? "bg-lime-400 text-ink" : "border-2 border-line bg-card text-muted",
               )}
             >
               {done ? <Check className="h-4 w-4" /> : i + 1}
             </span>
             <div className="sm:mt-2">
-              <p className={cn("text-sm font-semibold", done ? "text-navy-900" : "text-muted")}>
+              <p className={cn("text-sm font-semibold", done ? "text-ink" : "text-muted")}>
                 {ORDER_STATUS_LABEL[s]}
                 {i === currentIdx && <span className="sr-only"> (current)</span>}
               </p>

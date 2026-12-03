@@ -54,8 +54,8 @@ export function ImportWizard() {
 
       <Panel title="1. Upload your file">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          <label className="flex flex-1 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-line bg-surface/60 p-4 hover:border-coral-300">
-            <FileSpreadsheet className="h-6 w-6 text-coral-500" />
+          <label className="flex flex-1 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-line bg-surface/60 p-4 hover:border-purple-200">
+            <FileSpreadsheet className="h-6 w-6 text-purple-600" />
             <span className="text-sm">
               <span className="font-semibold">{fileName || "Choose a CSV or Excel (.xlsx) file"}</span>
               <span className="block text-xs text-muted">Up to 1,000 rows. First row must be column headers.</span>
@@ -91,7 +91,7 @@ export function ImportWizard() {
           <a
             href={`data:text/csv;charset=utf-8,${encodeURIComponent(TEMPLATE)}`}
             download="scootykit-import-template.csv"
-            className="text-sm font-semibold text-coral-600 hover:underline"
+            className="text-sm font-semibold text-purple-900 hover:underline"
           >
             Download CSV template
           </a>

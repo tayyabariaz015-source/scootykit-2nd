@@ -82,7 +82,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
                         {p.image && <Image src={p.image} alt="" fill sizes="44px" className="object-cover" />}
                       </span>
                       <span className="min-w-0">
-                        <span className="line-clamp-1 font-semibold hover:text-coral-600">{p.name}</span>
+                        <span className="line-clamp-1 font-semibold hover:text-purple-900">{p.name}</span>
                         <span className="text-xs text-muted">{p.sku ?? "No SKU"}</span>
                       </span>
                     </Link>

@@ -1,32 +1,51 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "ScootyKit — Everything Your Scooty Needs.";
+export const alt = "ScootyKit — Upgrade Your Ride. Ride Smarter.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default function OpengraphImage() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: 80, background: "#111827", color: "white" }}>
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          padding: 80,
+          background: "#55428B",
+          color: "#FAF7F0",
+        }}
+      >
         <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
           <svg width="96" height="96" viewBox="0 0 48 48">
-            <rect width="48" height="48" rx="12" fill="#FFFFFF" />
+            <rect width="48" height="48" rx="12" fill="#D0FF00" />
+            <circle cx="25.5" cy="14" r="4.2" fill="#55428B" />
             <path
-              transform="translate(4.2 0) skewX(-8)"
-              d="M29.5 14.2C27.8 12.6 25.6 11.8 23 11.8c-5 0-8.2 2.9-8.2 6.7 0 4.3 3.7 5.7 8.7 6.6 5.2.9 9 2.6 9 7 0 4-3.6 6.9-9.1 6.9-3.3 0-6.1-1-8.2-3"
+              d="M16 28.5c4.5-3.2 10.8-4.1 16.5-2.1l-3-7.4h4.5"
               fill="none"
-              stroke="#111827"
-              strokeWidth="5"
+              stroke="#55428B"
+              strokeWidth="3.6"
               strokeLinecap="round"
+              strokeLinejoin="round"
             />
-            <circle cx="35.4" cy="12.6" r="3.4" fill="#F43F5E" />
+            <path d="M13 33c5.5-2.6 13.8-2.9 22 0" fill="none" stroke="#24242A" strokeWidth="3.2" strokeLinecap="round" />
+            <circle cx="15.5" cy="36" r="2.8" fill="#55428B" />
+            <circle cx="33" cy="36" r="2.8" fill="#55428B" />
           </svg>
           <div style={{ display: "flex", fontSize: 64, fontWeight: 800, letterSpacing: -2 }}>
-            Scooty<span style={{ color: "#F43F5E" }}>Kit</span>
+            Scooty<span style={{ color: "#D0FF00" }}>Kit</span>
           </div>
         </div>
-        <div style={{ marginTop: 48, fontSize: 76, fontWeight: 800, letterSpacing: -2, lineHeight: 1.05 }}>Everything Your Scooty Needs.</div>
-        <div style={{ marginTop: 24, fontSize: 32, color: "#CBD5E1" }}>Quality scooty &amp; scooter accessories in Pakistan</div>
+        <div style={{ display: "flex", flexWrap: "wrap", columnGap: 20, marginTop: 48, fontSize: 74, fontWeight: 800, letterSpacing: -2, lineHeight: 1.05 }}>
+          <span>Upgrade Your Ride.</span>
+          <span style={{ color: "#D0FF00" }}>Ride Smarter.</span>
+        </div>
+        <div style={{ marginTop: 24, fontSize: 32, color: "#EAE4F8" }}>
+          Premium electric scooty &amp; scooter accessories in Pakistan
+        </div>
       </div>
     ),
     size,
