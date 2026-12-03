@@ -134,9 +134,9 @@ export function CartView({ estimatedDelivery, freeThreshold }: { estimatedDelive
                     {l.salePrice !== null && l.salePrice < l.price && <span className="ml-1.5 line-through">{formatPKR(l.price)}</span>}
                   </p>
                   {l.stock <= 5 && <p className="mt-0.5 text-xs font-medium text-amber-700">Only {l.stock} left</p>}
-                  <div className="mt-auto flex items-end justify-between gap-3 pt-3">
+                  <div className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pt-3">
                     <QuantitySelector size="sm" value={l.quantity} max={Math.min(l.stock, MAX_PER_LINE)} onChange={(q) => setQuantity(l.productId, q)} label={`Quantity for ${l.name}`} />
-                    <p className="font-display text-base font-extrabold">{formatPKR(unit * l.quantity)}</p>
+                    <p className="ml-auto whitespace-nowrap font-display text-base font-extrabold">{formatPKR(unit * l.quantity)}</p>
                   </div>
                 </div>
               </li>
