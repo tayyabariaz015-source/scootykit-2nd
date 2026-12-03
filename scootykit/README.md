@@ -105,6 +105,8 @@ The service-role key is only imported from `lib/supabase/admin.ts` (marked `serv
 
 ## 5. Local development
 
+To try orders, accounts or uploads, use a separate test project: see [TEST_ENVIRONMENT.md](TEST_ENVIRONMENT.md).
+
 ```bash
 npm install
 cp .env.example .env.local     # fill in your Supabase values
