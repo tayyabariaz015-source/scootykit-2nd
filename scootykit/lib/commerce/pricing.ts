@@ -13,6 +13,11 @@ export function effectivePrice(p: { price: number; sale_price: number | null }):
   return p.sale_price !== null && p.sale_price < p.price ? p.sale_price : p.price;
 }
 
+/** A product without a selling price yet can be shown but not bought. */
+export function isPriced(p: { price: number }): boolean {
+  return p.price > 0;
+}
+
 export function isOnSale(p: { price: number; sale_price: number | null }): boolean {
   return p.sale_price !== null && p.sale_price < p.price;
 }

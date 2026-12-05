@@ -34,7 +34,10 @@ export const DEFAULT_SETTINGS: StoreSettings = {
 const DEMO_SETTINGS: StoreSettings = {
   ...DEFAULT_SETTINGS,
   announcement_active: true,
-  announcement_text: "Design preview: demo products and prices. Ordering and sign-in are switched off.",
+  announcement_text:
+    process.env.SK_LOCAL_CATALOG === "1"
+      ? "Local review only: product photos are not approved for publishing. Prices and stock are not set."
+      : "Design preview: demo products and prices. Ordering and sign-in are switched off.",
 };
 
 export async function getStoreSettings(): Promise<StoreSettings> {

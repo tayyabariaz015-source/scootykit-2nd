@@ -3,6 +3,7 @@
  * "Demo": it is never written to, or mixed with, a real database.
  */
 import { DEMO_CATEGORIES } from "@/lib/demo/categories";
+import { loadLocalCatalog, type LocalProduct } from "@/lib/demo/local";
 import { effectivePrice } from "@/lib/commerce/pricing";
 import type { ProductFilters, ProductPage } from "@/lib/data/catalog";
 import type { Category, Product, ProductImage, ProductSummary } from "@/types";
@@ -32,7 +33,7 @@ const ROWS: [string, string, string, number, number | null, number, boolean, num
 
 const categoryId = (slug: string) => uuid("9000", DEMO_CATEGORIES.findIndex((c) => c.slug === slug) + 1);
 
-const PRODUCTS: (Product & { popularity: number })[] = ROWS.map(([name, category, drawing, price, sale, stock, featured, popularity], i) => {
+const DEMO_PRODUCTS: (Product & { popularity: number })[] = ROWS.map(([name, category, drawing, price, sale, stock, featured, popularity], i) => {
   const cat = DEMO_CATEGORIES.find((c) => c.slug === category)!;
   const images: ProductImage[] = ["a", "b", "c"].map((variant, n) => ({
     id: uuid("a000", i * 3 + n + 1),
@@ -71,6 +72,47 @@ const PRODUCTS: (Product & { popularity: number })[] = ROWS.map(([name, category
     popularity,
   };
 });
+
+// Real photos for local review. No price, stock or sales are known, so none are shown.
+function fromLocal(list: LocalProduct[]): (Product & { popularity: number })[] {
+  return list.map((p, i) => {
+    const cat = DEMO_CATEGORIES.find((c) => c.slug === p.category)!;
+    const images: ProductImage[] = p.images.map((url, n) => ({
+      id: uuid("b000", i * 10 + n + 1),
+      url,
+      alt: `${p.name}, photo ${n + 1}`,
+      sort_order: n,
+    }));
+    const date = new Date(Date.UTC(2026, 0, 1) - i * 60_000).toISOString();
+    return {
+      id: uuid("7000", i + 1),
+      name: p.name,
+      slug: p.slug,
+      sku: p.sku,
+      price: 0,
+      sale_price: null,
+      stock: 0,
+      is_featured: p.featured,
+      status: "active",
+      low_stock_threshold: 5,
+      short_description: p.short_description,
+      description: p.description,
+      features: [],
+      specifications: p.specifications,
+      image: images[0],
+      images,
+      category: { id: categoryId(cat.slug), name: cat.name, slug: cat.slug },
+      seo_title: null,
+      seo_description: null,
+      created_at: date,
+      updated_at: date,
+      popularity: 0,
+    };
+  });
+}
+
+const local = loadLocalCatalog();
+const PRODUCTS = local ? fromLocal(local) : DEMO_PRODUCTS;
 
 function summary(p: Product): ProductSummary {
   const { id, name, slug, price, sale_price, stock, is_featured, short_description, image, category } = p;

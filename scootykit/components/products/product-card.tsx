@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ImageOff } from "lucide-react";
 import { Price } from "@/components/ui/price";
-import { discountPercent, isOnSale } from "@/lib/commerce/pricing";
+import { discountPercent, isOnSale, isPriced } from "@/lib/commerce/pricing";
 import type { ProductSummary } from "@/types";
 import { AddToCartButton } from "./add-to-cart-button";
 import { WishlistButton } from "./wishlist-button";
@@ -18,8 +18,9 @@ export function ProductImageFallback({ label }: { label?: string }) {
 
 export function ProductCard({ product, priority }: { product: ProductSummary; priority?: boolean }) {
   const href = `/product/${product.slug}`;
-  const soldOut = product.stock <= 0;
-  const lowStock = !soldOut && product.stock <= 5;
+  const priced = isPriced(product);
+  const soldOut = priced && product.stock <= 0;
+  const lowStock = priced && !soldOut && product.stock <= 5;
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-purple-600/35 hover:shadow-[var(--shadow-lift)]">
       <div className="relative aspect-square overflow-hidden bg-surface">
@@ -57,8 +58,8 @@ export function ProductCard({ product, priority }: { product: ProductSummary; pr
           </Link>
         </h3>
         <Price price={product.price} salePrice={product.sale_price} size="sm" className="mt-2" />
-        <p className={soldOut ? "mt-1 text-xs font-medium text-red-600" : lowStock ? "mt-1 text-xs font-medium text-amber-700" : "mt-1 text-xs font-medium text-emerald-700"}>
-          {soldOut ? "Out of stock" : lowStock ? `Only ${product.stock} left` : "In stock"}
+        <p className={!priced ? "mt-1 text-xs font-medium text-muted" : soldOut ? "mt-1 text-xs font-medium text-red-600" : lowStock ? "mt-1 text-xs font-medium text-amber-700" : "mt-1 text-xs font-medium text-emerald-700"}>
+          {!priced ? "Availability to be confirmed" : soldOut ? "Out of stock" : lowStock ? `Only ${product.stock} left` : "In stock"}
         </p>
         <div className="relative z-10 mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
           <AddToCartButton product={product} size="sm" className="w-full" />

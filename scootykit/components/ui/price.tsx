@@ -1,5 +1,5 @@
 import { formatPKR } from "@/lib/commerce/format";
-import { discountPercent, effectivePrice, isOnSale } from "@/lib/commerce/pricing";
+import { discountPercent, effectivePrice, isOnSale, isPriced } from "@/lib/commerce/pricing";
 import { cn } from "@/lib/utils";
 
 export function Price({
@@ -18,6 +18,13 @@ export function Price({
   const p = { price, sale_price: salePrice };
   const onSale = isOnSale(p);
   const sizes = { sm: "text-[15px]", md: "text-lg", lg: "text-3xl" };
+  if (!isPriced(p)) {
+    return (
+      <div className={className}>
+        <span className={cn("font-display font-extrabold text-muted", sizes[size])}>Price coming soon</span>
+      </div>
+    );
+  }
   return (
     <div className={cn("flex flex-wrap items-baseline gap-x-2 gap-y-1", className)}>
       <span className={cn("font-display font-extrabold text-ink", sizes[size])}>{formatPKR(effectivePrice(p))}</span>

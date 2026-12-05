@@ -48,3 +48,7 @@ next-env.d.ts
 *verification-report*
 *PRODUCT_VERIFICATION*
 *.xlsx
+
+# Local review catalogue and its photos - never commit
+/public/images/products/
+/local-catalog/

@@ -12,7 +12,7 @@ import { Price } from "@/components/ui/price";
 import { getProductBySlug, getProductReviews, getRelatedProducts } from "@/lib/data/catalog";
 import { getActiveDeliveryZones, getStoreSettings } from "@/lib/data/settings";
 import { formatPKR } from "@/lib/commerce/format";
-import { effectivePrice } from "@/lib/commerce/pricing";
+import { effectivePrice, isPriced } from "@/lib/commerce/pricing";
 import { SITE_URL } from "@/lib/env";
 import { formatDate } from "@/lib/utils";
 
@@ -56,8 +56,9 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
     getActiveDeliveryZones(),
   ]);
 
-  const soldOut = product.stock <= 0;
-  const lowStock = !soldOut && product.stock <= product.low_stock_threshold;
+  const priced = isPriced(product);
+  const soldOut = priced && product.stock <= 0;
+  const lowStock = priced && !soldOut && product.stock <= product.low_stock_threshold;
   const minDelivery = zones.length ? Math.min(...zones.map((z) => z.charge)) : null;
 
   const productLd = {
@@ -69,13 +70,17 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
     image: product.images.map((i) => i.url),
     category: product.category?.name,
     brand: { "@type": "Brand", name: "ScootyKit" },
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "PKR",
-      price: effectivePrice(product).toFixed(0),
-      availability: soldOut ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-      url: `${SITE_URL}/product/${product.slug}`,
-    },
+    ...(priced
+      ? {
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "PKR",
+            price: effectivePrice(product).toFixed(0),
+            availability: soldOut ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+            url: `${SITE_URL}/product/${product.slug}`,
+          },
+        }
+      : {}),
     ...(stats && stats.review_count > 0
       ? { aggregateRating: { "@type": "AggregateRating", ratingValue: stats.average_rating, reviewCount: stats.review_count } }
       : {}),
@@ -114,10 +119,10 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
           <Price price={product.price} salePrice={product.sale_price} size="lg" showBadge className="mt-5" />
 
-          <p className={`mt-3 inline-flex items-center gap-1.5 text-sm font-semibold ${soldOut ? "text-red-600" : lowStock ? "text-amber-700" : "text-emerald-700"}`}>
+          {priced && <p className={`mt-3 inline-flex items-center gap-1.5 text-sm font-semibold ${soldOut ? "text-red-600" : lowStock ? "text-amber-700" : "text-emerald-700"}`}>
             <span className={`h-2 w-2 rounded-full ${soldOut ? "bg-red-500" : lowStock ? "bg-amber-500" : "bg-emerald-500"}`} />
             {soldOut ? "Out of stock" : lowStock ? `Low stock — only ${product.stock} left` : "In stock"}
-          </p>
+          </p>}
 
           {product.short_description && <p className="mt-5 text-[15px] leading-7 text-ink-soft">{product.short_description}</p>}
 
