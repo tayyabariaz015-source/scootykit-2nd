@@ -108,7 +108,7 @@ export function AdminSidebar({ email }: { email: string }) {
 
   const brand = (
     <Link href="/admin" className="flex items-center gap-2.5">
-      <LogoMark inverted className="h-8 w-8" />
+      <LogoMark className="h-8 w-8" />
       <span className="font-display text-lg font-extrabold text-white">
         Scooty<span className="text-lime-400">Kit</span> <span className="text-xs font-semibold text-purple-200">Admin</span>
       </span>

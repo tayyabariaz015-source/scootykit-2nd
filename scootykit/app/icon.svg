@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="ScootyKit">
-  <rect width="48" height="48" rx="12" fill="#55428B"/>
-  <circle cx="25.5" cy="14" r="4.2" fill="#D0FF00"/>
-  <path d="M16 28.5c4.5-3.2 10.8-4.1 16.5-2.1l-3-7.4h4.5" fill="none" stroke="#D0FF00" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M13 33c5.5-2.6 13.8-2.9 22 0" fill="none" stroke="#FAF7F0" stroke-width="3.2" stroke-linecap="round"/>
-  <circle cx="15.5" cy="36" r="2.8" fill="#D0FF00"/>
-  <circle cx="33" cy="36" r="2.8" fill="#D0FF00"/>
-</svg>

@@ -48,7 +48,7 @@ export default async function HomePage() {
     name: "ScootyKit",
     slogan: "Upgrade Your Ride. Ride Smarter.",
     url: SITE_URL,
-    logo: `${SITE_URL}/brand/scootykit-icon.svg`,
+    logo: `${SITE_URL}/brand/scootykit-icon.png`,
     areaServed: "PK",
     currenciesAccepted: "PKR",
     ...(settings.contact_email ? { email: settings.contact_email } : {}),
