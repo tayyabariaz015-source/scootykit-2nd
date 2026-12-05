@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/env";
 import { getCartProducts, loadServerCart, saveServerCart } from "@/lib/actions/cart";
 import { syncWishlist } from "@/lib/actions/wishlist";
 import { cartStore, type CartLine } from "@/lib/client/cart-store";
@@ -14,7 +15,7 @@ import { clampQuantity } from "@/lib/commerce/pricing";
  */
 export function AccountSync() {
   useEffect(() => {
-    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return;
+    if (!isSupabaseConfigured()) return;
     const supabase = createClient();
     let active = false;
     let saveTimer: ReturnType<typeof setTimeout> | undefined;

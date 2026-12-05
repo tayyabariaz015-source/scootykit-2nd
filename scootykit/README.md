@@ -220,3 +220,10 @@ Suggested launch QA: create admin → add 2 products with images → place a COD
 
 Fonts: Inter and Plus Jakarta Sans (SIL Open Font License), self-hosted in `app/fonts`.
 Brand assets: `public/brand/` (`scootykit-logo.svg`, `scootykit-logo-dark.svg`, `scootykit-icon.svg`).
+
+## Design previews (Vercel Preview)
+
+Every Vercel build that is not Production runs as a **design preview**: made-up products labelled "Demo", no database connection, and ordering, sign-in and forms switched off. The switch is `lib/demo/flag.ts`; Production and local work are unaffected.
+
+- Try it locally: build with `SK_DEMO_PREVIEW=1`.
+- To point a preview at a **test** database instead, set `SK_PREVIEW_DATABASE=1` for the Preview environment, and make sure its Supabase variables are not the production ones.
