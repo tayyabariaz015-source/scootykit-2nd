@@ -5,7 +5,6 @@ import { formatPhone } from "@/lib/commerce/phone";
 import type { Category, StoreSettings } from "@/types";
 
 const HELP_LINKS = [
-  { href: "/track-order", label: "Track Your Order" },
   { href: "/faq", label: "FAQ" },
   { href: "/shipping-policy", label: "Shipping Policy" },
   { href: "/returns", label: "Returns & Exchanges" },
@@ -14,8 +13,7 @@ const HELP_LINKS = [
 
 const COMPANY_LINKS = [
   { href: "/about", label: "About ScootyKit" },
-  { href: "/shop", label: "Shop All" },
-  { href: "/categories", label: "All Categories" },
+  { href: "/shop", label: "Shop" },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms & Conditions" },
 ];

@@ -52,3 +52,7 @@ next-env.d.ts
 # Local review catalogue and its photos - never commit
 /public/images/products/
 /local-catalog/
+
+# Hero photograph whose usage rights are not confirmed, and its source notes - never commit
+/public/images/hero/
+/components/home/hero-photo-credits.md

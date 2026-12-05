@@ -7,17 +7,13 @@ import { SectionHeading } from "@/components/ui/misc";
 import { ProductGrid } from "@/components/products/product-card";
 import { formatDate } from "@/lib/utils";
 import type { Category, ProductSummary, Review, StoreSettings } from "@/types";
-import { HeroIllustration } from "./hero-illustration";
 
 // ---------------------------------------------------------------------------
 // Hero
 // ---------------------------------------------------------------------------
-const HERO_CHIPS = [
-  { slug: "scooty-helmets", label: "Helmets", icon: "hard-hat", pos: "left-[0%] top-[2%]" },
-  { slug: "anti-theft-disc-locks", label: "Disc Locks", icon: "lock", pos: "right-[0%] top-[-4%]" },
-  { slug: "scooty-mobile-holders", label: "Mobile Holders", icon: "smartphone", pos: "left-[0%] bottom-[-4%]" },
-  { slug: "gps-trackers", label: "GPS Trackers", icon: "map-pin", pos: "right-[0%] bottom-[-4%]" },
-];
+// Local-only file (see next.config.ts): not in git until its usage rights are confirmed.
+const HERO_PHOTO = "/images/hero/rider-scooter.webp";
+const HAS_HERO_PHOTO = process.env.NEXT_PUBLIC_SK_HERO_PHOTO === "1";
 
 export function Hero({ settings }: { settings: StoreSettings }) {
   const perks = [
@@ -27,75 +23,65 @@ export function Hero({ settings }: { settings: StoreSettings }) {
   ].filter(Boolean) as { icon: typeof Wallet; label: string }[];
 
   return (
-    <section className="relative overflow-hidden bg-purple-900 text-surface">
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.09]"
-        style={{
-          backgroundImage: "linear-gradient(#FAF7F0 1px, transparent 1px), linear-gradient(90deg, #FAF7F0 1px, transparent 1px)",
-          backgroundSize: "52px 52px",
-          maskImage: "radial-gradient(ellipse at 72% 42%, black, transparent 74%)",
-        }}
-        aria-hidden="true"
-      />
-      <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-purple-600/40 blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-24 right-10 h-80 w-80 rounded-full bg-lime-400/15 blur-3xl" aria-hidden="true" />
-
-      <div className="container-page relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.08fr_1fr] lg:gap-8 lg:py-24">
+    <section>
+      <div className="container-page grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-16">
         <div className="animate-fade-up">
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-purple-800/75 px-3.5 py-1.5 text-xs font-semibold text-surface">
-            <span className="h-2 w-2 rounded-full bg-lime-400" aria-hidden="true" />
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-purple-900">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-lime-400 ring-1 ring-purple-900/30" aria-hidden="true" />
             Built for electric scooty &amp; scooter riders in Pakistan
           </p>
-          <h1 className="font-display text-[2.5rem] font-extrabold leading-[1.04] tracking-[-0.03em] text-surface sm:text-6xl lg:text-[4rem]">
-            Upgrade Your Ride. <span className="text-lime-400">Ride Smarter.</span>
+          <h1 className="font-display text-[2.5rem] font-extrabold leading-[1.04] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[4rem]">
+            Upgrade Your Ride. <span className="text-purple-900">Ride Smarter.</span>
           </h1>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-purple-100/90">
+          <span className="mt-5 block h-1.5 w-20 rounded-full bg-lime-400" aria-hidden="true" />
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-soft">
             Discover premium accessories designed to make every scooty ride safer, smarter, and more comfortable.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/shop" size="lg">
               Shop Accessories <ArrowRight className="h-4.5 w-4.5" />
             </ButtonLink>
-            <ButtonLink
-              href="/categories"
-              size="lg"
-              variant="outline"
-              className="border-white/25 bg-purple-800/55 text-surface hover:border-lime-400/70 hover:bg-purple-800"
-            >
+            <ButtonLink href="/categories" size="lg" variant="outline">
               Explore Categories
             </ButtonLink>
           </div>
           <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
             {perks.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-2 text-sm font-medium text-purple-100">
-                <Icon className="h-4.5 w-4.5 text-lime-400" aria-hidden="true" />
+              <li key={label} className="flex items-center gap-2 text-sm font-medium text-ink-soft">
+                <Icon className="h-4.5 w-4.5 text-purple-900" aria-hidden="true" />
                 {label}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="relative mx-auto w-full max-w-xl">
-          {settings.hero_image_url ? (
-            <div className="relative aspect-[10/7] overflow-hidden rounded-3xl border border-white/15 shadow-[var(--shadow-lift)]">
-              <Image src={settings.hero_image_url} alt="Electric scooty with ScootyKit accessories" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
-            </div>
-          ) : (
-            <HeroIllustration className="h-auto w-full" />
-          )}
-          {HERO_CHIPS.map((c) => (
-            <Link
-              key={c.slug}
-              href={`/category/${c.slug}`}
-              className={`absolute ${c.pos} hidden items-center gap-2 rounded-2xl border border-line bg-card/95 px-3 py-2 text-[13px] font-semibold text-ink shadow-lg backdrop-blur transition-transform hover:-translate-y-0.5 sm:flex`}
-            >
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-lime-400 text-ink">
-                <CategoryIcon name={c.icon} className="h-4 w-4" />
-              </span>
-              {c.label}
-            </Link>
-          ))}
-        </div>
+        {settings.hero_image_url ? (
+          // A photo uploaded in admin is a normal rectangle, so it keeps a frame.
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-[2rem] shadow-[var(--shadow-lift)] lg:mr-0">
+            <Image src={settings.hero_image_url} alt="ScootyKit rider" fill preload sizes="(min-width: 480px) 448px, 100vw" className="object-cover" />
+          </div>
+        ) : (
+          <div className="relative isolate mx-auto w-full max-w-xl lg:mr-0">
+            {/* Lavender accent behind the transparent cut-out */}
+            <span className="absolute left-[9%] top-[3%] -z-10 aspect-square w-[84%] rounded-full bg-gradient-to-b from-purple-200/80 via-purple-100/70 to-purple-100/0" aria-hidden="true" />
+            <span className="absolute left-[4%] top-0 -z-10 aspect-square w-[92%] rounded-full border border-purple-500/20" aria-hidden="true" />
+            {HAS_HERO_PHOTO ? (
+              <Image
+                src={HERO_PHOTO}
+                alt="Woman in a white helmet seated on an off-white electric scooter, fastening her helmet strap, with both side mirrors in view"
+                width={1200}
+                height={1190}
+                preload
+                sizes="(min-width: 640px) 576px, 100vw"
+                className="h-auto w-full"
+              />
+            ) : (
+              <div className="flex aspect-[6/5] items-center justify-center px-[14%]">
+                <Image src="/brand/scootykit-logo.png" alt="ScootyKit" width={840} height={265} preload sizes="(min-width: 640px) 416px, 72vw" className="h-auto w-full" />
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -139,7 +125,7 @@ export function FeaturedCategories({ categories }: { categories: Category[] }) {
             ) : null}
             <span
               className={`relative grid h-12 w-12 place-items-center rounded-2xl ${
-                i < 2 ? "bg-lime-400 text-ink" : "bg-purple-900 text-lime-400"
+                i < 2 ? "bg-white/15 text-lime-400" : "bg-purple-900 text-white"
               }`}
             >
               <CategoryIcon name={c.icon} className="h-6 w-6" />
@@ -221,7 +207,7 @@ export function PromoBanners() {
                 <div>
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] ${
-                      p.dark ? "bg-lime-400 text-ink" : "bg-purple-100 text-purple-900"
+                      p.dark ? "bg-white/10 text-lime-400" : "bg-purple-100 text-purple-900"
                     }`}
                   >
                     <Sparkles className="h-3 w-3" aria-hidden="true" />
@@ -261,7 +247,7 @@ export function CategoryGrid({ categories, compact }: { categories: Category[]; 
           href={`/category/${c.slug}`}
           className="group flex items-center gap-3 rounded-2xl border border-line bg-card p-3 transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-purple-600/40 hover:shadow-[var(--shadow-card)] sm:p-3.5"
         >
-          <span className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface text-purple-900 ring-1 ring-line transition-colors group-hover:bg-lime-400 group-hover:text-ink group-hover:ring-lime-500/40">
+          <span className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface text-purple-900 ring-1 ring-line transition-colors group-hover:bg-purple-900 group-hover:text-white group-hover:ring-purple-900">
             {c.image_url ? <Image src={c.image_url} alt="" fill sizes="44px" className="object-cover" /> : <CategoryIcon name={c.icon} className="h-5 w-5" />}
           </span>
           <span className="min-w-0">

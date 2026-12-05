@@ -120,15 +120,18 @@ function summary(p: Product): ProductSummary {
 }
 
 export function categories(): Category[] {
-  return DEMO_CATEGORIES.map((c) => ({
-    ...c,
-    id: categoryId(c.slug),
-    image_url: null,
-    is_visible: true,
-    seo_title: null,
-    seo_description: null,
-    product_count: PRODUCTS.filter((p) => p.category?.slug === c.slug).length,
-  }));
+  return DEMO_CATEGORIES.map((c) => {
+    const leadImage = PRODUCTS.find((p) => p.category?.slug === c.slug)?.image?.url ?? null;
+    return {
+      ...c,
+      id: categoryId(c.slug),
+      image_url: leadImage,
+      is_visible: true,
+      seo_title: null,
+      seo_description: null,
+      product_count: PRODUCTS.filter((p) => p.category?.slug === c.slug).length,
+    };
+  });
 }
 
 export const categoryBySlug = (slug: string) => categories().find((c) => c.slug === slug) ?? null;

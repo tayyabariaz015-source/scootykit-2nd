@@ -16,15 +16,17 @@ export interface NavCategory {
   icon: string;
 }
 
+// "Shop" is a dropdown; every other entry is a plain link.
 const NAV_LINKS = [
-  { href: "/shop", label: "Shop All" },
-  { href: "/categories", label: "Categories" },
+  { href: "/", label: "Home" },
+  { href: "/shop", label: "Shop", menu: true },
   { href: "/shop?sort=newest", label: "New Arrivals" },
   { href: "/shop?sort=popular", label: "Best Sellers" },
   { href: "/track-order", label: "Track Order" },
-  { href: "/faq", label: "Help" },
-  { href: "/contact", label: "Contact" },
+  { href: "/contact", label: "Contact Us" },
 ];
+
+const isShopPath = (path: string) => path === "/shop" || path === "/categories" || path.startsWith("/category/");
 
 function CountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
@@ -63,7 +65,7 @@ function SearchForm({ className, autoFocus }: { className?: string; autoFocus?: 
       />
       <button
         type="submit"
-        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-lime-400 px-4 py-1.5 text-xs font-bold text-ink transition-colors hover:bg-lime-500"
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-purple-900 px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-purple-950"
       >
         Search
       </button>
@@ -77,8 +79,10 @@ export function Header({ categories }: { categories: NavCategory[] }) {
   const wishlistCount = useWishlist().length;
   const [menuOpen, setMenuOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
+  const [shopExpanded, setShopExpanded] = useState(false);
   const megaRef = useRef<HTMLDivElement>(null);
   const megaId = useId();
+  const drawerShopId = useId();
   const groups = useMemo(() => groupCategories(categories), [categories]);
 
   // Close menus on navigation
@@ -120,19 +124,16 @@ export function Header({ categories }: { categories: NavCategory[] }) {
     <>
       <header className="sticky top-0 z-50 border-b border-line bg-card/95 backdrop-blur-md supports-[backdrop-filter]:bg-card/85">
         <div className="container-page">
-          <div className="flex h-16 items-center gap-1.5 sm:gap-3 lg:h-[74px] lg:gap-7">
-            <button className={cn(iconBtn, "-ml-2 lg:hidden")} onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}>
-              <Menu className="h-5.5 w-5.5" />
-            </button>
-            <Logo className="shrink-0" />
-            <SearchForm className="hidden max-w-xl flex-1 md:block" />
+          {/* From md up, both side columns are the same width so the search sits in the true centre. */}
+          <div className="flex h-16 items-center gap-1.5 sm:gap-3 md:grid md:grid-cols-[12.5rem_minmax(0,1fr)_12.5rem] lg:h-[74px] lg:gap-7">
+            <div className="flex items-center gap-1.5 sm:gap-3">
+              <button className={cn(iconBtn, "-ml-2 lg:hidden")} onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}>
+                <Menu className="h-5.5 w-5.5" />
+              </button>
+              <Logo className="shrink-0" />
+            </div>
+            <SearchForm className="mx-auto hidden w-full max-w-xl md:block" />
             <nav aria-label="Account" className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
-              <Link
-                href="/track-order"
-                className="hidden h-10 items-center rounded-xl px-3 text-xs font-semibold text-muted transition-colors hover:bg-surface hover:text-purple-900 xl:inline-flex"
-              >
-                Track Order
-              </Link>
               <Link href="/account" className={cn(iconBtn, "hidden w-9 min-[360px]:grid sm:w-10")} aria-label="Account">
                 <User className="h-5.5 w-5.5" />
               </Link>
@@ -155,76 +156,84 @@ export function Header({ categories }: { categories: NavCategory[] }) {
             <SearchForm />
           </div>
 
-          {/* Desktop category navigation */}
-          <div className="hidden h-12 items-center gap-1.5 border-t border-line/70 lg:flex">
-            <div ref={megaRef} className="relative">
-              <button
-                onClick={() => setMegaOpen((o) => !o)}
-                aria-expanded={megaOpen}
-                aria-controls={megaId}
-                className={cn(
-                  "flex h-9 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors",
-                  megaOpen ? "bg-purple-900 text-lime-400" : "bg-surface text-ink hover:bg-purple-50 hover:text-purple-900",
-                )}
-              >
-                <LayoutGrid className="h-4 w-4" />
-                All Categories
-                <ChevronDown className={cn("h-4 w-4 transition-transform", megaOpen && "rotate-180")} />
-              </button>
-              {megaOpen && (
-                <div
-                  id={megaId}
-                  className="absolute left-0 top-[calc(100%+10px)] max-h-[75vh] w-[min(92vw,1060px)] animate-fade-up overflow-y-auto rounded-2xl border border-line bg-card p-6 shadow-[var(--shadow-lift)]"
-                >
-                  <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                    {groups.map((g) => (
-                      <div key={g.id} className="rounded-xl border border-line/80 bg-surface/65 p-3.5">
-                        <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-purple-900">{g.title}</p>
-                        <div className="grid gap-0.5">
-                          {g.items.map((c) => (
-                            <Link
-                              key={c.slug}
-                              href={`/category/${c.slug}`}
-                              onClick={() => setMegaOpen(false)}
-                              className="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13.5px] font-medium text-ink transition-colors hover:bg-purple-50 hover:text-purple-900"
-                            >
-                              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-card text-purple-800 ring-1 ring-line transition-colors group-hover:bg-lime-400 group-hover:text-ink group-hover:ring-lime-500/40">
-                                <CategoryIcon name={c.icon} className="h-3.5 w-3.5" />
-                              </span>
-                              <span className="truncate">{c.name}</span>
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-sm">
-                    <span className="text-muted">{categories.length} scooty &amp; rider categories</span>
-                    <Link href="/categories" onClick={() => setMegaOpen(false)} className="font-semibold text-purple-900 hover:underline">
-                      Browse all categories →
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
-            <nav aria-label="Main" className="flex items-center gap-0.5">
-              {NAV_LINKS.map((l) => {
-                const active = l.href === "/shop" ? pathname === "/shop" : pathname === l.href;
+          {/* Desktop navigation */}
+          <nav aria-label="Main" className="relative hidden h-12 items-center justify-center gap-2 border-t border-line/70 lg:flex">
+            {NAV_LINKS.map((l) => {
+              const active = l.menu ? isShopPath(pathname) : pathname === l.href;
+              const itemClass = cn(
+                "flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium transition-colors hover:bg-purple-50 hover:text-purple-900",
+                active ? "bg-purple-50 font-semibold text-purple-900" : "text-ink-soft",
+              );
+              if (!l.menu) {
                 return (
-                  <Link
-                    key={l.href}
-                    href={l.href}
-                    className={cn(
-                      "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:bg-surface hover:text-purple-900",
-                      active ? "bg-purple-50 font-semibold text-purple-900" : "text-ink-soft",
-                    )}
-                  >
+                  <Link key={l.href} href={l.href} className={itemClass} aria-current={active ? "page" : undefined}>
                     {l.label}
                   </Link>
                 );
-              })}
-            </nav>
-          </div>
+              }
+              return (
+                // Not positioned: the panel lines up with the whole navigation row.
+                <div key={l.href} ref={megaRef}>
+                  <button
+                    type="button"
+                    onClick={() => setMegaOpen((o) => !o)}
+                    aria-expanded={megaOpen}
+                    aria-controls={megaId}
+                    className={cn(itemClass, megaOpen && "bg-purple-900 text-white hover:bg-purple-900 hover:text-white")}
+                  >
+                    {l.label}
+                    <ChevronDown className={cn("h-4 w-4 transition-transform", megaOpen && "rotate-180")} />
+                  </button>
+                  {megaOpen && (
+                    <div
+                      id={megaId}
+                      className="absolute inset-x-0 top-[calc(100%+6px)] mx-auto max-h-[70vh] max-w-[1060px]animate-fade-up overflow-y-auto rounded-2xl border border-line bg-card p-6 shadow-[var(--shadow-lift)]"
+                    >
+                      <div className="mb-5 flex flex-wrap items-center gap-2.5 border-b border-line pb-4">
+                        <Link
+                          href="/shop"
+                          onClick={() => setMegaOpen(false)}
+                          className="inline-flex h-10 items-center gap-2 rounded-xl bg-purple-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-purple-950"
+                        >
+                          <ShoppingBag className="h-4 w-4" /> Shop all products
+                        </Link>
+                        <Link
+                          href="/categories"
+                          onClick={() => setMegaOpen(false)}
+                          className="inline-flex h-10 items-center gap-2 rounded-xl border border-line-strong px-4 text-sm font-semibold text-ink transition-colors hover:bg-purple-50 hover:text-purple-900"
+                        >
+                          <LayoutGrid className="h-4 w-4" /> All categories
+                        </Link>
+                        <span className="ml-auto text-sm text-muted">{categories.length} scooty &amp; rider categories</span>
+                      </div>
+                      <div className="grid gap-6 md:grid-cols-3">
+                        {groups.map((g) => (
+                          <div key={g.id} className="rounded-xl border border-line/80 bg-surface/65 p-3.5">
+                            <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-purple-900">{g.title}</p>
+                            <div className="grid gap-0.5">
+                              {g.items.map((c) => (
+                                <Link
+                                  key={c.slug}
+                                  href={`/category/${c.slug}`}
+                                  onClick={() => setMegaOpen(false)}
+                                  className="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13.5px] font-medium text-ink transition-colors hover:bg-purple-50 hover:text-purple-900"
+                                >
+                                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-card text-purple-800 ring-1 ring-line transition-colors group-hover:bg-purple-900 group-hover:text-white group-hover:ring-purple-900">
+                                    <CategoryIcon name={c.icon} className="h-3.5 w-3.5" />
+                                  </span>
+                                  <span className="truncate">{c.name}</span>
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
         </div>
       </header>
 
@@ -241,43 +250,67 @@ export function Header({ categories }: { categories: NavCategory[] }) {
             </div>
             <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-4">
               <nav aria-label="Mobile main" className="grid gap-0.5">
-                {NAV_LINKS.map((l) => (
-                  <Link
-                    key={l.href}
-                    href={l.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="rounded-xl px-3 py-2.5 text-[15px] font-semibold text-ink hover:bg-surface hover:text-purple-900"
-                  >
-                    {l.label}
-                  </Link>
-                ))}
+                {NAV_LINKS.map((l) => {
+                  const rowClass = "rounded-xl px-3 py-2.5 text-[15px] font-semibold text-ink hover:bg-purple-50 hover:text-purple-900";
+                  if (!l.menu) {
+                    return (
+                      <Link key={l.href} href={l.href} onClick={() => setMenuOpen(false)} className={rowClass}>
+                        {l.label}
+                      </Link>
+                    );
+                  }
+                  return (
+                    <div key={l.href}>
+                      <button
+                        type="button"
+                        onClick={() => setShopExpanded((o) => !o)}
+                        aria-expanded={shopExpanded}
+                        aria-controls={drawerShopId}
+                        className={cn(rowClass, "flex w-full items-center justify-between")}
+                      >
+                        {l.label}
+                        <ChevronDown className={cn("h-4.5 w-4.5 transition-transform", shopExpanded && "rotate-180")} />
+                      </button>
+                      {shopExpanded && (
+                        <div id={drawerShopId} className="mb-2 ml-3 space-y-4 border-l-2 border-purple-100 pl-2 pt-1">
+                          <div className="grid gap-0.5">
+                            <Link href="/shop" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-[14.5px] font-semibold text-purple-900 hover:bg-surface">
+                              <ShoppingBag className="h-4 w-4" /> Shop all products
+                            </Link>
+                            <Link href="/categories" onClick={() => setMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-[14.5px] font-semibold text-purple-900 hover:bg-surface">
+                              <LayoutGrid className="h-4 w-4" /> All categories
+                            </Link>
+                          </div>
+                          {groups.map((g) => (
+                            <div key={g.id}>
+                              <p className="mb-1.5 px-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">{g.title}</p>
+                              <div className="grid gap-0.5">
+                                {g.items.map((c) => (
+                                  <Link
+                                    key={c.slug}
+                                    href={`/category/${c.slug}`}
+                                    onClick={() => setMenuOpen(false)}
+                                    className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-[14.5px] text-ink hover:bg-surface"
+                                  >
+                                    <CategoryIcon name={c.icon} className="h-4 w-4 text-purple-600" />
+                                    {c.name}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </nav>
-              <div className="mt-6 space-y-5 px-1">
-                {groups.map((g) => (
-                  <div key={g.id}>
-                    <p className="mb-1.5 px-2 text-[11px] font-bold uppercase tracking-[0.14em] text-purple-900">{g.title}</p>
-                    <nav aria-label={g.title} className="grid gap-0.5">
-                      {g.items.map((c) => (
-                        <Link
-                          key={c.slug}
-                          href={`/category/${c.slug}`}
-                          onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-[14.5px] text-ink hover:bg-surface"
-                        >
-                          <CategoryIcon name={c.icon} className="h-4 w-4 text-purple-600" />
-                          {c.name}
-                        </Link>
-                      ))}
-                    </nav>
-                  </div>
-                ))}
-              </div>
             </div>
             <div className="grid grid-cols-2 gap-2 border-t border-line bg-surface p-4">
               <Link href="/account" onClick={() => setMenuOpen(false)} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-card text-sm font-semibold text-ink">
                 <User className="h-4 w-4" /> Account
               </Link>
-              <Link href="/cart" onClick={() => setMenuOpen(false)} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-lime-400 text-sm font-bold text-ink">
+              <Link href="/cart" onClick={() => setMenuOpen(false)} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-purple-900 text-sm font-bold text-white">
                 <ShoppingBag className="h-4 w-4" /> Cart ({cartCount})
               </Link>
             </div>

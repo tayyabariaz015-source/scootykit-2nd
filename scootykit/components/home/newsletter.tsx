@@ -13,7 +13,7 @@ export function Newsletter() {
         <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-lime-400/20 blur-3xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-purple-600/35 blur-3xl" aria-hidden="true" />
         <div className="relative mx-auto max-w-xl">
-          <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-lime-400 text-ink shadow-sm">
+          <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-lime-400">
             <Mail className="h-5 w-5" />
           </span>
           <h2 id="newsletter-title" className="text-2xl font-extrabold text-surface sm:text-3xl">
@@ -42,7 +42,7 @@ export function Newsletter() {
                 aria-describedby={state && !state.ok ? "newsletter-error" : undefined}
                 className="h-12 flex-1 rounded-xl border border-white/20 bg-purple-950/50 px-4 text-[15px] text-surface placeholder:text-purple-200/70 focus:border-lime-400 focus:outline-none focus:ring-4 focus:ring-lime-400/20"
               />
-              <Button type="submit" size="lg" loading={pending} className="h-12">
+              <Button type="submit" variant="inverse" size="lg" loading={pending} className="h-12">
                 Subscribe
               </Button>
             </form>
