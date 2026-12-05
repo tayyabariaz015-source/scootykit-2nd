@@ -70,7 +70,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
               {rows.map((o) => (
                 <tr key={o.id} className="hover:bg-surface/60">
                   <Td>
-                    <Link href={`/admin/orders/${o.id}`} className="font-semibold hover:text-coral-600">
+                    <Link href={`/admin/orders/${o.id}`} className="font-semibold hover:text-purple-900">
                       {o.order_number}
                     </Link>
                     <p className="text-xs text-muted">{formatDate(o.created_at, true)}</p>

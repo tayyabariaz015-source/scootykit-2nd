@@ -3,6 +3,7 @@ import { ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { addToCart, useCart } from "@/lib/client/cart-store";
 import { toast } from "@/lib/client/toast-store";
+import { isPriced } from "@/lib/commerce/pricing";
 import { Button } from "@/components/ui/button";
 import type { ProductSummary } from "@/types";
 
@@ -60,6 +61,13 @@ export function AddToCartButton({
     });
   }
 
+  if (!isPriced(product)) {
+    return (
+      <Button variant="outline" size={size} disabled className={className}>
+        Coming soon
+      </Button>
+    );
+  }
   if (soldOut) {
     return (
       <Button variant="outline" size={size} disabled className={className}>

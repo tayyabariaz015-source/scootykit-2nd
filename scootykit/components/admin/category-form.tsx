@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { submitKeepingValues } from "@/lib/client/form-submit";
 import { saveCategory } from "@/lib/actions/admin/store";
 import { slugify } from "@/lib/commerce/slug";
 import { Button } from "@/components/ui/button";
@@ -15,9 +16,19 @@ export function CategoryForm({ category }: { category: Category | null }) {
   const [slug, setSlug] = useState(category?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(category));
   const [icon, setIcon] = useState(category?.icon ?? "package");
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Clear one-off choices after a save so the next save doesn't repeat them.
+  useEffect(() => {
+    if (!state?.ok) return;
+    const image = formRef.current?.elements.namedItem("image");
+    if (image instanceof HTMLInputElement) image.value = "";
+    const remove = formRef.current?.elements.namedItem("remove_image");
+    if (remove instanceof HTMLInputElement) remove.checked = false;
+  }, [state]);
 
   return (
-    <form action={formAction} className="grid gap-6 xl:grid-cols-[1fr_320px]" noValidate>
+    <form ref={formRef} action={formAction} onSubmit={submitKeepingValues(formAction)} className="grid gap-6 xl:grid-cols-[1fr_320px]" noValidate>
       <div className="space-y-6">
         <FormMessage state={state} />
         <Panel title="Category details">
@@ -57,7 +68,7 @@ export function CategoryForm({ category }: { category: Category | null }) {
             </Field>
             <Field label="Icon" htmlFor="icon">
               <div className="flex items-center gap-2">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-coral-50 text-coral-600">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-purple-50 text-purple-900">
                   <CategoryIcon name={icon} className="h-5 w-5" />
                 </span>
                 <Select id="icon" name="icon" value={icon} onChange={(e) => setIcon(e.target.value)}>
@@ -80,7 +91,7 @@ export function CategoryForm({ category }: { category: Category | null }) {
               <Image src={category.image_url} alt="" fill sizes="320px" className="object-cover" />
             </div>
           )}
-          <input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-label="Category image" className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white" />
+          <input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-label="Category image" className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-purple-900 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white" />
           <p className="mt-2 text-xs text-muted">Optional. Max 5 MB. Without an image, the icon is used.</p>
           {category?.image_url && <Checkbox name="remove_image" label="Remove current image" className="mt-3" />}
         </Panel>

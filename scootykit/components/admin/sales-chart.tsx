@@ -24,10 +24,10 @@ export function SalesChart({ data }: { data: { day: string; orders: number; reve
           {data.map((d) => (
             <div key={d.day} className="group relative flex h-full flex-1 items-end">
               <div
-                className="w-full rounded-t-[3px] bg-coral-500/80 transition-colors group-hover:bg-coral-600"
+                className="w-full rounded-t-[3px] bg-purple-600 transition-colors group-hover:bg-purple-900"
                 style={{ height: `${Math.max((d.revenue / max) * 100, d.revenue > 0 ? 3 : 0.5)}%` }}
               />
-              <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-navy-900 px-2.5 py-1.5 text-xs text-white group-hover:block">
+              <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-purple-900 px-2.5 py-1.5 text-xs text-white group-hover:block">
                 {label(d.day)}: {formatPKR(d.revenue)} · {d.orders} orders
               </div>
             </div>

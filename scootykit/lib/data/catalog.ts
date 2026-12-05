@@ -1,5 +1,6 @@
 import "server-only";
-import { isSupabaseConfigured } from "@/lib/env";
+import * as demo from "@/lib/demo/catalog";
+import { DEMO_PREVIEW, isSupabaseConfigured } from "@/lib/env";
 import { createPublicClient } from "@/lib/supabase/public";
 import { escapeLike, toNullableNumber, toNumber } from "@/lib/utils";
 import type { Category, Product, ProductImage, ProductSpec, ProductSummary, RatingStats, Review } from "@/types";
@@ -80,6 +81,7 @@ function logError(scope: string, error: unknown) {
 // Categories
 // ---------------------------------------------------------------------------
 export async function getCategories(): Promise<Category[]> {
+  if (DEMO_PREVIEW) return demo.categories();
   if (!isSupabaseConfigured()) return [];
   const { data, error } = await createPublicClient()
     .from("categories")
@@ -95,6 +97,7 @@ export async function getCategories(): Promise<Category[]> {
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {
+  if (DEMO_PREVIEW) return demo.categoryBySlug(slug);
   if (!isSupabaseConfigured()) return null;
   const { data, error } = await createPublicClient()
     .from("categories")
@@ -137,6 +140,7 @@ export interface ProductPage {
 }
 
 export async function getProducts(filters: ProductFilters = {}): Promise<ProductPage> {
+  if (DEMO_PREVIEW) return demo.products(filters);
   const pageSize = Math.min(Math.max(filters.pageSize ?? 24, 1), 60);
   const page = Math.max(filters.page ?? 1, 1);
   const empty: ProductPage = { products: [], total: 0, page, pageCount: 0, pageSize };
@@ -195,23 +199,27 @@ async function rail(build: (q: any) => any, limit: number): Promise<ProductSumma
   return (data ?? []).map(mapProductSummary);
 }
 
-export const getFeaturedProducts = (limit = 8) =>
-  rail((q) => q.eq("is_featured", true).order("published_at", { ascending: false }), limit);
+export const getFeaturedProducts = async (limit = 8) =>
+  DEMO_PREVIEW ? demo.featured(limit) : rail((q) => q.eq("is_featured", true).order("published_at", { ascending: false }), limit);
 
 /** Real best sellers: only products with units sold in non-cancelled orders. */
-export const getBestSellers = (limit = 8) =>
-  rail((q) => q.gt("units_sold", 0).order("units_sold", { ascending: false }), limit);
+export const getBestSellers = async (limit = 8) =>
+  DEMO_PREVIEW ? demo.bestSellers(limit) : rail((q) => q.gt("units_sold", 0).order("units_sold", { ascending: false }), limit);
 
-export const getNewArrivals = (limit = 8) =>
-  rail((q) => q.order("published_at", { ascending: false, nullsFirst: false }), limit);
+export const getNewArrivals = async (limit = 8) =>
+  DEMO_PREVIEW ? demo.newest(limit) : rail((q) => q.order("published_at", { ascending: false, nullsFirst: false }), limit);
 
-export const getProductsInCategory = (categoryId: string, limit = 4) =>
-  rail((q) => q.eq("category_id", categoryId).order("units_sold", { ascending: false }).order("published_at", { ascending: false }), limit);
+export const getOnSaleProducts = async (limit = 8) =>
+  DEMO_PREVIEW ? demo.onSale(limit) : rail((q) => q.not("sale_price", "is", null).order("published_at", { ascending: false, nullsFirst: false }), limit);
+
+export const getProductsInCategory = async (categoryId: string, limit = 4) =>
+  DEMO_PREVIEW ? demo.inCategory(categoryId, limit) : rail((q) => q.eq("category_id", categoryId).order("units_sold", { ascending: false }).order("published_at", { ascending: false }), limit);
 
 // ---------------------------------------------------------------------------
 // Product detail
 // ---------------------------------------------------------------------------
 export async function getProductBySlug(slug: string): Promise<Product | null> {
+  if (DEMO_PREVIEW) return demo.productBySlug(slug);
   if (!isSupabaseConfigured()) return null;
   const { data, error } = await createPublicClient()
     .from("products")
@@ -224,6 +232,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 }
 
 export async function getRelatedProducts(product: Product, limit = 4): Promise<ProductSummary[]> {
+  if (DEMO_PREVIEW) return demo.related(product, limit);
   if (!isSupabaseConfigured()) return [];
   const client = createPublicClient();
   let related: ProductSummary[] = [];
@@ -254,6 +263,7 @@ export async function getRelatedProducts(product: Product, limit = 4): Promise<P
 
 /** Fresh price/stock for cart lines (used by cart + checkout). */
 export async function getProductsByIds(ids: string[]): Promise<ProductSummary[]> {
+  if (DEMO_PREVIEW) return demo.byIds(ids);
   if (!isSupabaseConfigured() || ids.length === 0) return [];
   const { data, error } = await createPublicClient()
     .from("products")
@@ -265,6 +275,7 @@ export async function getProductsByIds(ids: string[]): Promise<ProductSummary[]>
 }
 
 export async function getAllProductSlugs(): Promise<{ slug: string; updated_at: string }[]> {
+  if (DEMO_PREVIEW) return demo.slugs();
   if (!isSupabaseConfigured()) return [];
   const { data } = await createPublicClient()
     .from("products")

@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import { submitKeepingValues } from "@/lib/client/form-submit";
 import { saveCoupon } from "@/lib/actions/admin/store";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select } from "@/components/ui/field";
@@ -17,7 +18,7 @@ export function CouponForm({ coupon }: { coupon: Coupon | null }) {
   const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(saveCoupon.bind(null, coupon?.id ?? null), null);
   const err = (k: string) => (state && !state.ok ? state.fieldErrors?.[k]?.[0] : undefined);
   return (
-    <form action={formAction} noValidate className="max-w-3xl space-y-6">
+    <form action={formAction} onSubmit={submitKeepingValues(formAction)} noValidate className="max-w-3xl space-y-6">
       <FormMessage state={state} />
       <Panel title="Coupon">
         <div className="grid gap-4 sm:grid-cols-2">

@@ -1,32 +1,39 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "ScootyKit — Everything Your Scooty Needs.";
+export const alt = "ScootyKit — Upgrade Your Ride. Ride Smarter.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpengraphImage() {
+export default async function OpengraphImage() {
+  const file = await readFile(path.join(process.cwd(), "public/brand/scootykit-logo.png"));
+  const logo = `data:image/png;base64,${file.toString("base64")}`;
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: 80, background: "#111827", color: "white" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-          <svg width="96" height="96" viewBox="0 0 48 48">
-            <rect width="48" height="48" rx="12" fill="#FFFFFF" />
-            <path
-              transform="translate(4.2 0) skewX(-8)"
-              d="M29.5 14.2C27.8 12.6 25.6 11.8 23 11.8c-5 0-8.2 2.9-8.2 6.7 0 4.3 3.7 5.7 8.7 6.6 5.2.9 9 2.6 9 7 0 4-3.6 6.9-9.1 6.9-3.3 0-6.1-1-8.2-3"
-              fill="none"
-              stroke="#111827"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-            <circle cx="35.4" cy="12.6" r="3.4" fill="#F43F5E" />
-          </svg>
-          <div style={{ display: "flex", fontSize: 64, fontWeight: 800, letterSpacing: -2 }}>
-            Scooty<span style={{ color: "#F43F5E" }}>Kit</span>
-          </div>
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          padding: 80,
+          background: "#55428B",
+          color: "#FAF7F0",
+        }}
+      >
+        <div style={{ display: "flex", alignSelf: "flex-start", background: "#F5F1E8", borderRadius: 28, padding: "24px 32px" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logo} alt="" width={380} height={120} />
         </div>
-        <div style={{ marginTop: 48, fontSize: 76, fontWeight: 800, letterSpacing: -2, lineHeight: 1.05 }}>Everything Your Scooty Needs.</div>
-        <div style={{ marginTop: 24, fontSize: 32, color: "#CBD5E1" }}>Quality scooty &amp; scooter accessories in Pakistan</div>
+        <div style={{ display: "flex", flexWrap: "wrap", columnGap: 20, marginTop: 48, fontSize: 74, fontWeight: 800, letterSpacing: -2, lineHeight: 1.05 }}>
+          <span>Upgrade Your Ride.</span>
+          <span style={{ color: "#D0FF00" }}>Ride Smarter.</span>
+        </div>
+        <div style={{ marginTop: 24, fontSize: 32, color: "#EAE4F8" }}>
+          Premium electric scooty &amp; scooter accessories in Pakistan
+        </div>
       </div>
     ),
     size,

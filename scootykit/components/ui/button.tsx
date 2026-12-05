@@ -3,19 +3,21 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { Spinner } from "./spinner";
 
-type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger" | "link";
+type Variant = "primary" | "secondary" | "inverse" | "outline" | "ghost" | "danger" | "link";
 type Size = "sm" | "md" | "lg" | "icon";
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap rounded-xl transition-[background-color,border-color,color,box-shadow,transform] duration-150 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-500";
+  "inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap rounded-xl transition-[background-color,border-color,color,box-shadow,transform] duration-150 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-900";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-coral-500 text-white shadow-sm shadow-coral-500/20 hover:bg-coral-600",
-  secondary: "bg-navy-900 text-white hover:bg-navy-800",
-  outline: "border border-line bg-white text-navy-900 hover:border-navy-900/30 hover:bg-surface",
-  ghost: "text-navy-900 hover:bg-surface",
+  primary: "bg-gradient-to-b from-purple-800 to-purple-900 text-white shadow-md shadow-purple-900/25 hover:from-purple-900 hover:to-purple-950",
+  secondary: "bg-purple-100 text-purple-900 hover:bg-purple-200",
+  // For buttons sitting on a purple background.
+  inverse: "bg-card text-purple-900 shadow-md hover:bg-purple-50",
+  outline: "border border-line-strong bg-card text-ink hover:border-purple-800/40 hover:bg-surface",
+  ghost: "text-ink hover:bg-surface",
   danger: "bg-red-600 text-white hover:bg-red-700",
-  link: "text-coral-600 underline-offset-4 hover:underline px-0 h-auto",
+  link: "text-purple-900 underline-offset-4 hover:text-purple-800 hover:underline px-0 h-auto",
 };
 
 const sizes: Record<Size, string> = {

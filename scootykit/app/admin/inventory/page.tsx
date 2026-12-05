@@ -20,8 +20,8 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
     <>
       <AdminHeader title="Inventory" description={`${total} product${total === 1 ? "" : "s"}${low ? " with 5 or fewer in stock" : ""}`} />
       <AdminFilterBar action="/admin/inventory" q={q} placeholder="Search name or SKU…">
-        <label className="flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm">
-          <input type="checkbox" name="low" value="1" defaultChecked={low} className="h-4 w-4 accent-coral-500" /> Low stock only
+        <label className="flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-3 text-sm">
+          <input type="checkbox" name="low" value="1" defaultChecked={low} className="h-4 w-4 accent-purple-900" /> Low stock only
         </label>
       </AdminFilterBar>
       {rows.length === 0 ? (
@@ -42,7 +42,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
               {rows.map((p) => (
                 <tr key={p.id}>
                   <Td>
-                    <Link href={`/admin/products/${p.id}`} className="font-semibold hover:text-coral-600">
+                    <Link href={`/admin/products/${p.id}`} className="font-semibold hover:text-purple-900">
                       {p.name}
                     </Link>
                     {p.stock === 0 ? (

@@ -38,7 +38,7 @@ export default async function DeliveryPage() {
               </div>
             </div>
           ))}
-          <div className="rounded-xl border border-dashed border-coral-200 bg-coral-50/40 p-3">
+          <div className="rounded-xl border border-dashed border-purple-200 bg-purple-50/40 p-3">
             <p className="mb-2 text-sm font-semibold">Add a zone</p>
             <DeliveryZoneForm zone={null} />
           </div>
@@ -50,7 +50,7 @@ export default async function DeliveryPage() {
             ? `Orders of ${formatPKR(settings.free_delivery_threshold)} or more get free delivery.`
             : "No free-delivery offer is configured, so the store never promises free delivery."}{" "}
           Change this in{" "}
-          <Link href="/admin/settings#delivery" className="font-semibold text-coral-600 hover:underline">
+          <Link href="/admin/settings#delivery" className="font-semibold text-purple-900 hover:underline">
             Settings
           </Link>
           .

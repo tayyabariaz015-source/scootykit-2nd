@@ -40,14 +40,15 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
     <div className="container-page py-8 sm:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <Breadcrumbs items={[{ label: "Categories", href: "/categories" }, { label: category.name }]} />
-      <div className="mb-8 mt-5 flex items-start gap-4 rounded-3xl bg-surface p-5 sm:items-center sm:p-7">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-coral-600 shadow-[var(--shadow-card)] sm:h-16 sm:w-16">
+      <div className="mb-8 mt-5 flex items-start gap-4 rounded-3xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:items-center sm:p-7">
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-purple-900 text-lime-400 shadow-xs sm:h-16 sm:w-16">
           <CategoryIcon name={category.icon} className="h-7 w-7" />
         </span>
         <div>
-          <h1 className="text-2xl font-extrabold sm:text-4xl">{category.name}</h1>
+          <h1 className="text-2xl font-extrabold text-ink sm:text-4xl">{category.name}</h1>
           {category.description && <p className="mt-1.5 max-w-2xl text-[15px] text-muted">{category.description}</p>}
-          <p className="mt-2 text-sm font-medium text-navy-700">
+          <p className="mt-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-900">
+            <span className="h-2 w-2 rounded-full bg-lime-500" aria-hidden="true" />
             {category.product_count ?? 0} {(category.product_count ?? 0) === 1 ? "product" : "products"}
           </p>
         </div>

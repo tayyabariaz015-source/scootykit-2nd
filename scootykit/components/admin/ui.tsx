@@ -7,7 +7,7 @@ export function AdminHeader({ title, description, actions, back }: { title: stri
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {back && (
-          <Link href={back.href} className="mb-2 inline-block text-sm font-medium text-muted hover:text-navy-900">
+          <Link href={back.href} className="mb-2 inline-block text-sm font-medium text-muted hover:text-ink">
             ← {back.label}
           </Link>
         )}
@@ -21,7 +21,7 @@ export function AdminHeader({ title, description, actions, back }: { title: stri
 
 export function Panel({ title, actions, children, className, bodyClassName }: { title?: string; actions?: ReactNode; children: ReactNode; className?: string; bodyClassName?: string }) {
   return (
-    <section className={cn("rounded-2xl border border-line bg-white", className)}>
+    <section className={cn("rounded-2xl border border-line bg-card", className)}>
       {(title || actions) && (
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
           {title && <h2 className="text-base font-bold">{title}</h2>}
@@ -35,13 +35,13 @@ export function Panel({ title, actions, children, className, bodyClassName }: { 
 
 export function StatCard({ label, value, icon: Icon, tone = "navy", href, hint }: { label: string; value: ReactNode; icon: ComponentType<{ className?: string }>; tone?: "navy" | "coral" | "amber" | "emerald"; href?: string; hint?: string }) {
   const tones = {
-    navy: "bg-navy-900/5 text-navy-900",
-    coral: "bg-coral-50 text-coral-600",
+    navy: "bg-purple-900/5 text-purple-900",
+    coral: "bg-purple-50 text-purple-900",
     amber: "bg-amber-50 text-amber-700",
     emerald: "bg-emerald-50 text-emerald-700",
   };
   const body = (
-    <div className="flex items-start justify-between gap-3 rounded-2xl border border-line bg-white p-5 transition-shadow hover:shadow-[var(--shadow-card)]">
+    <div className="flex items-start justify-between gap-3 rounded-2xl border border-line bg-card p-5 transition-shadow hover:shadow-[var(--shadow-card)]">
       <div>
         <p className="text-sm font-medium text-muted">{label}</p>
         <p className="mt-2 font-display text-2xl font-extrabold tracking-tight">{value}</p>
@@ -57,7 +57,7 @@ export function StatCard({ label, value, icon: Icon, tone = "navy", href, hint }
 
 export function Table({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-white">
+    <div className="overflow-x-auto rounded-2xl border border-line bg-card">
       <table className="w-full min-w-[640px] text-left text-sm">{children}</table>
     </div>
   );

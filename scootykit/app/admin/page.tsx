@@ -41,7 +41,7 @@ export default async function AdminDashboard() {
                 {c.done ? (
                   <span className="text-muted line-through">{c.label}</span>
                 ) : (
-                  <Link href={c.href} className="font-medium hover:text-coral-600 hover:underline">
+                  <Link href={c.href} className="font-medium hover:text-purple-900 hover:underline">
                     {c.label}
                   </Link>
                 )}
@@ -73,7 +73,7 @@ export default async function AdminDashboard() {
             <ul className="divide-y divide-line">
               {top.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
-                  <Link href={`/admin/products/${p.id}`} className="line-clamp-1 font-medium hover:text-coral-600">
+                  <Link href={`/admin/products/${p.id}`} className="line-clamp-1 font-medium hover:text-purple-900">
                     {p.name}
                   </Link>
                   <span className="shrink-0 text-muted">{p.units_sold} sold</span>
@@ -85,7 +85,7 @@ export default async function AdminDashboard() {
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-        <Panel title="Recent orders" actions={<Link href="/admin/orders" className="text-sm font-semibold text-coral-600 hover:underline">View all</Link>} bodyClassName="p-0">
+        <Panel title="Recent orders" actions={<Link href="/admin/orders" className="text-sm font-semibold text-purple-900 hover:underline">View all</Link>} bodyClassName="p-0">
           {recent.length === 0 ? (
             <p className="p-5 text-sm text-muted">No orders yet.</p>
           ) : (
@@ -102,7 +102,7 @@ export default async function AdminDashboard() {
                 {recent.map((o) => (
                   <tr key={o.id} className="hover:bg-surface/60">
                     <Td>
-                      <Link href={`/admin/orders/${o.id}`} className="font-semibold hover:text-coral-600">
+                      <Link href={`/admin/orders/${o.id}`} className="font-semibold hover:text-purple-900">
                         {o.order_number}
                       </Link>
                       <p className="text-xs text-muted">{formatDate(o.created_at, true)}</p>
@@ -118,14 +118,14 @@ export default async function AdminDashboard() {
             </Table>
           )}
         </Panel>
-        <Panel title="Low stock" actions={<Link href="/admin/inventory?low=1" className="text-sm font-semibold text-coral-600 hover:underline">Inventory</Link>} bodyClassName="p-0">
+        <Panel title="Low stock" actions={<Link href="/admin/inventory?low=1" className="text-sm font-semibold text-purple-900 hover:underline">Inventory</Link>} bodyClassName="p-0">
           {lowStock.rows.length === 0 ? (
             <p className="p-5 text-sm text-muted">All published products are well stocked.</p>
           ) : (
             <ul className="divide-y divide-line">
               {lowStock.rows.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
-                  <Link href={`/admin/products/${p.id}`} className="line-clamp-1 font-medium hover:text-coral-600">
+                  <Link href={`/admin/products/${p.id}`} className="line-clamp-1 font-medium hover:text-purple-900">
                     {p.name}
                   </Link>
                   <Badge tone={p.stock === 0 ? "danger" : "warning"}>{p.stock === 0 ? "Out" : `${p.stock} left`}</Badge>

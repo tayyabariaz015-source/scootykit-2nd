@@ -75,6 +75,7 @@ export async function requestPasswordReset(input: unknown): Promise<ActionResult
 export async function updatePassword(input: unknown): Promise<ActionResult<{ redirectTo: string }>> {
   const parsed = resetPasswordSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Please check the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
+  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
   const supabase = await createClient();
   const {
     data: { user },

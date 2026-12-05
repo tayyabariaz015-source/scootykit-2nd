@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import { submitKeepingValues } from "@/lib/client/form-submit";
 import { sendContactMessage } from "@/lib/actions/engagement";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
@@ -11,7 +12,7 @@ export function ContactForm() {
   const err = (k: string) => (state && !state.ok ? state.fieldErrors?.[k]?.[0] : undefined);
   if (state?.ok) return <Alert tone="success" title="Message sent">{state.message}</Alert>;
   return (
-    <form action={action} noValidate className="space-y-4">
+    <form action={action} onSubmit={submitKeepingValues(action)} noValidate className="space-y-4">
       {state && !state.ok && <Alert tone="danger">{state.error}</Alert>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" htmlFor="c-name" error={err("name")} required className="sm:col-span-2">

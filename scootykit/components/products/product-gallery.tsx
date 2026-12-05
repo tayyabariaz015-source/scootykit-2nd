@@ -13,7 +13,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
 
   if (images.length === 0) {
     return (
-      <div className="aspect-square overflow-hidden rounded-3xl border border-line">
+      <div className="aspect-square overflow-hidden rounded-3xl border border-line bg-card">
         <ProductImageFallback label="Image coming soon" />
       </div>
     );
@@ -48,19 +48,19 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
           <>
             <button
               onClick={() => go(-1)}
-              className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-md transition-opacity hover:bg-white sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-card/90 text-ink shadow-md transition-opacity hover:bg-card sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
               aria-label="Previous image"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
             <button
               onClick={() => go(1)}
-              className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-md transition-opacity hover:bg-white sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-card/90 text-ink shadow-md transition-opacity hover:bg-card sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
               aria-label="Next image"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
-            <span className="absolute bottom-3 right-3 rounded-full bg-navy-900/80 px-2.5 py-1 text-xs font-semibold text-white">
+            <span className="absolute bottom-3 right-3 rounded-full bg-purple-900/90 px-2.5 py-1 text-xs font-bold text-lime-400">
               {index + 1} / {images.length}
             </span>
           </>
@@ -77,7 +77,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
               onClick={() => setIndex(i)}
               className={cn(
                 "relative aspect-square overflow-hidden rounded-xl border-2 bg-surface transition-colors",
-                i === index ? "border-coral-500" : "border-transparent hover:border-line",
+                i === index ? "border-purple-900 ring-2 ring-lime-400/60" : "border-transparent hover:border-line-strong",
               )}
             >
               {failed[img.id] ? <ProductImageFallback /> : <Image src={img.url} alt="" fill sizes="96px" className="object-cover" onError={() => setFailed((f) => ({ ...f, [img.id]: true }))} />}

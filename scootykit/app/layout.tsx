@@ -22,13 +22,13 @@ const jakarta = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ScootyKit — Everything Your Scooty Needs.",
+    default: "ScootyKit — Electric Scooty & Scooter Accessories in Pakistan",
     template: "%s | ScootyKit",
   },
   description:
-    "Shop quality electric scooty, scooter and motorcycle accessories in Pakistan — helmets, gloves, covers, locks, mobile holders and more. Cash on Delivery available.",
+    "Shop premium electric scooty and scooter accessories in Pakistan — helmets, gloves, covers, anti-theft locks, mobile holders, LED lights and more. Cash on Delivery available.",
   applicationName: "ScootyKit",
-  keywords: ["scooty accessories", "electric scooty", "scooter accessories Pakistan", "helmets", "disc lock", "mobile holder"],
+  keywords: ["scooty accessories", "electric scooty", "scooter accessories Pakistan", "helmets", "disc lock", "mobile holder", "ScootyKit"],
   openGraph: {
     type: "website",
     siteName: "ScootyKit",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#111827",
+  themeColor: "#55428B",
   width: "device-width",
   initialScale: 1,
 };
@@ -51,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-navy-900 focus:px-4 focus:py-2 focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-xl focus:bg-purple-900 focus:px-4 focus:py-2 focus:font-semibold focus:text-lime-400"
         >
           Skip to content
         </a>

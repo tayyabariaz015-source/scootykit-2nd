@@ -32,7 +32,7 @@ function PasswordInput({ id, autoComplete, invalid, ...rest }: React.ComponentPr
   return (
     <div className="relative">
       <Input id={id} type={show ? "text" : "password"} autoComplete={autoComplete} aria-invalid={invalid || undefined} className="pr-11" {...rest} />
-      <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-muted hover:text-navy-900" aria-label={show ? "Hide password" : "Show password"}>
+      <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-muted hover:text-ink" aria-label={show ? "Hide password" : "Show password"}>
         {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
       </button>
     </div>
@@ -69,7 +69,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
         <PasswordInput id="password" autoComplete="current-password" invalid={!!errors.password} {...form.register("password")} />
       </Field>
       <div className="flex justify-end">
-        <Link href="/forgot-password" className="text-sm font-semibold text-coral-600 hover:underline">
+        <Link href="/forgot-password" className="text-sm font-semibold text-purple-900 hover:underline">
           Forgot password?
         </Link>
       </div>

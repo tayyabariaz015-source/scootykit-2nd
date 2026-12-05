@@ -40,3 +40,19 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Private product research (supplier links, sourcing costs, reports) - never commit
+/docs/
+/private-research/
+*products-import*.csv
+*verification-report*
+*PRODUCT_VERIFICATION*
+*.xlsx
+
+# Local review catalogue and its photos - never commit
+/public/images/products/
+/local-catalog/
+
+# Hero photograph whose usage rights are not confirmed, and its source notes - never commit
+/public/images/hero/
+/components/home/hero-photo-credits.md

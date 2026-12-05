@@ -106,7 +106,7 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
     return <Alert tone="warning" title="Checkout is temporarily unavailable">No payment methods are enabled right now. Please contact us to place your order.</Alert>;
   }
 
-  const onSubmit = handleSubmit(async (values) => {
+  const submitOrder = async (values: CheckoutFormValues) => {
     setServerError(null);
     // Keep only a digest and UUID in session storage, never the customer payload.
     const payload = { ...values, items };
@@ -140,7 +140,7 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
     clearCart();
     couponStore.set("");
     router.replace(`/order-confirmation/${res.data!.orderNumber}?t=${res.data!.token}`);
-  });
+  };
 
   const localSubtotal = lines.reduce((s, l) => s + effectivePrice({ price: l.price, sale_price: l.salePrice }) * l.quantity, 0);
   const subtotal = quote?.subtotal ?? localSubtotal;
@@ -150,7 +150,7 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
   const issues = new Map((quote?.issues ?? []).map((i) => [i.productId, i.message]));
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid items-start gap-8 lg:grid-cols-[1fr_400px]">
+    <form onSubmit={(e) => handleSubmit(submitOrder)(e)} noValidate className="grid items-start gap-8 lg:grid-cols-[1fr_400px]">
       <div className="space-y-6">
         {serverError && (
           <Alert tone="danger" title="We couldn't place your order">
@@ -163,7 +163,7 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
           </Alert>
         )}
 
-        <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+        <section className="rounded-2xl border border-line bg-card p-5 sm:p-6">
           <h2 className="text-lg font-bold">Contact &amp; delivery</h2>
           {defaults.addresses.length > 1 && (
             <div className="mt-4">
@@ -228,7 +228,7 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
           </div>
         </section>
 
-        <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+        <section className="rounded-2xl border border-line bg-card p-5 sm:p-6">
           <h2 className="text-lg font-bold">Payment method</h2>
           <div className="mt-4 grid gap-3" role="radiogroup" aria-label="Payment method">
             {payment.cod && (
@@ -251,14 +251,14 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
         </section>
       </div>
 
-      <aside className="rounded-2xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6 lg:sticky lg:top-36" aria-label="Order summary">
+      <aside className="rounded-2xl border border-line bg-card p-5 shadow-[var(--shadow-card)] sm:p-6 lg:sticky lg:top-36" aria-label="Order summary">
         <h2 className="text-lg font-bold">Your order</h2>
         <ul className="mt-4 max-h-80 space-y-3.5 overflow-y-auto pr-1">
           {lines.map((l) => (
             <li key={l.productId} className="flex gap-3">
               <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-surface">
                 {l.image ? <Image src={l.image} alt="" fill sizes="56px" className="object-cover" /> : <ProductImageFallback />}
-                <span className="absolute -right-0 -top-0 grid h-5 min-w-5 place-items-center rounded-bl-lg bg-navy-900 px-1 text-[11px] font-bold text-white">{l.quantity}</span>
+                <span className="absolute -right-0 -top-0 grid h-5 min-w-5 place-items-center rounded-bl-lg bg-purple-900 px-1 text-[11px] font-bold text-white">{l.quantity}</span>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 text-sm font-medium">{l.name}</p>
@@ -283,7 +283,7 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
                   setValue("coupon_code", "");
                   couponStore.set("");
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted hover:text-navy-900"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted hover:text-ink"
                 aria-label="Remove coupon"
               >
                 <X className="h-4 w-4" />
@@ -364,11 +364,11 @@ function PaymentOption({
       htmlFor={id}
       className={cn(
         "flex cursor-pointer gap-3.5 rounded-xl border-2 p-4 transition-colors",
-        checked ? "border-coral-500 bg-coral-50/50" : "border-line hover:border-navy-900/20",
+        checked ? "border-purple-800 bg-purple-50/60" : "border-line hover:border-purple-800/30",
       )}
     >
-      <input id={id} type="radio" value={value} className="mt-1 h-4 w-4 accent-coral-500" {...register} />
-      <Icon className={cn("mt-0.5 h-5 w-5 shrink-0", checked ? "text-coral-600" : "text-navy-700")} />
+      <input id={id} type="radio" value={value} className="mt-1 h-4 w-4 accent-purple-900" {...register} />
+      <Icon className={cn("mt-0.5 h-5 w-5 shrink-0", checked ? "text-purple-900" : "text-ink-soft")} />
       <span>
         <span className="block font-semibold">{title}</span>
         <span className="mt-0.5 block text-sm text-muted">{text}</span>

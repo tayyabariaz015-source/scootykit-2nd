@@ -19,13 +19,13 @@ const VALUES = [
 export default function AboutPage() {
   return (
     <div>
-      <section className="bg-navy-900 py-16 text-white sm:py-20">
+      <section className="bg-purple-900 py-16 text-white sm:py-20">
         <div className="container-page max-w-3xl">
-          <Breadcrumbs items={[{ label: "About" }]} className="[&_a]:text-slate-300 [&_span]:text-white" />
+          <Breadcrumbs items={[{ label: "About" }]} className="[&_a]:text-purple-100 [&_span]:text-white" />
           <h1 className="mt-5 text-4xl font-extrabold text-white sm:text-5xl">
-            Everything your <span className="text-coral-500">scooty</span> needs.
+            Everything your <span className="text-lime-400">scooty</span> needs.
           </h1>
-          <p className="mt-5 text-lg leading-relaxed text-slate-300">
+          <p className="mt-5 text-lg leading-relaxed text-purple-100">
             ScootyKit is an online store for electric scooty, scooter and motorcycle riders in Pakistan. Finding the right accessories shouldn&apos;t mean visiting a dozen
             shops — so we bring safety gear, security, comfort and tech for your ride together in one place.
           </p>
@@ -35,7 +35,7 @@ export default function AboutPage() {
         <div className="grid gap-6 sm:grid-cols-2">
           {VALUES.map(({ icon: Icon, title, text }) => (
             <div key={title} className="rounded-2xl border border-line p-6">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-coral-50 text-coral-600">
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-purple-50 text-purple-900">
                 <Icon className="h-5 w-5" />
               </span>
               <h2 className="mt-4 text-lg font-bold">{title}</h2>

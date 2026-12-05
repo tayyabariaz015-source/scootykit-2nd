@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useCart, MAX_PER_LINE } from "@/lib/client/cart-store";
+import { isPriced } from "@/lib/commerce/pricing";
 import type { ProductSummary } from "@/types";
 import { AddToCartButton } from "./add-to-cart-button";
 import { QuantitySelector } from "./quantity-selector";
@@ -12,7 +13,8 @@ export function PurchasePanel({ product }: { product: ProductSummary }) {
   const available = Math.max(Math.min(product.stock, MAX_PER_LINE) - inCart, 0);
   const [qty, setQty] = useState(1);
   const quantity = Math.min(qty, Math.max(available, 1));
-  const soldOut = product.stock <= 0;
+  // Without a price there is nothing to buy yet, so hide quantity and Buy Now too.
+  const soldOut = product.stock <= 0 || !isPriced(product);
 
   return (
     <div className="space-y-3">

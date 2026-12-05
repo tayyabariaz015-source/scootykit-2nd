@@ -2,34 +2,42 @@
 
 /* ------------------------------------------------------------------
    ScootyKit design tokens
-   Navy = trust/structure · Coral = actions/highlights (use sparingly)
+   Warm Beige canvas · Deep Purple structure and actions · Electric Lime accents only
+   Note: #7B66BA is the valid CSS hex equivalent of #7b66baye.
 ------------------------------------------------------------------- */
 @theme {
-  --color-navy-950: #0b111e;
-  --color-navy-900: #111827;
-  --color-navy-800: #1f2937;
-  --color-navy-700: #334155;
+  --color-lime-50: #f9ffe6;
+  --color-lime-100: #f1ffb8;
+  --color-lime-400: #d0ff00;
+  --color-lime-500: #b7e600;
 
-  --color-coral-50: #fff1f3;
-  --color-coral-100: #ffe4e8;
-  --color-coral-200: #fecdd5;
-  --color-coral-500: #f43f5e;
-  --color-coral-600: #e11d48;
-  --color-coral-700: #be123c;
+  --color-purple-50: #f5f2fc;
+  --color-purple-100: #eae4f8;
+  --color-purple-200: #d5caef;
+  --color-purple-500: #7b66ba;
+  --color-purple-600: #7b66ba;
+  --color-purple-800: #5c4c87;
+  --color-purple-900: #55428b;
+  --color-purple-950: #3d2e69;
 
-  --color-surface: #f8fafc;
-  --color-muted: #64748b;
-  --color-line: #e2e8f0;
+  --color-beige: #f5f1e8;
+  --color-surface: #faf7f0;
+  --color-card: #fffcf6;
+  --color-ink: #24242a;
+  --color-ink-soft: #3d3c46;
+  --color-muted: #686571;
+  --color-line: #e4dfd5;
+  --color-line-strong: #d4cdc0;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-card: 1rem;
-  --shadow-card: 0 1px 2px rgb(17 24 39 / 0.04), 0 4px 16px -4px rgb(17 24 39 / 0.08);
-  --shadow-lift: 0 2px 4px rgb(17 24 39 / 0.04), 0 16px 32px -8px rgb(17 24 39 / 0.16);
+  --radius-card: 1.125rem;
+  --shadow-card: 0 1px 2px rgb(36 36 42 / 0.04), 0 6px 20px -6px rgb(85 66 139 / 0.09);
+  --shadow-lift: 0 4px 10px rgb(36 36 42 / 0.05), 0 20px 38px -10px rgb(85 66 139 / 0.18);
 
   --animate-shimmer: shimmer 1.6s linear infinite;
-  --animate-fade-up: fade-up 0.5s ease-out both;
+  --animate-fade-up: fade-up 0.45s ease-out both;
 
   @keyframes shimmer {
     0% { background-position: -400px 0; }
@@ -47,16 +55,16 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-white text-navy-900 font-sans antialiased;
+    @apply bg-beige text-ink font-sans antialiased;
   }
   h1, h2, h3, h4 {
-    @apply font-display tracking-tight text-navy-900;
+    @apply font-display tracking-tight text-ink;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-coral-500;
+    @apply outline-2 outline-offset-2 outline-purple-900;
   }
   ::selection {
-    @apply bg-coral-100 text-navy-900;
+    @apply bg-lime-400/60 text-ink;
   }
 }
 
@@ -65,18 +73,18 @@
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
   .skeleton {
-    background: linear-gradient(90deg, #eef2f6 0%, #f8fafc 40%, #eef2f6 80%);
+    background: linear-gradient(90deg, #ebe5d8 0%, #faf7f0 40%, #ebe5d8 80%);
     background-size: 800px 100%;
     @apply animate-shimmer rounded-lg;
   }
   .prose-sk {
-    @apply text-[15px] leading-7 text-navy-700;
+    @apply text-[15px] leading-7 text-ink-soft;
   }
-  .prose-sk h2 { @apply mt-10 mb-3 text-xl font-bold text-navy-900; }
-  .prose-sk h3 { @apply mt-6 mb-2 text-lg font-semibold text-navy-900; }
+  .prose-sk h2 { @apply mt-10 mb-3 text-xl font-bold text-ink; }
+  .prose-sk h3 { @apply mt-6 mb-2 text-lg font-semibold text-ink; }
   .prose-sk p { @apply mb-4; }
   .prose-sk ul { @apply mb-4 list-disc space-y-1.5 pl-5; }
-  .prose-sk a { @apply font-medium text-coral-600 underline underline-offset-2; }
+  .prose-sk a { @apply font-medium text-purple-900 underline underline-offset-2 hover:text-purple-800; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -16,15 +16,15 @@ export function AdminFilterBar({ action, q, placeholder, children }: { action: s
           name="q"
           defaultValue={q}
           placeholder={placeholder}
-          className="h-11 w-full rounded-xl border border-line bg-white pl-10 pr-3 text-sm focus:border-coral-500 focus:outline-none focus:ring-4 focus:ring-coral-500/10"
+          className="h-11 w-full rounded-xl border border-line bg-card pl-10 pr-3 text-sm focus:border-purple-800 focus:outline-none focus:ring-4 focus:ring-purple-800/15"
         />
       </div>
       {children}
-      <button type="submit" className="h-11 rounded-xl bg-navy-900 px-5 text-sm font-semibold text-white hover:bg-navy-800">
+      <button type="submit" className="h-11 rounded-xl bg-purple-900 px-5 text-sm font-semibold text-white hover:bg-purple-800">
         Filter
       </button>
     </Form>
   );
 }
 
-export const filterSelectClass = "h-11 rounded-xl border border-line bg-white px-3 text-sm focus:border-coral-500 focus:outline-none";
+export const filterSelectClass = "h-11 rounded-xl border border-line bg-card px-3 text-sm focus:border-purple-800 focus:outline-none";

@@ -76,7 +76,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
         </span>
         <h1 className="mt-5 text-3xl font-extrabold sm:text-4xl">{justPlaced ? "Thank you! Your order is placed." : "Order details"}</h1>
         <p className="mt-2 text-muted">
-          Order <span className="font-semibold text-navy-900">{order.order_number}</span> · {formatDate(order.created_at, true)}
+          Order <span className="font-semibold text-ink">{order.order_number}</span> · {formatDate(order.created_at, true)}
         </p>
         {justPlaced && (
           <p className="mx-auto mt-3 max-w-lg text-sm text-muted">
@@ -121,7 +121,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
                 </div>
                 <div className="min-w-0 flex-1 text-sm">
                   {i.product_slug ? (
-                    <Link href={`/product/${i.product_slug}`} className="font-medium hover:text-coral-600">
+                    <Link href={`/product/${i.product_slug}`} className="font-medium hover:text-purple-900">
                       {i.product_name}
                     </Link>
                   ) : (
@@ -152,7 +152,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
             <p className="mt-2 font-semibold">{order.customer_name}</p>
             <p className="text-muted">{formatPhone(order.phone)}</p>
             {order.email && <p className="text-muted">{order.email}</p>}
-            <p className="mt-2 leading-6 text-navy-800">
+            <p className="mt-2 leading-6 text-ink">
               {order.address}
               <br />
               {order.city}, {order.province}

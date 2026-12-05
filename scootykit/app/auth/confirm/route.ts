@@ -2,6 +2,7 @@ import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNext } from "@/lib/auth/redirect";
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/env";
 
 /**
  * Handles Supabase email links (sign-up confirmation & password recovery).
@@ -13,6 +14,8 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get("type") as EmailOtpType | null;
   const code = searchParams.get("code");
   const next = safeNext(searchParams.get("next"), "/account");
+
+  if (!isSupabaseConfigured()) return NextResponse.redirect(new URL("/login", origin));
 
   const supabase = await createClient();
   let ok = false;

@@ -40,8 +40,8 @@ export default async function AdminCategoriesPage({ searchParams }: PageProps<"/
           {categories.map((c) => (
             <tr key={c.id} className="hover:bg-surface/60">
               <Td>
-                <Link href={`/admin/categories/${c.id}`} className="flex items-center gap-3 font-semibold hover:text-coral-600">
-                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-surface text-navy-700">
+                <Link href={`/admin/categories/${c.id}`} className="flex items-center gap-3 font-semibold hover:text-purple-900">
+                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-surface text-ink-soft">
                     <CategoryIcon name={c.icon} className="h-4.5 w-4.5" />
                   </span>
                   {c.name}

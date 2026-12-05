@@ -1,23 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, CreditCard, PackageSearch, ShieldCheck, Star, Wallet } from "lucide-react";
+import { ArrowRight, BadgeCheck, CreditCard, Lock, PackageSearch, ShieldCheck, Smartphone, Sparkles, Star, Wallet, Zap } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { CategoryIcon } from "@/components/ui/category-icon";
 import { SectionHeading } from "@/components/ui/misc";
 import { ProductGrid } from "@/components/products/product-card";
 import { formatDate } from "@/lib/utils";
 import type { Category, ProductSummary, Review, StoreSettings } from "@/types";
-import { HeroIllustration } from "./hero-illustration";
 
 // ---------------------------------------------------------------------------
 // Hero
 // ---------------------------------------------------------------------------
-const HERO_CHIPS = [
-  { slug: "scooty-helmets", label: "Helmets", icon: "hard-hat", pos: "left-[0%] top-[2%]" },
-  { slug: "anti-theft-disc-locks", label: "Disc Locks", icon: "lock", pos: "right-[0%] top-[-4%]" },
-  { slug: "scooty-mobile-holders", label: "Mobile Holders", icon: "smartphone", pos: "left-[0%] bottom-[-6%]" },
-  { slug: "gps-trackers", label: "GPS Trackers", icon: "map-pin", pos: "right-[0%] bottom-[-6%]" },
-];
+// Local-only file (see next.config.ts): not in git until its usage rights are confirmed.
+const HERO_PHOTO = "/images/hero/rider-scooter.webp";
+const HAS_HERO_PHOTO = process.env.NEXT_PUBLIC_SK_HERO_PHOTO === "1";
 
 export function Hero({ settings }: { settings: StoreSettings }) {
   const perks = [
@@ -27,75 +23,75 @@ export function Hero({ settings }: { settings: StoreSettings }) {
   ].filter(Boolean) as { icon: typeof Wallet; label: string }[];
 
   return (
-    <section className="relative overflow-hidden bg-navy-900">
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.07]"
-        style={{
-          backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
-          maskImage: "radial-gradient(ellipse at 70% 40%, black, transparent 70%)",
-        }}
-        aria-hidden="true"
-      />
-      <div className="container-page relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:py-24">
+    <section>
+      <div className="container-page grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-16">
         <div className="animate-fade-up">
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-coral-500" />
-            Accessories for electric scooty &amp; scooter riders
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-purple-900">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-lime-400 ring-1 ring-purple-900/30" aria-hidden="true" />
+            Built for electric scooty &amp; scooter riders in Pakistan
           </p>
-          <h1 className="font-display text-[2.6rem] font-extrabold leading-[1.05] tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.1rem]">
-            Everything Your <span className="text-coral-500">Scooty</span> Needs.
+          <h1 className="font-display text-[2.5rem] font-extrabold leading-[1.04] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[4rem]">
+            Upgrade Your Ride. <span className="text-purple-900">Ride Smarter.</span>
           </h1>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-slate-300">Discover quality accessories designed for your ride.</p>
+          <span className="mt-5 block h-1.5 w-20 rounded-full bg-lime-400" aria-hidden="true" />
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-soft">
+            Discover premium accessories designed to make every scooty ride safer, smarter, and more comfortable.
+          </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/shop" size="lg">
-              Shop Now <ArrowRight className="h-4.5 w-4.5" />
+              Shop Accessories <ArrowRight className="h-4.5 w-4.5" />
             </ButtonLink>
-            <ButtonLink href="/categories" size="lg" variant="outline" className="border-white/20 bg-white/5 text-white hover:border-white/40 hover:bg-white/10">
+            <ButtonLink href="/categories" size="lg" variant="outline">
               Explore Categories
             </ButtonLink>
           </div>
           <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
             {perks.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-2 text-sm font-medium text-slate-300">
-                <Icon className="h-4.5 w-4.5 text-coral-500" />
+              <li key={label} className="flex items-center gap-2 text-sm font-medium text-ink-soft">
+                <Icon className="h-4.5 w-4.5 text-purple-900" aria-hidden="true" />
                 {label}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="relative mx-auto w-full max-w-xl">
-          {settings.hero_image_url ? (
-            <div className="relative aspect-[10/7] overflow-hidden rounded-3xl">
-              <Image src={settings.hero_image_url} alt="Electric scooty with ScootyKit accessories" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
-            </div>
-          ) : (
-            <HeroIllustration className="h-auto w-full" />
-          )}
-          {HERO_CHIPS.map((c) => (
-            <Link
-              key={c.slug}
-              href={`/category/${c.slug}`}
-              className={`absolute ${c.pos} hidden items-center gap-2 rounded-2xl border border-white/10 bg-white/95 px-3 py-2 text-[13px] font-semibold text-navy-900 shadow-lg backdrop-blur transition-transform hover:-translate-y-0.5 sm:flex`}
-            >
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-coral-50 text-coral-600">
-                <CategoryIcon name={c.icon} className="h-4 w-4" />
-              </span>
-              {c.label}
-            </Link>
-          ))}
-        </div>
+        {settings.hero_image_url ? (
+          // A photo uploaded in admin is a normal rectangle, so it keeps a frame.
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-[2rem] shadow-[var(--shadow-lift)] lg:mr-0">
+            <Image src={settings.hero_image_url} alt="ScootyKit rider" fill preload sizes="(min-width: 480px) 448px, 100vw" className="object-cover" />
+          </div>
+        ) : (
+          <div className="relative isolate mx-auto w-full max-w-xl lg:mr-0">
+            {/* Lavender accent behind the transparent cut-out */}
+            <span className="absolute left-[9%] top-[3%] -z-10 aspect-square w-[84%] rounded-full bg-gradient-to-b from-purple-200/80 via-purple-100/70 to-purple-100/0" aria-hidden="true" />
+            <span className="absolute left-[4%] top-0 -z-10 aspect-square w-[92%] rounded-full border border-purple-500/20" aria-hidden="true" />
+            {HAS_HERO_PHOTO ? (
+              <Image
+                src={HERO_PHOTO}
+                alt="Woman in a white helmet seated on an off-white electric scooter, fastening her helmet strap, with both side mirrors in view"
+                width={1200}
+                height={1190}
+                preload
+                sizes="(min-width: 640px) 576px, 100vw"
+                className="h-auto w-full"
+              />
+            ) : (
+              <div className="flex aspect-[6/5] items-center justify-center px-[14%]">
+                <Image src="/brand/scootykit-logo.png" alt="ScootyKit" width={840} height={265} preload sizes="(min-width: 640px) 416px, 72vw" className="h-auto w-full" />
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Featured categories (large tiles)
+// Featured categories (4 hero collection tiles)
 // ---------------------------------------------------------------------------
 const FEATURED_SLUGS = [
-  { slug: "scooty-helmets", blurb: "Ride safer, every day" },
+  { slug: "scooty-helmets", blurb: "Lightweight city protection" },
   { slug: "anti-theft-disc-locks", blurb: "Park with peace of mind" },
   { slug: "scooty-mobile-holders", blurb: "Navigate hands-free" },
   { slug: "riding-raincoats", blurb: "Ready for monsoon rides" },
@@ -109,36 +105,131 @@ export function FeaturedCategories({ categories }: { categories: Category[] }) {
   if (featured.length === 0) return null;
 
   return (
-    <section className="container-page pt-16 sm:pt-20">
-      <SectionHeading eyebrow="Featured categories" title="Built around your daily ride" />
+    <section className="container-page pt-14 sm:pt-18">
+      <SectionHeading eyebrow="Rider essentials" title="Built around your daily ride" />
       <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {featured.map((c, i) => (
           <Link
             key={c.slug}
             href={`/category/${c.slug}`}
             className={`group relative flex min-h-44 flex-col justify-between overflow-hidden rounded-3xl p-5 transition-transform hover:-translate-y-1 sm:min-h-56 sm:p-6 ${
-              i === 0 ? "bg-coral-500 text-white" : i === 1 ? "bg-navy-900 text-white" : "bg-surface text-navy-900 ring-1 ring-line"
+              i === 0
+                ? "bg-purple-900 text-surface shadow-[var(--shadow-card)]"
+                : i === 1
+                  ? "bg-purple-800 text-surface shadow-[var(--shadow-card)]"
+                  : "border border-line bg-card text-ink shadow-[var(--shadow-card)] hover:border-purple-600/40"
             }`}
           >
             {c.image_url ? (
-              <Image src={c.image_url} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover opacity-30 transition-opacity group-hover:opacity-40" />
+              <Image src={c.image_url} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover opacity-25 transition-opacity group-hover:opacity-35" />
             ) : null}
             <span
               className={`relative grid h-12 w-12 place-items-center rounded-2xl ${
-                i < 2 ? "bg-white/15 text-white" : "bg-white text-coral-600 shadow-[var(--shadow-card)]"
+                i < 2 ? "bg-white/15 text-lime-400" : "bg-purple-900 text-white"
               }`}
             >
               <CategoryIcon name={c.icon} className="h-6 w-6" />
             </span>
             <div className="relative">
-              <h3 className={`text-lg font-bold sm:text-xl ${i < 2 ? "text-white" : ""}`}>{c.name}</h3>
-              <p className={`mt-1 text-sm ${i < 2 ? "text-white/80" : "text-muted"}`}>{c.blurb}</p>
-              <span className={`mt-3 inline-flex items-center gap-1 text-sm font-semibold ${i < 2 ? "text-white" : "text-coral-600"}`}>
+              <h3 className={`text-lg font-bold sm:text-xl ${i < 2 ? "text-surface" : "text-ink"}`}>{c.name}</h3>
+              <p className={`mt-1 text-sm ${i < 2 ? "text-purple-100/85" : "text-muted"}`}>{c.blurb}</p>
+              <span className={`mt-3 inline-flex items-center gap-1 text-sm font-semibold ${i < 2 ? "text-lime-400" : "text-purple-900"}`}>
                 Shop now <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </span>
             </div>
           </Link>
         ))}
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Promotional banners (4 riding pillars — zero fake discounts)
+// ---------------------------------------------------------------------------
+const PROMO_PILLARS = [
+  {
+    eyebrow: "Riding Safety",
+    title: "Helmets, gloves & visibility gear",
+    text: "Daily protection built for traffic, sun glare, and night rides.",
+    href: "/category/scooty-helmets",
+    cta: "Shop safety gear",
+    icon: ShieldCheck,
+    dark: true,
+  },
+  {
+    eyebrow: "Scooter Protection",
+    title: "Covers, disc locks & GPS trackers",
+    text: "Shield your parked scooty from dust, sun, and theft.",
+    href: "/category/scooty-covers",
+    cta: "Protect your scooty",
+    icon: Lock,
+    dark: false,
+  },
+  {
+    eyebrow: "Smart Accessories",
+    title: "Phone mounts, intercoms & EV meters",
+    text: "Keep navigation, battery voltage, and calls within easy reach.",
+    href: "/category/scooty-mobile-holders",
+    cta: "Explore smart gear",
+    icon: Smartphone,
+    dark: false,
+  },
+  {
+    eyebrow: "Everyday Riding Essentials",
+    title: "Storage boxes, raincoats & tyre care",
+    text: "Carry groceries safely and stay prepared for sudden rain or low tyres.",
+    href: "/category/scooty-storage-boxes",
+    cta: "Browse essentials",
+    icon: Zap,
+    dark: true,
+  },
+];
+
+export function PromoBanners() {
+  return (
+    <section className="container-page pt-16 sm:pt-20" aria-label="Accessory collections">
+      <SectionHeading eyebrow="Collections" title="Gear up for every commute" description="Focused accessory ranges tailored for electric scooty and urban scooter riders." />
+      <div className="grid gap-4 md:grid-cols-2">
+        {PROMO_PILLARS.map((p) => {
+          const Icon = p.icon;
+          return (
+            <Link
+              key={p.eyebrow}
+              href={p.href}
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 transition-transform hover:-translate-y-0.5 sm:p-8 ${
+                p.dark
+                  ? "bg-purple-900 text-surface shadow-[var(--shadow-card)]"
+                  : "border border-line bg-card text-ink shadow-[var(--shadow-card)] hover:border-purple-600/40"
+              }`}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] ${
+                      p.dark ? "bg-white/10 text-lime-400" : "bg-purple-100 text-purple-900"
+                    }`}
+                  >
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    {p.eyebrow}
+                  </span>
+                  <h3 className={`mt-3 text-xl font-extrabold sm:text-2xl ${p.dark ? "text-surface" : "text-ink"}`}>{p.title}</h3>
+                  <p className={`mt-2 max-w-md text-sm leading-6 ${p.dark ? "text-purple-100/90" : "text-muted"}`}>{p.text}</p>
+                </div>
+                <span
+                  className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${
+                    p.dark ? "bg-purple-800 text-lime-400" : "bg-surface text-purple-900 ring-1 ring-line"
+                  }`}
+                >
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+              </div>
+              <span className={`mt-6 inline-flex items-center gap-1.5 text-sm font-bold ${p.dark ? "text-lime-400" : "text-purple-900"}`}>
+                {p.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
@@ -154,13 +245,13 @@ export function CategoryGrid({ categories, compact }: { categories: Category[]; 
         <Link
           key={c.slug}
           href={`/category/${c.slug}`}
-          className="group flex items-center gap-3 rounded-2xl border border-line bg-white p-3 transition-[border-color,box-shadow] hover:border-coral-200 hover:shadow-[var(--shadow-card)] sm:p-3.5"
+          className="group flex items-center gap-3 rounded-2xl border border-line bg-card p-3 transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-purple-600/40 hover:shadow-[var(--shadow-card)] sm:p-3.5"
         >
-          <span className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface text-navy-700 transition-colors group-hover:bg-coral-50 group-hover:text-coral-600">
+          <span className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface text-purple-900 ring-1 ring-line transition-colors group-hover:bg-purple-900 group-hover:text-white group-hover:ring-purple-900">
             {c.image_url ? <Image src={c.image_url} alt="" fill sizes="44px" className="object-cover" /> : <CategoryIcon name={c.icon} className="h-5 w-5" />}
           </span>
           <span className="min-w-0">
-            <span className="line-clamp-2 text-[13.5px] font-semibold leading-tight text-navy-900">{c.name}</span>
+            <span className="line-clamp-2 text-[13.5px] font-semibold leading-tight text-ink">{c.name}</span>
             {!compact && (
               <span className="mt-0.5 block text-xs text-muted">
                 {c.product_count ?? 0} {(c.product_count ?? 0) === 1 ? "product" : "products"}
@@ -181,8 +272,8 @@ export function ShopByCategory({ categories }: { categories: Category[] }) {
         eyebrow="Shop by category"
         title={`${categories.length} categories for every rider`}
         action={
-          <Link href="/categories" className="inline-flex items-center gap-1 text-sm font-semibold text-coral-600 hover:underline">
-            View all <ArrowRight className="h-4 w-4" />
+          <Link href="/categories" className="inline-flex items-center gap-1 text-sm font-semibold text-purple-900 hover:underline">
+            Explore hierarchy <ArrowRight className="h-4 w-4" />
           </Link>
         }
       />
@@ -199,23 +290,23 @@ export function ProductRail({
   title,
   products,
   href,
-  tone = "white",
+  tone = "beige",
 }: {
   eyebrow: string;
   title: string;
   products: ProductSummary[];
   href: string;
-  tone?: "white" | "surface";
+  tone?: "beige" | "surface";
 }) {
   if (products.length === 0) return null;
   return (
-    <section className={tone === "surface" ? "mt-16 bg-surface py-16 sm:mt-20" : "container-page pt-16 sm:pt-20"}>
+    <section className={tone === "surface" ? "mt-16 border-y border-line bg-surface py-16 sm:mt-20" : "container-page pt-16 sm:pt-20"}>
       <div className={tone === "surface" ? "container-page" : undefined}>
         <SectionHeading
           eyebrow={eyebrow}
           title={title}
           action={
-            <Link href={href} className="inline-flex items-center gap-1 text-sm font-semibold text-coral-600 hover:underline">
+            <Link href={href} className="inline-flex items-center gap-1 text-sm font-semibold text-purple-900 hover:underline">
               View all <ArrowRight className="h-4 w-4" />
             </Link>
           }
@@ -227,32 +318,32 @@ export function ProductRail({
 }
 
 // ---------------------------------------------------------------------------
-// Why choose
+// Why choose ScootyKit
 // ---------------------------------------------------------------------------
 export function WhyChoose({ settings }: { settings: StoreSettings }) {
   const payment =
     settings.cod_enabled && settings.bank_transfer_enabled
-      ? "Pay with Cash on Delivery or bank transfer — whatever suits you."
+      ? "Pay with Cash on Delivery or bank transfer — whichever suits you best."
       : settings.cod_enabled
-        ? "Pay with Cash on Delivery when your order arrives."
-        : "Simple, secure payment options at checkout.";
+        ? "Pay conveniently with Cash on Delivery when your parcel arrives."
+        : "Transparent PKR pricing and verified checkout options.";
   const items = [
-    { icon: BadgeCheck, title: "Curated for riders", text: "Every category is chosen around the real needs of daily scooty and scooter riders." },
-    { icon: CreditCard, title: "Pay your way", text: payment },
-    { icon: PackageSearch, title: "Track every order", text: "Check your order status anytime with your order number and phone." },
-    { icon: ShieldCheck, title: "Live prices & stock", text: "Prices in PKR and stock levels on every product are always up to date." },
+    { icon: BadgeCheck, title: "Scooter-focused catalog", text: "Every category is chosen around the daily needs of electric scooty and scooter riders." },
+    { icon: CreditCard, title: "Convenient payment", text: payment },
+    { icon: PackageSearch, title: "Easy order tracking", text: "Check your order status anytime using your order number and phone." },
+    { icon: ShieldCheck, title: "Live PKR prices & stock", text: "All published prices are in PKR and stock updates automatically when you order." },
   ];
   return (
     <section className="container-page pt-16 sm:pt-20">
-      <div className="rounded-3xl border border-line bg-gradient-to-b from-white to-surface p-6 sm:p-10">
+      <div className="rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-card)] sm:p-10">
         <SectionHeading eyebrow="Why ScootyKit" title="Why riders choose ScootyKit" className="mb-8" />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {items.map(({ icon: Icon, title, text }) => (
-            <div key={title}>
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white text-coral-600 shadow-[var(--shadow-card)] ring-1 ring-line">
-                <Icon className="h-5.5 w-5.5" />
+            <div key={title} className="rounded-2xl border border-line bg-card p-5">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-purple-900 text-lime-400 shadow-xs">
+                <Icon className="h-5.5 w-5.5" aria-hidden="true" />
               </span>
-              <h3 className="mt-4 text-base font-bold">{title}</h3>
+              <h3 className="mt-4 text-base font-bold text-ink">{title}</h3>
               <p className="mt-1.5 text-sm leading-6 text-muted">{text}</p>
             </div>
           ))}
@@ -269,7 +360,7 @@ export function Stars({ rating, className }: { rating: number; className?: strin
   return (
     <span className={`inline-flex items-center gap-0.5 ${className ?? ""}`} aria-label={`${rating} out of 5 stars`} role="img">
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} className={`h-4 w-4 ${i <= Math.round(rating) ? "fill-amber-400 text-amber-400" : "fill-slate-200 text-slate-200"}`} aria-hidden="true" />
+        <Star key={i} className={`h-4 w-4 ${i <= Math.round(rating) ? "fill-amber-400 text-amber-400" : "fill-line text-line"}`} aria-hidden="true" />
       ))}
     </span>
   );
@@ -282,15 +373,15 @@ export function CustomerReviews({ reviews }: { reviews: (Review & { product: { n
       <SectionHeading eyebrow="Verified buyers" title="What customers are saying" />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {reviews.map((r) => (
-          <figure key={r.id} className="flex flex-col rounded-2xl border border-line bg-white p-6">
+          <figure key={r.id} className="flex flex-col rounded-2xl border border-line bg-card p-6 shadow-[var(--shadow-card)]">
             <Stars rating={r.rating} />
-            {r.title && <p className="mt-3 font-semibold">{r.title}</p>}
-            <blockquote className="mt-2 line-clamp-5 flex-1 text-[15px] leading-7 text-navy-700">“{r.body}”</blockquote>
+            {r.title && <p className="mt-3 font-semibold text-ink">{r.title}</p>}
+            <blockquote className="mt-2 line-clamp-5 flex-1 text-[15px] leading-7 text-ink-soft">“{r.body}”</blockquote>
             <figcaption className="mt-4 border-t border-line pt-4 text-sm">
-              <span className="font-semibold">{r.author_name}</span>
+              <span className="font-semibold text-ink">{r.author_name}</span>
               <span className="text-muted"> · {formatDate(r.created_at)}</span>
               {r.product && (
-                <Link href={`/product/${r.product.slug}`} className="mt-0.5 block truncate text-coral-600 hover:underline">
+                <Link href={`/product/${r.product.slug}`} className="mt-0.5 block truncate font-medium text-purple-900 hover:underline">
                   {r.product.name}
                 </Link>
               )}

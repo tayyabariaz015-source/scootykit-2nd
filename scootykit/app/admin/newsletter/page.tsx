@@ -19,7 +19,7 @@ export default async function NewsletterPage({ searchParams }: PageProps<"/admin
         description={`${total} subscriber${total === 1 ? "" : "s"}`}
         actions={
           total > 0 ? (
-            <a href="/admin/newsletter/export" className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-semibold hover:bg-surface">
+            <a href="/admin/newsletter/export" className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-4 text-sm font-semibold hover:bg-surface">
               <Download className="h-4 w-4" /> Export CSV
             </a>
           ) : undefined

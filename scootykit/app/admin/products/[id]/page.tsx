@@ -33,7 +33,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
         actions={
           <>
             {product.status === "active" && (
-              <Link href={`/product/${product.slug}`} target="_blank" className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 text-sm font-semibold hover:bg-surface">
+              <Link href={`/product/${product.slug}`} target="_blank" className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 text-sm font-semibold hover:bg-surface">
                 View in store <ExternalLink className="h-3.5 w-3.5" />
               </Link>
             )}

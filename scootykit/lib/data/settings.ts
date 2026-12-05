@@ -1,5 +1,5 @@
 import "server-only";
-import { isSupabaseConfigured } from "@/lib/env";
+import { DEMO_PREVIEW, isSupabaseConfigured } from "@/lib/env";
 import { createPublicClient } from "@/lib/supabase/public";
 import { toNullableNumber } from "@/lib/utils";
 import type { DeliveryZone, StoreSettings } from "@/types";
@@ -30,7 +30,18 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   social_tiktok: null,
 };
 
+/** A preview says what it is in the announcement bar. */
+const DEMO_SETTINGS: StoreSettings = {
+  ...DEFAULT_SETTINGS,
+  announcement_active: true,
+  announcement_text:
+    process.env.SK_LOCAL_CATALOG === "1"
+      ? "Local review only: product photos are not approved for publishing. Prices and stock are not set."
+      : "Design preview: demo products and prices. Ordering and sign-in are switched off.",
+};
+
 export async function getStoreSettings(): Promise<StoreSettings> {
+  if (DEMO_PREVIEW) return DEMO_SETTINGS;
   if (!isSupabaseConfigured()) return DEFAULT_SETTINGS;
   const { data, error } = await createPublicClient().from("store_settings").select("*").eq("id", 1).maybeSingle();
   if (error || !data) {

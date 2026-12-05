@@ -32,7 +32,7 @@ export function StockEditor({ productId, stock }: { productId: string; stock: nu
         inputMode="numeric"
         value={value}
         onChange={(e) => setValue(e.target.value.replace(/[^\d]/g, ""))}
-        className="h-9 w-20 rounded-lg border border-line px-2.5 text-sm focus:border-coral-500 focus:outline-none"
+        className="h-9 w-20 rounded-lg border border-line px-2.5 text-sm focus:border-purple-800 focus:outline-none"
       />
       <Button type="submit" size="sm" variant={changed ? "primary" : "outline"} disabled={!changed} loading={pending}>
         Save
