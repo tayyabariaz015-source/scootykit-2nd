@@ -1,7 +1,10 @@
 import { PackageOpen } from "lucide-react";
 import { Newsletter } from "@/components/home/newsletter";
 import { PopularAccessoriesTabs, type AccessoryTab } from "@/components/home/popular-accessories";
-import { CustomerReviews, FeaturedCategories, Hero, ProductRail, PromoBanners, ShopByCategory, WhyChoose } from "@/components/home/sections";
+import { FeaturedCategories } from "@/components/home/essentials";
+import { ShopByCategory } from "@/components/home/category-showcase";
+import { GpsBanner } from "@/components/home/gps-banner";
+import { CustomerReviews, Hero, ProductRail, PromoBanners, WhyChoose } from "@/components/home/sections";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, SectionHeading } from "@/components/ui/misc";
 import {
@@ -61,6 +64,7 @@ export default async function HomePage() {
       <Hero settings={settings} />
       <FeaturedCategories categories={categories} />
       <ShopByCategory categories={categories} />
+      <GpsBanner categories={categories} />
 
       {catalogEmpty ? (
         <section className="container-page pt-16 sm:pt-20">

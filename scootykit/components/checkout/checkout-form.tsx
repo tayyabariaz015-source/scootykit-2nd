@@ -164,7 +164,7 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
         )}
 
         <section className="rounded-2xl border border-line bg-card p-5 sm:p-6">
-          <h2 className="text-lg font-bold">Contact &amp; delivery</h2>
+          <h2 className="text-xl font-extrabold">Contact &amp; delivery</h2>
           {defaults.addresses.length > 1 && (
             <div className="mt-4">
               <label htmlFor="saved-address" className="mb-1.5 block text-sm font-semibold">
@@ -229,7 +229,7 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
         </section>
 
         <section className="rounded-2xl border border-line bg-card p-5 sm:p-6">
-          <h2 className="text-lg font-bold">Payment method</h2>
+          <h2 className="text-xl font-extrabold">Payment method</h2>
           <div className="mt-4 grid gap-3" role="radiogroup" aria-label="Payment method">
             {payment.cod && (
               <PaymentOption id="pm-cod" value="cod" checked={paymentMethod === "cod"} icon={Banknote} title="Cash on Delivery" text="Pay in cash when your order is delivered." register={register("payment_method")} />
@@ -252,7 +252,7 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
       </div>
 
       <aside className="rounded-2xl border border-line bg-card p-5 shadow-[var(--shadow-card)] sm:p-6 lg:sticky lg:top-36" aria-label="Order summary">
-        <h2 className="text-lg font-bold">Your order</h2>
+        <h2 className="text-xl font-extrabold">Your order</h2>
         <ul className="mt-4 max-h-80 space-y-3.5 overflow-y-auto pr-1">
           {lines.map((l) => (
             <li key={l.productId} className="flex gap-3">

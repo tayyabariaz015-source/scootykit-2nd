@@ -52,7 +52,7 @@ export function EmptyState({
           <Icon className="h-6 w-6" />
         </span>
       )}
-      <h3 className="text-lg font-bold text-ink">{title}</h3>
+      <h3 className="text-xl font-extrabold text-ink">{title}</h3>
       {description && <p className="mt-1.5 max-w-md text-sm text-muted">{description}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>
@@ -131,7 +131,7 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <div className={cn("mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div>
         {eyebrow && (
           <p className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-purple-900">
@@ -139,8 +139,8 @@ export function SectionHeading({
             {eyebrow}
           </p>
         )}
-        <h2 className="text-2xl font-extrabold text-ink sm:text-[1.95rem]">{title}</h2>
-        {description && <p className="mt-1.5 max-w-xl text-[15px] text-muted">{description}</p>}
+        <h2 className="text-[1.75rem] font-extrabold leading-tight text-ink sm:text-4xl lg:text-[2.5rem]">{title}</h2>
+        {description && <p className="mt-2 max-w-xl text-base text-muted">{description}</p>}
       </div>
       {action}
     </div>
@@ -151,7 +151,7 @@ export function PageHeader({ title, description, children }: { title: string; de
   return (
     <div className="mb-8">
       {children}
-      <h1 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">{title}</h1>
+      <h1 className="mt-3 text-4xl font-extrabold text-ink sm:text-5xl">{title}</h1>
       {description && <p className="mt-2 max-w-2xl text-[15px] text-muted">{description}</p>}
     </div>
   );

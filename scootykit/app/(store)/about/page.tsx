@@ -22,7 +22,7 @@ export default function AboutPage() {
       <section className="bg-purple-900 py-16 text-white sm:py-20">
         <div className="container-page max-w-3xl">
           <Breadcrumbs items={[{ label: "About" }]} className="[&_a]:text-purple-100 [&_span]:text-white" />
-          <h1 className="mt-5 text-4xl font-extrabold text-white sm:text-5xl">
+          <h1 className="mt-5 text-[2.5rem] font-extrabold leading-tight text-white sm:text-6xl">
             Everything your <span className="text-lime-400">scooty</span> needs.
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-purple-100">
@@ -38,13 +38,13 @@ export default function AboutPage() {
               <span className="grid h-11 w-11 place-items-center rounded-xl bg-purple-50 text-purple-900">
                 <Icon className="h-5 w-5" />
               </span>
-              <h2 className="mt-4 text-lg font-bold">{title}</h2>
+              <h2 className="mt-4 text-xl font-extrabold">{title}</h2>
               <p className="mt-1.5 text-[15px] leading-7 text-muted">{text}</p>
             </div>
           ))}
         </div>
         <div className="mt-12 rounded-3xl bg-surface p-8 text-center">
-          <h2 className="text-2xl font-extrabold">Ready to kit out your ride?</h2>
+          <h2 className="text-3xl font-extrabold sm:text-4xl">Ready to kit out your ride?</h2>
           <p className="mt-2 text-muted">Browse 27 categories of scooty accessories.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/shop">Shop now</ButtonLink>

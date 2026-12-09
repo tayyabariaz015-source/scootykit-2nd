@@ -36,7 +36,7 @@ export default async function ContactPage() {
         <Breadcrumbs items={[{ label: "Contact" }]} />
       </PageHeader>
       <section aria-labelledby="support-title" className="mb-10">
-        <h2 id="support-title" className="mb-3 text-lg font-bold">
+        <h2 id="support-title" className="mb-3 text-xl font-extrabold">
           Support &amp; FAQ
         </h2>
         <div className="grid gap-3 sm:grid-cols-3">

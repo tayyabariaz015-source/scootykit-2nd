@@ -6,7 +6,7 @@ export function ContentPage({ title, intro, updated, draft, children }: { title:
   return (
     <div className="container-page max-w-3xl py-8 sm:py-12">
       <Breadcrumbs items={[{ label: title }]} />
-      <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">{title}</h1>
+      <h1 className="mt-4 text-4xl font-extrabold sm:text-5xl">{title}</h1>
       {intro && <p className="mt-3 text-lg text-muted">{intro}</p>}
       {updated && <p className="mt-2 text-sm text-muted">Last updated: {updated}</p>}
       {draft && (

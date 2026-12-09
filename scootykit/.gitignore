@@ -51,8 +51,12 @@ next-env.d.ts
 
 # Local review catalogue and its photos - never commit
 /public/images/products/
+/public/images/showcase/
 /local-catalog/
 
-# Hero photograph whose usage rights are not confirmed, and its source notes - never commit
-/public/images/hero/
+# Hero folder: only the approved animated rider (the owner's own AI artwork) is tracked.
+# rider-scooter.webp is a third-party photograph with unconfirmed rights - never commit.
+/public/images/hero/*
+!/public/images/hero/rider-sprite.webp
+!/public/images/hero/rider-still.webp
 /components/home/hero-photo-credits.md

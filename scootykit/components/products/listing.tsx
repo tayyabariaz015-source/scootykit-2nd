@@ -78,7 +78,7 @@ export async function ProductListing({
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[260px_1fr]">
       <FiltersPanel
         basePath={basePath}
         params={params}

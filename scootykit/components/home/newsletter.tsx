@@ -16,7 +16,7 @@ export function Newsletter() {
           <span className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-lime-400">
             <Mail className="h-5 w-5" />
           </span>
-          <h2 id="newsletter-title" className="text-2xl font-extrabold text-surface sm:text-3xl">
+          <h2 id="newsletter-title" className="text-3xl font-extrabold text-surface sm:text-4xl">
             Get new scooty gear arrivals first
           </h2>
           <p className="mt-2 text-[15px] text-purple-100/90">

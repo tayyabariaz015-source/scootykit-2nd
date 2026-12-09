@@ -2,18 +2,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, CreditCard, Lock, PackageSearch, ShieldCheck, Smartphone, Sparkles, Star, Wallet, Zap } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { CategoryIcon } from "@/components/ui/category-icon";
 import { SectionHeading } from "@/components/ui/misc";
 import { ProductGrid } from "@/components/products/product-card";
 import { formatDate } from "@/lib/utils";
-import type { Category, ProductSummary, Review, StoreSettings } from "@/types";
+import type { ProductSummary, Review, StoreSettings } from "@/types";
 
 // ---------------------------------------------------------------------------
 // Hero
 // ---------------------------------------------------------------------------
-// Local-only file (see next.config.ts): not in git until its usage rights are confirmed.
-const HERO_PHOTO = "/images/hero/rider-scooter.webp";
-const HAS_HERO_PHOTO = process.env.NEXT_PUBLIC_SK_HERO_PHOTO === "1";
+// Approved animation files (see next.config.ts).
+// The sprite is a 4 x 3 grid of transparent frames; globals.css (.sk-rider) cross-fades through them.
+const HERO_RIDER_SPRITE = "/images/hero/rider-sprite.webp";
+const HERO_RIDER_STILL = "/images/hero/rider-still.webp";
+const HERO_RIDER_FRAMES = 12;
+const HAS_HERO_RIDER = process.env.NEXT_PUBLIC_SK_HERO_RIDER === "1";
 
 export function Hero({ settings }: { settings: StoreSettings }) {
   const perks = [
@@ -23,7 +25,8 @@ export function Hero({ settings }: { settings: StoreSettings }) {
   ].filter(Boolean) as { icon: typeof Wallet; label: string }[];
 
   return (
-    <section>
+    // overflow-x-clip: the rider rides out past the edge without adding a horizontal scrollbar
+    <section className="overflow-x-clip">
       <div className="container-page grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-16">
         <div className="animate-fade-up">
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-purple-900">
@@ -65,16 +68,25 @@ export function Hero({ settings }: { settings: StoreSettings }) {
             {/* Lavender accent behind the transparent cut-out */}
             <span className="absolute left-[9%] top-[3%] -z-10 aspect-square w-[84%] rounded-full bg-gradient-to-b from-purple-200/80 via-purple-100/70 to-purple-100/0" aria-hidden="true" />
             <span className="absolute left-[4%] top-0 -z-10 aspect-square w-[92%] rounded-full border border-purple-500/20" aria-hidden="true" />
-            {HAS_HERO_PHOTO ? (
-              <Image
-                src={HERO_PHOTO}
-                alt="Woman in a white helmet seated on an off-white electric scooter, fastening her helmet strap, with both side mirrors in view"
-                width={1200}
-                height={1190}
-                preload
-                sizes="(min-width: 640px) 576px, 100vw"
-                className="h-auto w-full"
-              />
+            {HAS_HERO_RIDER ? (
+              <div
+                role="img"
+                aria-label="Woman in a purple riding jacket and helmet on a cream electric scooter, placing her phone in the holder, putting on her gloves, taking the handlebars and riding off to the right"
+                className="relative aspect-[573/587] w-full"
+                style={{ "--sk-sprite": `url(${HERO_RIDER_SPRITE})`, "--sk-still": `url(${HERO_RIDER_STILL})` } as React.CSSProperties}
+              >
+                {/* Fetch early so the first loop does not start blank */}
+                <link rel="preload" as="image" href={HERO_RIDER_SPRITE} media="(prefers-reduced-motion: no-preference)" fetchPriority="high" />
+                <div className="sk-rider absolute inset-0">
+                  {/* Soft ground shadow; it moves and fades with the scooter */}
+                  <span className="absolute bottom-[-3%] left-[1%] right-[5%] h-[7%] rounded-[50%] bg-[radial-gradient(closest-side,rgb(36_36_42/0.32),rgb(36_36_42/0.12)_60%,transparent)]" aria-hidden="true" />
+                  <div className="sk-rider-stack absolute inset-0" aria-hidden="true">
+                    {Array.from({ length: HERO_RIDER_FRAMES }, (_, i) => (
+                      <span key={i} className="sk-rider-frame" />
+                    ))}
+                  </div>
+                </div>
+              </div>
             ) : (
               <div className="flex aspect-[6/5] items-center justify-center px-[14%]">
                 <Image src="/brand/scootykit-logo.png" alt="ScootyKit" width={840} height={265} preload sizes="(min-width: 640px) 416px, 72vw" className="h-auto w-full" />
@@ -82,63 +94,6 @@ export function Hero({ settings }: { settings: StoreSettings }) {
             )}
           </div>
         )}
-      </div>
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Featured categories (4 hero collection tiles)
-// ---------------------------------------------------------------------------
-const FEATURED_SLUGS = [
-  { slug: "scooty-helmets", blurb: "Lightweight city protection" },
-  { slug: "anti-theft-disc-locks", blurb: "Park with peace of mind" },
-  { slug: "scooty-mobile-holders", blurb: "Navigate hands-free" },
-  { slug: "riding-raincoats", blurb: "Ready for monsoon rides" },
-];
-
-export function FeaturedCategories({ categories }: { categories: Category[] }) {
-  const featured = FEATURED_SLUGS.map((f) => {
-    const c = categories.find((x) => x.slug === f.slug);
-    return c ? { ...c, blurb: f.blurb } : null;
-  }).filter((c): c is Category & { blurb: string } => c !== null);
-  if (featured.length === 0) return null;
-
-  return (
-    <section className="container-page pt-14 sm:pt-18">
-      <SectionHeading eyebrow="Rider essentials" title="Built around your daily ride" />
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-        {featured.map((c, i) => (
-          <Link
-            key={c.slug}
-            href={`/category/${c.slug}`}
-            className={`group relative flex min-h-44 flex-col justify-between overflow-hidden rounded-3xl p-5 transition-transform hover:-translate-y-1 sm:min-h-56 sm:p-6 ${
-              i === 0
-                ? "bg-purple-900 text-surface shadow-[var(--shadow-card)]"
-                : i === 1
-                  ? "bg-purple-800 text-surface shadow-[var(--shadow-card)]"
-                  : "border border-line bg-card text-ink shadow-[var(--shadow-card)] hover:border-purple-600/40"
-            }`}
-          >
-            {c.image_url ? (
-              <Image src={c.image_url} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover opacity-25 transition-opacity group-hover:opacity-35" />
-            ) : null}
-            <span
-              className={`relative grid h-12 w-12 place-items-center rounded-2xl ${
-                i < 2 ? "bg-white/15 text-lime-400" : "bg-purple-900 text-white"
-              }`}
-            >
-              <CategoryIcon name={c.icon} className="h-6 w-6" />
-            </span>
-            <div className="relative">
-              <h3 className={`text-lg font-bold sm:text-xl ${i < 2 ? "text-surface" : "text-ink"}`}>{c.name}</h3>
-              <p className={`mt-1 text-sm ${i < 2 ? "text-purple-100/85" : "text-muted"}`}>{c.blurb}</p>
-              <span className={`mt-3 inline-flex items-center gap-1 text-sm font-semibold ${i < 2 ? "text-lime-400" : "text-purple-900"}`}>
-                Shop now <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </div>
-          </Link>
-        ))}
       </div>
     </section>
   );
@@ -213,7 +168,7 @@ export function PromoBanners() {
                     <Sparkles className="h-3 w-3" aria-hidden="true" />
                     {p.eyebrow}
                   </span>
-                  <h3 className={`mt-3 text-xl font-extrabold sm:text-2xl ${p.dark ? "text-surface" : "text-ink"}`}>{p.title}</h3>
+                  <h3 className={`mt-3 text-2xl font-extrabold leading-tight sm:text-[1.75rem] ${p.dark ? "text-surface" : "text-ink"}`}>{p.title}</h3>
                   <p className={`mt-2 max-w-md text-sm leading-6 ${p.dark ? "text-purple-100/90" : "text-muted"}`}>{p.text}</p>
                 </div>
                 <span
@@ -231,53 +186,6 @@ export function PromoBanners() {
           );
         })}
       </div>
-    </section>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// All categories grid
-// ---------------------------------------------------------------------------
-export function CategoryGrid({ categories, compact }: { categories: Category[]; compact?: boolean }) {
-  return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-      {categories.map((c) => (
-        <Link
-          key={c.slug}
-          href={`/category/${c.slug}`}
-          className="group flex items-center gap-3 rounded-2xl border border-line bg-card p-3 transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-purple-600/40 hover:shadow-[var(--shadow-card)] sm:p-3.5"
-        >
-          <span className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface text-purple-900 ring-1 ring-line transition-colors group-hover:bg-purple-900 group-hover:text-white group-hover:ring-purple-900">
-            {c.image_url ? <Image src={c.image_url} alt="" fill sizes="44px" className="object-cover" /> : <CategoryIcon name={c.icon} className="h-5 w-5" />}
-          </span>
-          <span className="min-w-0">
-            <span className="line-clamp-2 text-[13.5px] font-semibold leading-tight text-ink">{c.name}</span>
-            {!compact && (
-              <span className="mt-0.5 block text-xs text-muted">
-                {c.product_count ?? 0} {(c.product_count ?? 0) === 1 ? "product" : "products"}
-              </span>
-            )}
-          </span>
-        </Link>
-      ))}
-    </div>
-  );
-}
-
-export function ShopByCategory({ categories }: { categories: Category[] }) {
-  if (categories.length === 0) return null;
-  return (
-    <section className="container-page pt-16 sm:pt-20">
-      <SectionHeading
-        eyebrow="Shop by category"
-        title={`${categories.length} categories for every rider`}
-        action={
-          <Link href="/categories" className="inline-flex items-center gap-1 text-sm font-semibold text-purple-900 hover:underline">
-            Explore hierarchy <ArrowRight className="h-4 w-4" />
-          </Link>
-        }
-      />
-      <CategoryGrid categories={categories} />
     </section>
   );
 }
@@ -343,7 +251,7 @@ export function WhyChoose({ settings }: { settings: StoreSettings }) {
               <span className="grid h-12 w-12 place-items-center rounded-2xl bg-purple-900 text-lime-400 shadow-xs">
                 <Icon className="h-5.5 w-5.5" aria-hidden="true" />
               </span>
-              <h3 className="mt-4 text-base font-bold text-ink">{title}</h3>
+              <h3 className="mt-4 text-lg font-extrabold text-ink">{title}</h3>
               <p className="mt-1.5 text-sm leading-6 text-muted">{text}</p>
             </div>
           ))}

@@ -1,0 +1,53 @@
+/* Home GPS banner (components/home/gps-banner.tsx). No animation on purpose. */
+
+/* lavender behind the product, deepening to brand purple behind the words */
+.sk-gps {
+  background: linear-gradient(105deg, #e6def7 0%, #b4a4de 24%, #7b66ba 50%, #55428b 100%);
+}
+
+.sk-gps-visual {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 19rem;
+  padding-top: 1.25rem;
+}
+/* soft studio light and a floor shadow */
+.sk-gps-visual::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(48% 50% at 50% 46%, rgb(255 255 255 / 0.55), transparent 100%);
+}
+.sk-gps-visual::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.35rem;
+  width: min(22rem, 80%);
+  height: 1.5rem;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, rgb(30 20 62 / 0.38), transparent);
+}
+.sk-gps-photo {
+  position: relative;
+  z-index: 1;
+  width: auto;
+  height: 100%;
+  margin-bottom: 0.9rem;
+  filter: drop-shadow(0 16px 18px rgb(30 20 62 / 0.32));
+}
+
+/* stacked on phones, the gradient runs top to bottom */
+@media (max-width: 767px) {
+  .sk-gps {
+    background: linear-gradient(180deg, #e6def7 0%, #b4a4de 30%, #7b66ba 55%, #55428b 100%);
+  }
+}
+@media (min-width: 768px) {
+  .sk-gps-visual { height: 20rem; padding-top: 1rem; }
+}
+@media (min-width: 1024px) {
+  .sk-gps-visual { height: 24rem; padding-top: 1.1rem; }
+}

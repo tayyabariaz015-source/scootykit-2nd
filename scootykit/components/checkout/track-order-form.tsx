@@ -58,7 +58,7 @@ export function TrackOrderForm({ initialOrderNumber }: { initialOrderNumber?: st
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-sm text-muted">Hi {result.first_name}, here&apos;s your order</p>
-              <h2 className="text-xl font-bold">{result.order_number}</h2>
+              <h2 className="text-2xl font-extrabold">{result.order_number}</h2>
               <p className="text-sm text-muted">
                 Placed {formatDate(result.created_at, true)} · Delivering to {result.city}
               </p>
@@ -73,7 +73,7 @@ export function TrackOrderForm({ initialOrderNumber }: { initialOrderNumber?: st
           </div>
           <div className="grid gap-4 border-t border-line pt-5 text-sm sm:grid-cols-2">
             <div>
-              <h3 className="font-semibold">Items</h3>
+              <h3 className="text-lg font-bold">Items</h3>
               <ul className="mt-2 space-y-1 text-muted">
                 {result.items.map((i, idx) => (
                   <li key={`${i.name}-${idx}`}>
@@ -83,7 +83,7 @@ export function TrackOrderForm({ initialOrderNumber }: { initialOrderNumber?: st
               </ul>
             </div>
             <div className="sm:text-right">
-              <h3 className="font-semibold">Total</h3>
+              <h3 className="text-lg font-bold">Total</h3>
               <p className="mt-2 font-display text-xl font-extrabold">{formatPKR(result.total)}</p>
               <p className="text-muted">{PAYMENT_METHOD_LABEL[result.payment_method]}</p>
             </div>

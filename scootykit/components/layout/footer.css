@@ -1,0 +1,116 @@
+/* Footer and floating contact buttons. Plain prefixed classes (CSS Modules do not work in this repo);
+   animation properties are longhands because a name-less shorthand compiles to "none". */
+
+/* underline grows from the left on hover */
+.sk-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 2px;
+  padding-bottom: 2px;
+  transition: background-size 0.3s ease, color 0.2s ease;
+}
+.sk-link:hover,
+.sk-link:focus-visible {
+  color: #55428b;
+  background-size: 100% 2px;
+}
+
+/* social circles: dark purple, brand colour (--brand) on hover */
+.sk-social {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(85 66 139 / 0.28);
+  border-radius: 999px;
+  background: #fff;
+  color: #55428b;
+  transition: color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+}
+.sk-social:hover,
+.sk-social:focus-visible {
+  color: var(--brand);
+  border-color: var(--brand);
+  transform: translateY(-3px);
+}
+.sk-social-pending {
+  cursor: default;
+}
+
+/* below the header (z-50), drawers (60, 70) and toasts (100) */
+.sk-fab {
+  position: fixed;
+  z-index: 40;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 999px;
+  color: #fff;
+  box-shadow: 0 12px 24px -10px rgb(36 36 42 / 0.5);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease, visibility 0.25s;
+}
+.sk-fab:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 18px 30px -12px rgb(36 36 42 / 0.55);
+}
+.sk-fab-wa {
+  left: 1rem;
+  background: #25d366;
+}
+.sk-fab.sk-fab-top {
+  right: 1rem;
+  /* 40px, raised by half the size difference so its centre is level with the WhatsApp button */
+  bottom: calc(1rem + 6px + env(safe-area-inset-bottom));
+  width: 40px;
+  height: 40px;
+  background: #55428b;
+  border: 2px solid rgb(255 255 255 / 0.85);
+}
+.sk-fab-top:hover {
+  background: #3d2e69;
+}
+.sk-fab-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* no number saved yet: full colour, but nothing to open */
+.sk-fab-off,
+.sk-fab-off:hover {
+  cursor: default;
+  transform: none;
+}
+.sk-fab-pulse::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #25d366;
+  animation-name: sk-fab-kf-pulse;
+  animation-duration: 2.8s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+@keyframes sk-fab-kf-pulse {
+  0% { transform: scale(1); opacity: 0.5; }
+  70%, 100% { transform: scale(1.55); opacity: 0; }
+}
+
+@media (min-width: 640px) {
+  .sk-fab { bottom: calc(1.5rem + env(safe-area-inset-bottom)); width: 3.5rem; height: 3.5rem; }
+  .sk-fab-wa { left: 1.5rem; }
+  .sk-fab.sk-fab-top { right: 1.5rem; bottom: calc(1.5rem + 8px + env(safe-area-inset-bottom)); width: 40px; height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-fab,
+  .sk-fab:hover { transform: none; transition: none; }
+  .sk-fab-pulse::before { animation-name: none; opacity: 0; }
+  .sk-link,
+  .sk-social { transition: none; }
+  .sk-social:hover { transform: none; }
+}

@@ -74,7 +74,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
         <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-emerald-600">
           <CheckCircle2 className="h-8 w-8" />
         </span>
-        <h1 className="mt-5 text-3xl font-extrabold sm:text-4xl">{justPlaced ? "Thank you! Your order is placed." : "Order details"}</h1>
+        <h1 className="mt-5 text-4xl font-extrabold sm:text-5xl">{justPlaced ? "Thank you! Your order is placed." : "Order details"}</h1>
         <p className="mt-2 text-muted">
           Order <span className="font-semibold text-ink">{order.order_number}</span> · {formatDate(order.created_at, true)}
         </p>
@@ -103,7 +103,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
 
       <section className="mt-8 rounded-2xl border border-line p-5 sm:p-6">
         <div className="mb-6 flex flex-wrap items-center gap-2">
-          <h2 className="mr-auto text-lg font-bold">Status</h2>
+          <h2 className="mr-auto text-xl font-extrabold">Status</h2>
           <Badge tone={ORDER_STATUS_TONE[order.status]}>{ORDER_STATUS_LABEL[order.status]}</Badge>
           <Badge tone={PAYMENT_STATUS_TONE[order.payment_status]}>{PAYMENT_STATUS_LABEL[order.payment_status]}</Badge>
         </div>
@@ -112,7 +112,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
 
       <div className="mt-6 grid gap-6 md:grid-cols-[1.4fr_1fr]">
         <section className="rounded-2xl border border-line p-5 sm:p-6">
-          <h2 className="text-lg font-bold">Items</h2>
+          <h2 className="text-xl font-extrabold">Items</h2>
           <ul className="mt-4 divide-y divide-line">
             {order.items?.map((i) => (
               <li key={i.id} className="flex gap-3 py-3">
@@ -148,7 +148,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
 
         <section className="space-y-5 rounded-2xl border border-line p-5 text-sm sm:p-6">
           <div>
-            <h2 className="text-lg font-bold">Delivery</h2>
+            <h2 className="text-xl font-extrabold">Delivery</h2>
             <p className="mt-2 font-semibold">{order.customer_name}</p>
             <p className="text-muted">{formatPhone(order.phone)}</p>
             {order.email && <p className="text-muted">{order.email}</p>}
@@ -160,7 +160,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
             {order.notes && <p className="mt-2 text-muted">Note: {order.notes}</p>}
           </div>
           <div>
-            <h2 className="text-lg font-bold">Payment</h2>
+            <h2 className="text-xl font-extrabold">Payment</h2>
             <p className="mt-2">{PAYMENT_METHOD_LABEL[order.payment_method]}</p>
             <p className="text-muted">{PAYMENT_STATUS_LABEL[order.payment_status]}</p>
           </div>

@@ -1,0 +1,58 @@
+/* Home 2 x 2 category showcase (components/home/category-showcase.tsx).
+   Stage, orbit rings, float and shadow are shared with essentials.css (.sk-ess-*). */
+
+/* subtle 3D tilt of the whole card towards the pointer (--px / --py come from ParallaxGrid) */
+.sk-cat-card {
+  --px: 0;
+  --py: 0;
+  transform: perspective(1100px) rotateX(calc(var(--py) * -1.6deg)) rotateY(calc(var(--px) * 1.6deg));
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.45s ease, border-color 0.45s ease;
+}
+.sk-cat-card:hover,
+.sk-cat-card:focus-visible {
+  transform: perspective(1100px) translateY(-8px) rotateX(calc(var(--py) * -1.6deg)) rotateY(calc(var(--px) * 1.6deg));
+  box-shadow: var(--shadow-lift);
+  border-color: rgb(123 102 186 / 0.45);
+}
+
+/* wider stage than the small cards above */
+.sk-ess-stage.sk-cat-stage {
+  aspect-ratio: 4 / 3;
+}
+.sk-cat-zoom {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sk-cat-card:hover .sk-cat-zoom,
+.sk-cat-card:focus-visible .sk-cat-zoom {
+  transform: scale(1.06);
+}
+
+.sk-reveal {
+  transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sk-reveal.sk-reveal-wait {
+  opacity: 0;
+  translate: 0 28px;
+}
+
+.sk-cat-explore {
+  box-shadow: 0 14px 28px -12px rgb(61 46 105 / 0.55);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+}
+.sk-cat-explore:hover {
+  transform: translateY(-3px);
+  background-color: #55428b;
+  box-shadow: 0 20px 34px -12px rgb(61 46 105 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-cat-card,
+  .sk-cat-card:hover,
+  .sk-cat-card:focus-visible,
+  .sk-cat-card:hover .sk-cat-zoom,
+  .sk-cat-card:focus-visible .sk-cat-zoom,
+  .sk-cat-explore:hover { transform: none; }
+  .sk-reveal.sk-reveal-wait { opacity: 1; translate: none; }
+}

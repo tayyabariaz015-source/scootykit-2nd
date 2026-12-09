@@ -40,7 +40,7 @@ export default async function CategoriesPage() {
             {groups.map((g) => (
               <section key={g.id} id={g.id} className="scroll-mt-32">
                 <div className="mb-4">
-                  <h2 className="text-xl font-extrabold text-ink sm:text-2xl">{g.title}</h2>
+                  <h2 className="text-2xl font-extrabold text-ink sm:text-3xl">{g.title}</h2>
                   <p className="mt-1 text-sm text-muted">{g.blurb}</p>
                 </div>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">

@@ -8,7 +8,7 @@ export default async function OrdersPage() {
   const orders = await getMyOrders();
   return (
     <div>
-      <h1 className="mb-6 text-3xl font-extrabold">Order history</h1>
+      <h1 className="mb-6 text-4xl font-extrabold">Order history</h1>
       <OrderList orders={orders} />
     </div>
   );

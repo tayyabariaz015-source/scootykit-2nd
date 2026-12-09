@@ -152,7 +152,7 @@ export function FiltersPanel({
       {/* Desktop sidebar */}
       <aside className="hidden lg:block" aria-label="Filters">
         <Form action={basePath} className="sticky top-36 rounded-2xl border border-line bg-card p-5 shadow-[var(--shadow-card)]">
-          <h2 className="mb-5 text-base font-bold text-ink">Filters</h2>
+          <h2 className="mb-5 text-lg font-extrabold text-ink">Filters</h2>
           {fields}
         </Form>
       </aside>
@@ -167,7 +167,7 @@ export function FiltersPanel({
           className={cn("absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-card p-5 transition-transform", open ? "translate-y-0" : "translate-y-full")}
         >
           <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-lg font-bold text-ink">Filters</h2>
+            <h2 className="text-xl font-extrabold text-ink">Filters</h2>
             <button onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl hover:bg-surface" aria-label="Close filters" tabIndex={open ? 0 : -1}>
               <X className="h-5 w-5" />
             </button>

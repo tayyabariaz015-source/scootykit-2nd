@@ -52,7 +52,7 @@ export function ProductCard({ product, priority }: { product: ProductSummary; pr
             {product.category.name}
           </Link>
         )}
-        <h3 className="line-clamp-2 min-h-[2.6em] text-[14px] font-semibold leading-snug text-ink sm:text-[15px]">
+        <h3 className="line-clamp-2 min-h-[2.6em] text-[15px] font-bold leading-snug text-ink sm:text-base">
           <Link href={href} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {product.name}
           </Link>

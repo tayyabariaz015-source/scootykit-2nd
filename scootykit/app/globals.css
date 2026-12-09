@@ -60,6 +60,12 @@
   h1, h2, h3, h4 {
     @apply font-display tracking-tight text-ink;
   }
+  h1, h2 {
+    font-weight: 800;
+  }
+  h3, h4 {
+    font-weight: 700;
+  }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-purple-900;
   }
@@ -80,8 +86,8 @@
   .prose-sk {
     @apply text-[15px] leading-7 text-ink-soft;
   }
-  .prose-sk h2 { @apply mt-10 mb-3 text-xl font-bold text-ink; }
-  .prose-sk h3 { @apply mt-6 mb-2 text-lg font-semibold text-ink; }
+  .prose-sk h2 { @apply mt-10 mb-3 text-2xl font-extrabold text-ink; }
+  .prose-sk h3 { @apply mt-6 mb-2 text-xl font-bold text-ink; }
   .prose-sk p { @apply mb-4; }
   .prose-sk ul { @apply mb-4 list-disc space-y-1.5 pl-5; }
   .prose-sk a { @apply font-medium text-purple-900 underline underline-offset-2 hover:text-purple-800; }
@@ -92,5 +98,86 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Home hero: animated rider (components/home/sections.tsx)
+   One 14s loop: phone into its holder (frames 1-4), gloves one at a
+   time and straps (5-10), both handlebars (11), ride off to the right
+   (12), short pause. The sprite is a 4 x 3 grid of transparent frames.
+------------------------------------------------------------------- */
+.sk-rider {
+  animation: sk-rider-ride 14s linear infinite;
+  will-change: transform, opacity;
+}
+/* plus-lighter inside an isolated group gives a true cross-fade: no dip or flicker */
+.sk-rider-stack {
+  isolation: isolate;
+}
+.sk-rider-frame {
+  position: absolute;
+  inset: 0;
+  background-image: var(--sk-sprite);
+  background-size: 400% 300%;
+  background-repeat: no-repeat;
+  mix-blend-mode: plus-lighter;
+  opacity: 0;
+  animation-duration: 14s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: opacity;
+}
+.sk-rider-frame:first-child {
+  opacity: 1;
+}
+.sk-rider-frame:nth-child(1) { background-position: 0% 0%; animation-name: sk-rider-f0; }
+.sk-rider-frame:nth-child(2) { background-position: 33.3333% 0%; animation-name: sk-rider-f1; }
+.sk-rider-frame:nth-child(3) { background-position: 66.6667% 0%; animation-name: sk-rider-f2; }
+.sk-rider-frame:nth-child(4) { background-position: 100% 0%; animation-name: sk-rider-f3; }
+.sk-rider-frame:nth-child(5) { background-position: 0% 50%; animation-name: sk-rider-f4; }
+.sk-rider-frame:nth-child(6) { background-position: 33.3333% 50%; animation-name: sk-rider-f5; }
+.sk-rider-frame:nth-child(7) { background-position: 66.6667% 50%; animation-name: sk-rider-f6; }
+.sk-rider-frame:nth-child(8) { background-position: 100% 50%; animation-name: sk-rider-f7; }
+.sk-rider-frame:nth-child(9) { background-position: 0% 100%; animation-name: sk-rider-f8; }
+.sk-rider-frame:nth-child(10) { background-position: 33.3333% 100%; animation-name: sk-rider-f9; }
+.sk-rider-frame:nth-child(11) { background-position: 66.6667% 100%; animation-name: sk-rider-f10; }
+.sk-rider-frame:nth-child(12) { background-position: 100% 100%; animation-name: sk-rider-f11; }
+
+@keyframes sk-rider-f0 { 0% { opacity: 1; } 6.357% { opacity: 1; } 7.929% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes sk-rider-f1 { 0% { opacity: 0; } 6.357% { opacity: 0; } 7.929% { opacity: 1; } 13.5% { opacity: 1; } 15.071% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes sk-rider-f2 { 0% { opacity: 0; } 13.5% { opacity: 0; } 15.071% { opacity: 1; } 21.357% { opacity: 1; } 22.929% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes sk-rider-f3 { 0% { opacity: 0; } 21.357% { opacity: 0; } 22.929% { opacity: 1; } 27.786% { opacity: 1; } 29.357% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes sk-rider-f4 { 0% { opacity: 0; } 27.786% { opacity: 0; } 29.357% { opacity: 1; } 34.929% { opacity: 1; } 36.5% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes sk-rider-f5 { 0% { opacity: 0; } 34.929% { opacity: 0; } 36.5% { opacity: 1; } 42.071% { opacity: 1; } 43.643% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes sk-rider-f6 { 0% { opacity: 0; } 42.071% { opacity: 0; } 43.643% { opacity: 1; } 49.214% { opacity: 1; } 50.786% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes sk-rider-f7 { 0% { opacity: 0; } 49.214% { opacity: 0; } 50.786% { opacity: 1; } 56.357% { opacity: 1; } 57.929% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes sk-rider-f8 { 0% { opacity: 0; } 56.357% { opacity: 0; } 57.929% { opacity: 1; } 63.5% { opacity: 1; } 65.071% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes sk-rider-f9 { 0% { opacity: 0; } 63.5% { opacity: 0; } 65.071% { opacity: 1; } 70.643% { opacity: 1; } 72.214% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes sk-rider-f10 { 0% { opacity: 0; } 70.643% { opacity: 0; } 72.214% { opacity: 1; } 77.857% { opacity: 1; } 80% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes sk-rider-f11 { 0% { opacity: 0; } 79.286% { opacity: 0; } 81.786% { opacity: 1; } 92.857% { opacity: 1; } 93.571% { opacity: 0; } 100% { opacity: 0; } }
+
+@keyframes sk-rider-ride {
+  0% { opacity: 0; transform: translateX(0); }
+  3.571% { opacity: 1; }
+  82.5% { transform: translateX(0); animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.6); }
+  88.214% { opacity: 1; }
+  92.857%, 100% { opacity: 0; transform: translateX(65%); }
+}
+
+/* Reduced motion: one still (hands on the handlebars); the sprite is not downloaded */
+@media (prefers-reduced-motion: reduce) {
+  .sk-rider,
+  .sk-rider-frame {
+    animation: none !important;
+  }
+  .sk-rider-frame {
+    display: none;
+  }
+  .sk-rider-frame:first-child {
+    display: block;
+    background-image: var(--sk-still);
+    background-size: 100% 100%;
+    background-position: 0 0;
   }
 }

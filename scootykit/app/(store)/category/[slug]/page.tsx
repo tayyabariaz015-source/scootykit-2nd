@@ -45,7 +45,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
           <CategoryIcon name={category.icon} className="h-7 w-7" />
         </span>
         <div>
-          <h1 className="text-2xl font-extrabold text-ink sm:text-4xl">{category.name}</h1>
+          <h1 className="text-3xl font-extrabold text-ink sm:text-5xl">{category.name}</h1>
           {category.description && <p className="mt-1.5 max-w-2xl text-[15px] text-muted">{category.description}</p>}
           <p className="mt-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-900">
             <span className="h-2 w-2 rounded-full bg-lime-500" aria-hidden="true" />

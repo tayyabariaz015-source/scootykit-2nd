@@ -8,7 +8,7 @@ export default async function AddressesPage() {
   const addresses = await getAddresses();
   return (
     <div>
-      <h1 className="mb-6 text-3xl font-extrabold">Saved addresses</h1>
+      <h1 className="mb-6 text-4xl font-extrabold">Saved addresses</h1>
       <AddressBook addresses={addresses} />
     </div>
   );

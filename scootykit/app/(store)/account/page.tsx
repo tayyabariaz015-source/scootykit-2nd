@@ -20,7 +20,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-extrabold">Hi, {firstName}</h1>
+        <h1 className="text-4xl font-extrabold">Hi, {firstName}</h1>
         <p className="mt-1 text-muted">Manage your orders, addresses and profile.</p>
       </div>
       {passwordUpdated && <Alert tone="success">Your password has been updated.</Alert>}
@@ -45,7 +45,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
       </div>
       <section>
         <div className="mb-4 flex items-end justify-between">
-          <h2 className="text-xl font-bold">Recent orders</h2>
+          <h2 className="text-2xl font-extrabold">Recent orders</h2>
           {orders.length > 3 && (
             <Link href="/account/orders" className="text-sm font-semibold text-purple-900 hover:underline">
               View all
@@ -55,7 +55,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         <OrderList orders={orders.slice(0, 3)} />
       </section>
       <Card className="p-5 sm:p-6">
-        <h2 className="mb-5 text-xl font-bold">Profile</h2>
+        <h2 className="mb-5 text-2xl font-extrabold">Profile</h2>
         {profile && <ProfileForm defaults={{ full_name: profile.full_name, phone: profile.phone }} email={profile.email} />}
       </Card>
     </div>

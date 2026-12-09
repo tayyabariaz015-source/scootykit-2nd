@@ -125,7 +125,7 @@ export function Header({ categories }: { categories: NavCategory[] }) {
       <header className="sticky top-0 z-50 border-b border-line bg-card/95 backdrop-blur-md supports-[backdrop-filter]:bg-card/85">
         <div className="container-page">
           {/* From md up, both side columns are the same width so the search sits in the true centre. */}
-          <div className="flex h-16 items-center gap-1.5 sm:gap-3 md:grid md:grid-cols-[12.5rem_minmax(0,1fr)_12.5rem] lg:h-[74px] lg:gap-7">
+          <div className="flex h-16 items-center gap-1.5 sm:gap-3 md:grid md:grid-cols-[14.25rem_minmax(0,1fr)_14.25rem] lg:grid-cols-[12.5rem_minmax(0,1fr)_12.5rem] lg:h-[74px] lg:gap-7">
             <div className="flex items-center gap-1.5 sm:gap-3">
               <button className={cn(iconBtn, "-ml-2 lg:hidden")} onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}>
                 <Menu className="h-5.5 w-5.5" />

@@ -34,7 +34,7 @@ function AddressForm({ address, onDone }: { address: Address | null; onDone: () 
         onDone();
       })}
     >
-      <h2 className="text-lg font-bold">{address ? "Edit address" : "New address"}</h2>
+      <h2 className="text-xl font-extrabold">{address ? "Edit address" : "New address"}</h2>
       {error && <Alert tone="danger">{error}</Alert>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Label" htmlFor="a-label" error={errors.label?.message}>

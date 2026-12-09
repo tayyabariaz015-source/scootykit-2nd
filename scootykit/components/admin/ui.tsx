@@ -11,7 +11,7 @@ export function AdminHeader({ title, description, actions, back }: { title: stri
             ← {back.label}
           </Link>
         )}
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{title}</h1>
+        <h1 className="text-3xl font-extrabold sm:text-4xl">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -24,7 +24,7 @@ export function Panel({ title, actions, children, className, bodyClassName }: { 
     <section className={cn("rounded-2xl border border-line bg-card", className)}>
       {(title || actions) && (
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
-          {title && <h2 className="text-base font-bold">{title}</h2>}
+          {title && <h2 className="text-lg font-extrabold">{title}</h2>}
           {actions}
         </div>
       )}

@@ -11,9 +11,11 @@ if (demo) {
   if (host) process.env.NEXT_PUBLIC_SITE_URL = `https://${host}`;
 }
 
-// The hero photograph is kept out of git until its usage rights are confirmed.
-// A build without the file shows the official logo in its place.
-const heroPhoto = existsSync(path.join(process.cwd(), "public/images/hero/rider-scooter.webp"));
+// The approved animated hero rider is tracked in git. A build without the file shows the official logo in its place.
+const heroRider = existsSync(path.join(process.cwd(), "public/images/hero/rider-sprite.webp"));
+
+// Product cut-outs for the "Rider essentials" cards: local only until the photo rights are confirmed.
+const showcase = existsSync(path.join(process.cwd(), "public/images/showcase/helmet-1.webp"));
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseHost = supabaseUrl ? new URL(supabaseUrl).hostname : undefined;
@@ -27,8 +29,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The dev-only Next.js badge sits bottom-left, on top of the floating WhatsApp button.
+  devIndicators: false,
   // Inlined into the build, so the running preview keeps the same answer.
-  env: { NEXT_PUBLIC_SK_DEMO: demo ? "1" : "0", NEXT_PUBLIC_SK_HERO_PHOTO: heroPhoto ? "1" : "0" },
+  env: { NEXT_PUBLIC_SK_DEMO: demo ? "1" : "0", NEXT_PUBLIC_SK_HERO_RIDER: heroRider ? "1" : "0", NEXT_PUBLIC_SK_SHOWCASE: showcase ? "1" : "0" },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: supabaseHost

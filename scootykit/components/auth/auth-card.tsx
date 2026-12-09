@@ -7,7 +7,7 @@ export function AuthCard({ title, description, children, footer }: { title: stri
       <div className="w-full max-w-md">
         <div className="rounded-3xl border border-line bg-card p-6 shadow-[var(--shadow-card)] sm:p-8">
           <LogoMark className="h-11 w-11" />
-          <h1 className="mt-5 text-2xl font-extrabold">{title}</h1>
+          <h1 className="mt-5 text-3xl font-extrabold">{title}</h1>
           {description && <p className="mt-1.5 text-[15px] text-muted">{description}</p>}
           <div className="mt-7">{children}</div>
         </div>

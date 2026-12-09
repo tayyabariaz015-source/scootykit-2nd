@@ -106,7 +106,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
               {product.category.name}
             </Link>
           )}
-          <h1 className="mt-3 text-[1.75rem] font-extrabold leading-tight text-ink sm:text-4xl">{product.name}</h1>
+          <h1 className="mt-3 text-[2rem] font-extrabold leading-tight text-ink sm:text-[2.6rem]">{product.name}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
             {stats && stats.review_count > 0 && (
               <a href="#reviews" className="flex items-center gap-2 hover:text-ink">
@@ -173,7 +173,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       {/* Description & specifications */}
       <div className="mt-14 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
         <section className="rounded-3xl border border-line bg-card p-6 sm:p-8">
-          <h2 className="text-xl font-bold text-ink">Description</h2>
+          <h2 className="text-2xl font-extrabold text-ink">Description</h2>
           {product.description ? (
             <div className="prose-sk mt-4 whitespace-pre-line">{product.description}</div>
           ) : (
@@ -181,7 +181,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           )}
           {product.features.length > 6 && (
             <>
-              <h3 className="mt-8 text-lg font-bold text-ink">All features</h3>
+              <h3 className="mt-8 text-xl font-bold text-ink">All features</h3>
               <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                 {product.features.map((f) => (
                   <li key={f} className="flex items-start gap-2 text-[15px] text-ink">
@@ -195,7 +195,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         </section>
         {product.specifications.length > 0 && (
           <section>
-            <h2 className="text-xl font-bold text-ink">Specifications</h2>
+            <h2 className="text-2xl font-extrabold text-ink">Specifications</h2>
             <dl className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
               {product.specifications.map((s) => (
                 <div key={s.id ?? s.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 px-4 py-3 text-sm odd:bg-surface">
@@ -212,7 +212,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       <section id="reviews" className="mt-14 scroll-mt-32 border-t border-line pt-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-xl font-bold text-ink">Customer reviews</h2>
+            <h2 className="text-2xl font-extrabold text-ink">Customer reviews</h2>
             {stats && stats.review_count > 0 ? (
               <p className="mt-1.5 flex items-center gap-2 text-sm text-muted">
                 <Stars rating={stats.average_rating} /> {stats.average_rating} out of 5 · {stats.review_count} verified{" "}
@@ -232,7 +232,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
                   <Stars rating={r.rating} />
                   <span className="text-xs text-muted">{formatDate(r.created_at)}</span>
                 </div>
-                {r.title && <h3 className="mt-3 font-semibold text-ink">{r.title}</h3>}
+                {r.title && <h3 className="mt-3 text-lg font-bold text-ink">{r.title}</h3>}
                 <p className="mt-1.5 text-[15px] leading-7 text-ink-soft">{r.body}</p>
                 <p className="mt-3 text-sm font-semibold text-ink">
                   {r.author_name} <span className="font-normal text-emerald-700">· Verified buyer</span>

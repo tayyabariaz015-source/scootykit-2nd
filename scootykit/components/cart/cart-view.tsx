@@ -149,7 +149,7 @@ export function CartView({ estimatedDelivery, freeThreshold }: { estimatedDelive
       </div>
 
       <aside className="rounded-2xl border border-line bg-card p-5 shadow-[var(--shadow-card)] sm:p-6 lg:sticky lg:top-36" aria-label="Order summary">
-        <h2 className="text-lg font-bold">Order summary</h2>
+        <h2 className="text-xl font-extrabold">Order summary</h2>
 
         <div className="mt-5">
           {coupon && discount ? (
