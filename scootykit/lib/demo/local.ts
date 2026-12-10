@@ -1,6 +1,7 @@
 /**
- * Optional catalogue for reviewing real product photos on this computer only.
- * Both the data file and the photos are git-ignored, so a Vercel build never has them.
+ * Optional catalogue for internal review of temporary product photos.
+ * The data file and the photos are git-ignored, so a build from GitHub never has them; they reach Vercel only
+ * through a direct upload to a deployment that is behind Vercel Authentication.
  */
 import fs from "node:fs";
 import path from "node:path";
