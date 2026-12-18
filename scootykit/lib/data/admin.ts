@@ -3,8 +3,9 @@ import { requireAdmin } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { escapeLike, toNullableNumber, toNumber } from "@/lib/utils";
+import { signedUrls } from "@/lib/actions/admin/storage";
 import { mapOrder } from "./account";
-import type { Category, Coupon, DeliveryZone, Order, ProductImage, ProductSpec, ProductStatus } from "@/types";
+import type { Category, Coupon, DeliveryZone, ImageBucket, ImageRights, Order, ProductImage, ProductSpec, ProductStatus, ProductVariant } from "@/types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // All functions run with the admin's session; RLS (is_admin) authorises every query.
@@ -20,6 +21,9 @@ export interface AdminStats {
   cancelled_orders: number;
   awaiting_payment: number;
   low_stock: number;
+  draft_products: number;
+  returned_orders: number;
+  out_of_stock: number;
 }
 
 export async function getAdminStats(): Promise<AdminStats> {
@@ -39,6 +43,9 @@ export async function getAdminStats(): Promise<AdminStats> {
     cancelled_orders: n("cancelled_orders"),
     awaiting_payment: n("awaiting_payment"),
     low_stock: n("low_stock"),
+    draft_products: n("draft_products"),
+    returned_orders: n("returned_orders"),
+    out_of_stock: n("out_of_stock"),
   };
 }
 
@@ -73,6 +80,21 @@ export interface AdminProductRow {
   updated_at: string;
   category: { name: string } | null;
   image: string | null;
+  variants: { id: string; name: string; stock: number }[];
+}
+
+/** Latest stock changes (orders, cancellations, returns, admin counts) for one product or the whole store. */
+export async function getStockMovements(productId?: string, limit = 30) {
+  const supabase = await createClient();
+  let q = supabase
+    .from("stock_movements")
+    .select("id,change,stock_after,reason,note,created_at,order_id,product:products(name),variant:product_variants(name),order:orders(order_number)")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (productId) q = q.eq("product_id", productId);
+  const { data, error } = await q;
+  if (error) console.error("[admin:movements]", error);
+  return (data ?? []) as any[];
 }
 
 export async function getAdminProducts(opts: { q?: string; status?: string; category?: string; lowStock?: boolean; page?: number; pageSize?: number }) {
@@ -81,7 +103,7 @@ export async function getAdminProducts(opts: { q?: string; status?: string; cate
   const page = Math.max(opts.page ?? 1, 1);
   let query = supabase
     .from("products")
-    .select("id,name,slug,sku,price,sale_price,stock,low_stock_threshold,status,is_featured,units_sold,updated_at,category:categories(name),images:product_images(url,sort_order)", { count: "exact" });
+    .select("id,name,slug,sku,price,sale_price,stock,low_stock_threshold,status,is_featured,units_sold,updated_at,category:categories(name),images:product_images(url,sort_order,bucket),variants:product_variants(id,name,stock,is_active,sort_order)", { count: "exact" });
   if (opts.q) {
     const q = escapeLike(opts.q.slice(0, 80)).replace(/[,()]/g, " ");
     query = query.or(`name.ilike.%${q}%,sku.ilike.%${q}%`);
@@ -97,7 +119,9 @@ export async function getAdminProducts(opts: { q?: string; status?: string; cate
     ...r,
     price: toNumber(r.price),
     sale_price: toNullableNumber(r.sale_price),
-    image: [...(r.images ?? [])].sort((a: any, b: any) => a.sort_order - b.sort_order)[0]?.url ?? null,
+    // Thumbnails only from public storage; restricted review files need signed URLs (product page).
+    image: [...(r.images ?? [])].filter((i: any) => i.bucket !== "review-images").sort((a: any, b: any) => a.sort_order - b.sort_order)[0]?.url ?? null,
+    variants: [...(r.variants ?? [])].filter((v: any) => v.is_active).sort((a: any, b: any) => a.sort_order - b.sort_order),
   }));
   return { rows, total: count ?? 0, page, pageCount: Math.ceil((count ?? 0) / pageSize) };
 }
@@ -120,29 +144,57 @@ export interface AdminProductDetail {
   seo_title: string | null;
   seo_description: string | null;
   units_sold: number;
-  images: (ProductImage & { storage_path: string | null })[];
+  images: AdminImage[];
   specifications: ProductSpec[];
-  sourcing: { supplier_name: string | null; supplier_url: string | null; cost_price: number | null; supplier_image_urls: string[]; notes: string | null } | null;
+  variants: (ProductVariant & { is_active: boolean })[];
+  sourcing: {
+    supplier_name: string | null;
+    supplier_url: string | null;
+    cost_price: number | null;
+    proposed_price: number | null;
+    moq: number | null;
+    supplier_image_urls: string[];
+    notes: string | null;
+  } | null;
+}
+
+/** An image as the admin sees it: `preview` is a public URL, or a short-lived signed URL for restricted files. */
+export interface AdminImage extends ProductImage {
+  storage_path: string | null;
+  bucket: ImageBucket;
+  rights_status: ImageRights;
+  preview: string | null;
 }
 
 export async function getAdminProduct(id: string): Promise<AdminProductDetail | null> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data: row } = await supabase
     .from("products")
     .select(
-      "*, images:product_images(id,url,alt,sort_order,storage_path), specifications:product_specifications(id,label,value,sort_order), sourcing:product_sourcing(supplier_name,supplier_url,cost_price,supplier_image_urls,notes)",
+      "*, images:product_images(id,url,alt,sort_order,storage_path,bucket,rights_status), specifications:product_specifications(id,label,value,sort_order), " +
+        "variants:product_variants(id,name,sku,price,stock,is_active,sort_order), " +
+        "sourcing:product_sourcing(supplier_name,supplier_url,cost_price,proposed_price,moq,supplier_image_urls,notes)",
     )
     .eq("id", id)
     .maybeSingle();
-  if (!data) return null;
+  if (!row) return null;
+  // The select string is built in parts, which the typed client can't parse.
+  const data = row as any;
   const sourcing = Array.isArray(data.sourcing) ? data.sourcing[0] : data.sourcing;
+  const images = [...(data.images ?? [])].sort((a: any, b: any) => a.sort_order - b.sort_order);
+  const signed = await signedUrls(supabase, images.filter((i: any) => i.bucket === "review-images" && i.storage_path).map((i: any) => i.storage_path));
   return {
     ...data,
     price: toNumber(data.price),
     sale_price: toNullableNumber(data.sale_price),
-    images: [...(data.images ?? [])].sort((a: any, b: any) => a.sort_order - b.sort_order),
+    images: images.map((i: any) => ({ ...i, preview: i.bucket === "review-images" ? (signed.get(i.storage_path) ?? null) : i.url })),
     specifications: [...(data.specifications ?? [])].sort((a: any, b: any) => a.sort_order - b.sort_order),
-    sourcing: sourcing ? { ...sourcing, cost_price: toNullableNumber(sourcing.cost_price) } : null,
+    variants: [...(data.variants ?? [])]
+      .sort((a: any, b: any) => a.sort_order - b.sort_order)
+      .map((v: any) => ({ ...v, price: toNullableNumber(v.price) })),
+    sourcing: sourcing
+      ? { ...sourcing, cost_price: toNullableNumber(sourcing.cost_price), proposed_price: toNullableNumber(sourcing.proposed_price) }
+      : null,
   } as AdminProductDetail;
 }
 
@@ -170,7 +222,7 @@ export async function getAdminOrders(opts: { q?: string; status?: string; paymen
   const page = Math.max(opts.page ?? 1, 1);
   let query = supabase
     .from("orders")
-    .select("id,order_number,customer_name,phone,city,status,payment_status,payment_method,total,created_at", { count: "exact" });
+    .select("id,order_number,customer_name,phone,city,status,payment_status,payment_method,total,created_at,tracking_number", { count: "exact" });
   if (opts.q) {
     const q = escapeLike(opts.q.trim().slice(0, 60)).replace(/[,()]/g, " ");
     query = query.or(`order_number.ilike.%${q}%,customer_name.ilike.%${q}%,phone.ilike.%${q}%,city.ilike.%${q}%`);
@@ -183,7 +235,7 @@ export async function getAdminOrders(opts: { q?: string; status?: string; paymen
   return {
     rows: (data ?? []).map((o: any) => ({ ...o, total: toNumber(o.total) })) as Pick<
       Order,
-      "id" | "order_number" | "customer_name" | "phone" | "city" | "status" | "payment_status" | "payment_method" | "total" | "created_at"
+      "id" | "order_number" | "customer_name" | "phone" | "city" | "status" | "payment_status" | "payment_method" | "total" | "created_at" | "tracking_number"
     >[],
     total: count ?? 0,
     page,
@@ -227,7 +279,7 @@ export async function getAdminCustomers(opts: { q?: string; page?: number }) {
     for (const o of orders ?? []) {
       const s = stats.get(o.user_id) ?? { orders: 0, spent: 0, last: null };
       s.orders += 1;
-      if (o.status !== "cancelled") s.spent += toNumber(o.total);
+      if (o.status !== "cancelled" && o.status !== "returned") s.spent += toNumber(o.total);
       if (!s.last || o.created_at > s.last) s.last = o.created_at;
       stats.set(o.user_id, s);
     }

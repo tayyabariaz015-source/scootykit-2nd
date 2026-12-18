@@ -145,9 +145,20 @@ export function ProductForm({ product, categories }: { product: AdminProductDeta
 
         <Panel title="Inventory">
           <div className="grid grid-cols-2 gap-4">
-            <Field label="Stock" htmlFor="stock" error={err("stock")}>
-              <Input id="stock" name="stock" inputMode="numeric" defaultValue={product?.stock ?? 0} />
-            </Field>
+            {product ? (
+              // After creation every stock change goes through Inventory, so each one is logged.
+              <div>
+                <p className="mb-1.5 text-sm font-semibold">Stock</p>
+                <p className="text-2xl font-extrabold">{product.stock}</p>
+                <a href={product.variants.length ? "#options" : `/admin/inventory?q=${encodeURIComponent(product.sku ?? product.name)}`} className="text-xs font-semibold text-purple-800 hover:underline">
+                  {product.variants.length ? "Set per option below" : "Change in Inventory"}
+                </a>
+              </div>
+            ) : (
+              <Field label="Opening stock" htmlFor="stock" error={err("stock")}>
+                <Input id="stock" name="stock" inputMode="numeric" defaultValue={0} />
+              </Field>
+            )}
             <Field label="Low-stock alert" htmlFor="low_stock_threshold" error={err("low_stock_threshold")}>
               <Input id="low_stock_threshold" name="low_stock_threshold" inputMode="numeric" defaultValue={product?.low_stock_threshold ?? 5} />
             </Field>
@@ -159,6 +170,14 @@ export function ProductForm({ product, categories }: { product: AdminProductDeta
             <Field label="Cost price" htmlFor="cost_price" error={err("cost_price")} hint={margin !== null ? `Margin per unit: ${formatPKR(margin)}` : "Never shown to customers"}>
               <Input id="cost_price" name="cost_price" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} />
             </Field>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Proposed price" htmlFor="proposed_price" error={err("proposed_price")} hint="Suggestion only, until you approve a selling price">
+                <Input id="proposed_price" name="proposed_price" inputMode="decimal" defaultValue={product?.sourcing?.proposed_price ?? ""} />
+              </Field>
+              <Field label="MOQ" htmlFor="moq" error={err("moq")} hint="Supplier minimum order">
+                <Input id="moq" name="moq" inputMode="numeric" defaultValue={product?.sourcing?.moq ?? ""} />
+              </Field>
+            </div>
             <Field label="Supplier" htmlFor="supplier_name" error={err("supplier_name")}>
               <Input id="supplier_name" name="supplier_name" defaultValue={product?.sourcing?.supplier_name ?? ""} placeholder="Alibaba, Daraz seller…" />
             </Field>

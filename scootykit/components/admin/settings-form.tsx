@@ -14,6 +14,20 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
   return (
     <form action={formAction} onSubmit={submitKeepingValues(formAction)} noValidate className="max-w-4xl space-y-6">
       <FormMessage state={state} />
+      <Panel title="Ordering">
+        <div className="grid gap-3">
+          <Checkbox
+            name="ordering_enabled"
+            defaultChecked={settings.ordering_enabled}
+            label="Accept customer orders"
+          />
+          <p className="text-sm text-muted">
+            Keep this off until selling prices, stock and delivery charges are approved. While it is off, product pages say
+            ordering opens soon and the database refuses every order, whatever the browser sends.
+          </p>
+        </div>
+      </Panel>
+
       <Panel title="Announcement bar">
         <div className="grid gap-4">
           <Checkbox name="announcement_active" defaultChecked={settings.announcement_active} label="Show announcement bar" />
@@ -79,6 +93,34 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
           <Field label="Delivery time text" htmlFor="delivery_estimate_text" error={err("delivery_estimate_text")} hint="Shown on product pages. Only state times you can meet.">
             <Input id="delivery_estimate_text" name="delivery_estimate_text" placeholder="Delivered in 3–5 working days." defaultValue={v("delivery_estimate_text")} />
           </Field>
+        </div>
+      </Panel>
+
+      <Panel title="Policies">
+        <div className="grid gap-4">
+          <p className="text-sm text-muted">
+            Plain text; blank lines start a new paragraph. A policy left empty keeps the page&apos;s current general text.
+            Only publish terms the business has approved.
+          </p>
+          <Field label="Return & exchange policy" htmlFor="return_policy" error={err("return_policy")}>
+            <Textarea id="return_policy" name="return_policy" rows={6} defaultValue={v("return_policy")} />
+          </Field>
+          <Field label="Shipping policy" htmlFor="shipping_policy" error={err("shipping_policy")}>
+            <Textarea id="shipping_policy" name="shipping_policy" rows={6} defaultValue={v("shipping_policy")} />
+          </Field>
+          <Field label="Privacy policy" htmlFor="privacy_policy" error={err("privacy_policy")}>
+            <Textarea id="privacy_policy" name="privacy_policy" rows={6} defaultValue={v("privacy_policy")} />
+          </Field>
+          <Field label="Terms & conditions" htmlFor="terms_conditions" error={err("terms_conditions")}>
+            <Textarea id="terms_conditions" name="terms_conditions" rows={6} defaultValue={v("terms_conditions")} />
+          </Field>
+        </div>
+      </Panel>
+
+      <Panel title="Newsletter">
+        <div className="grid gap-2">
+          <Checkbox name="newsletter_enabled" defaultChecked={settings.newsletter_enabled} label="Accept newsletter sign-ups" />
+          <p className="text-sm text-muted">Every subscriber gets a personal unsubscribe link (see Newsletter). Export the list before sending any email.</p>
         </div>
       </Panel>
 

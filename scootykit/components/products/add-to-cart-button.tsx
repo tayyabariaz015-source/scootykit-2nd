@@ -1,26 +1,18 @@
 "use client";
 import { ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { addToCart, useCart } from "@/lib/client/cart-store";
+import { addToCart, lineKey, toCartItem, useCart } from "@/lib/client/cart-store";
 import { toast } from "@/lib/client/toast-store";
 import { isPriced } from "@/lib/commerce/pricing";
-import { Button } from "@/components/ui/button";
-import type { ProductSummary } from "@/types";
+import { Button, ButtonLink } from "@/components/ui/button";
+import type { ProductSummary, ProductVariant } from "@/types";
+import { useOrderingOpen } from "./ordering-context";
 
-export function toCartItem(p: ProductSummary) {
-  return {
-    productId: p.id,
-    slug: p.slug,
-    name: p.name,
-    price: p.price,
-    salePrice: p.sale_price,
-    image: p.image?.url ?? null,
-    stock: p.stock,
-  };
-}
+export { toCartItem };
 
 export function AddToCartButton({
   product,
+  variant = null,
   quantity = 1,
   size = "md",
   className,
@@ -28,6 +20,8 @@ export function AddToCartButton({
   label,
 }: {
   product: ProductSummary;
+  /** The chosen option; required when the product has options. */
+  variant?: ProductVariant | null;
   quantity?: number;
   size?: "sm" | "md" | "lg";
   className?: string;
@@ -36,18 +30,21 @@ export function AddToCartButton({
 }) {
   const router = useRouter();
   const lines = useCart();
-  const inCart = lines.find((l) => l.productId === product.id)?.quantity ?? 0;
-  const soldOut = product.stock <= 0;
-  const maxed = !soldOut && inCart >= Math.min(product.stock, 50);
+  const orderingOpen = useOrderingOpen();
+  const needsOption = (product.variants?.length ?? 0) > 0;
+  const stock = variant ? variant.stock : product.stock;
+  const inCart = lines.find((l) => lineKey(l) === lineKey({ productId: product.id, variantId: variant?.id ?? null }))?.quantity ?? 0;
+  const soldOut = stock <= 0;
+  const maxed = !soldOut && inCart >= Math.min(stock, 50);
 
   function handle() {
     if (buyNow && inCart > 0) {
       router.push("/checkout");
       return;
     }
-    const { added, capped } = addToCart(toCartItem(product), quantity);
+    const { added, capped } = addToCart(toCartItem(product, variant), quantity);
     if (added === 0) {
-      toast({ title: "Maximum quantity reached", description: `Only ${product.stock} available.`, tone: "error" });
+      toast({ title: "Maximum quantity reached", description: `Only ${stock} available.`, tone: "error" });
       return;
     }
     if (buyNow) {
@@ -56,7 +53,7 @@ export function AddToCartButton({
     }
     toast({
       title: capped ? `Added ${added} (stock limit reached)` : "Added to cart",
-      description: product.name,
+      description: variant ? `${product.name} (${variant.name})` : product.name,
       action: { label: "View cart", href: "/cart" },
     });
   }
@@ -66,6 +63,28 @@ export function AddToCartButton({
       <Button variant="outline" size={size} disabled className={className}>
         Coming soon
       </Button>
+    );
+  }
+  if (!orderingOpen) {
+    return (
+      <Button variant="outline" size={size} disabled className={className}>
+        Ordering opens soon
+      </Button>
+    );
+  }
+  if (needsOption && !variant) {
+    // Product cards have no option picker: send the shopper to the product page.
+    if (product.stock <= 0) {
+      return (
+        <Button variant="outline" size={size} disabled className={className}>
+          Out of stock
+        </Button>
+      );
+    }
+    return (
+      <ButtonLink href={`/product/${product.slug}`} variant={buyNow ? "secondary" : "primary"} size={size} className={className}>
+        Choose options
+      </ButtonLink>
     );
   }
   if (soldOut) {

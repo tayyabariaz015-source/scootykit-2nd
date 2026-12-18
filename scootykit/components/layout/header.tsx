@@ -59,7 +59,7 @@ function SearchForm({ className, autoFocus }: { className?: string; autoFocus?: 
         name="q"
         type="search"
         autoFocus={autoFocus}
-        placeholder="Search helmets, disc locks, GPS trackers, covers…"
+        placeholder="Search helmets, gloves, GPS trackers, covers…"
         autoComplete="off"
         className="h-11 w-full rounded-full border border-line bg-surface pl-11 pr-24 text-[14.5px] text-ink placeholder:text-muted/80 transition-colors hover:border-purple-600/40 focus:border-purple-600 focus:bg-card focus:outline-none focus:ring-4 focus:ring-purple-600/10"
       />

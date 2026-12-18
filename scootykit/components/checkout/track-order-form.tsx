@@ -62,6 +62,12 @@ export function TrackOrderForm({ initialOrderNumber }: { initialOrderNumber?: st
               <p className="text-sm text-muted">
                 Placed {formatDate(result.created_at, true)} · Delivering to {result.city}
               </p>
+              {result.tracking_number && (
+                <p className="mt-1 text-sm font-semibold text-purple-900">
+                  {result.courier ? `${result.courier} tracking: ` : "Tracking number: "}
+                  {result.tracking_number}
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap gap-2">
               <Badge tone={ORDER_STATUS_TONE[result.status]}>{ORDER_STATUS_LABEL[result.status]}</Badge>

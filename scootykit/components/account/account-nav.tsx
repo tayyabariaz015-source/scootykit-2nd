@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Heart, LayoutDashboard, LogOut, MapPin, Package, Shield } from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
+import { announceAuthChange } from "@/lib/client/session";
 import { cn } from "@/lib/utils";
 
 export function AccountNav({ isAdmin }: { isAdmin: boolean }) {
@@ -33,7 +34,7 @@ export function AccountNav({ isAdmin }: { isAdmin: boolean }) {
           </Link>
         );
       })}
-      <form action={signOut}>
+      <form action={signOut} onSubmit={() => announceAuthChange("signed-out")}>
         <button type="submit" className="flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 lg:w-full">
           <LogOut className="h-4.5 w-4.5" />
           Sign out

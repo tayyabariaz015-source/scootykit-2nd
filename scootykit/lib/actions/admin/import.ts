@@ -22,6 +22,9 @@ export async function previewImport(records: Record<string, unknown>[]): Promise
 }
 
 export async function commitImport(records: Record<string, unknown>[]): Promise<ActionResult<{ created: number; skipped: number }>> {
+  // Checked here too, not only inside previewImport, so a refactor can't drop it.
+  const auth = await assertAdmin();
+  if ("error" in auth) return { ok: false, error: auth.error };
   const preview = await previewImport(records);
   if (!preview.ok) return preview;
   const valid = preview.data!.rows.filter((r) => r.errors.length === 0);

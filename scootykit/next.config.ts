@@ -15,10 +15,16 @@ if (demo) {
 const heroRider = existsSync(path.join(process.cwd(), "public/images/hero/rider-sprite.webp"));
 
 // Product cut-outs for the "Rider essentials" cards: local only until the photo rights are confirmed.
-const showcase = existsSync(path.join(process.cwd(), "public/images/showcase/helmet-1.webp"));
+// (2026-12-17: the showcases now use illustrative renders of the active catalogue, ess3-/cat3-/spot3- files.)
+const showcase = existsSync(path.join(process.cwd(), "public/images/showcase/ess3-helmet-1.webp"));
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseHost = supabaseUrl ? new URL(supabaseUrl).hostname : undefined;
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL) : undefined;
+const supabaseHost = supabaseUrl?.hostname;
+// https on Supabase; plain http only for a local test stack on this machine.
+const supabaseProtocol = supabaseUrl?.protocol === "http:" && ["127.0.0.1", "localhost"].includes(supabaseUrl.hostname) ? "http" : "https";
+const supabasePort = supabaseProtocol === "http" ? supabaseUrl?.port : undefined;
+// Previews and drafts send noindex in a header too, so even files (images, PDFs) stay out of search.
+const allowIndexing = process.env.SK_ALLOW_INDEXING === "1";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -28,6 +34,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // A second local build (e.g. against the test stack) can use its own folder so it never touches .next.
+  ...(process.env.SK_DIST_DIR ? { distDir: process.env.SK_DIST_DIR } : {}),
   poweredByHeader: false,
   // The dev-only Next.js badge sits bottom-left, on top of the floating WhatsApp button.
   devIndicators: false,
@@ -35,8 +43,10 @@ const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_SK_DEMO: demo ? "1" : "0", NEXT_PUBLIC_SK_HERO_RIDER: heroRider ? "1" : "0", NEXT_PUBLIC_SK_SHOWCASE: showcase ? "1" : "0" },
   images: {
     formats: ["image/avif", "image/webp"],
+    // Only a local test stack on this machine serves images from 127.0.0.1; hosted builds keep the SSRF guard.
+    ...(supabaseProtocol === "http" ? { dangerouslyAllowLocalIP: true } : {}),
     remotePatterns: supabaseHost
-      ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
+      ? [{ protocol: supabaseProtocol, hostname: supabaseHost, ...(supabasePort ? { port: supabasePort } : {}), pathname: "/storage/v1/object/public/**" }]
       : [],
   },
   experimental: {
@@ -46,7 +56,7 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [{ source: "/:path*", headers: allowIndexing ? securityHeaders : [...securityHeaders, { key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
   },
   turbopack: {
     rules: {

@@ -12,8 +12,13 @@ export function ContactForm() {
   const err = (k: string) => (state && !state.ok ? state.fieldErrors?.[k]?.[0] : undefined);
   if (state?.ok) return <Alert tone="success" title="Message sent">{state.message}</Alert>;
   return (
-    <form action={action} onSubmit={submitKeepingValues(action)} noValidate className="space-y-4">
+    <form action={action} onSubmit={submitKeepingValues(action)} noValidate className="relative space-y-4">
       {state && !state.ok && <Alert tone="danger">{state.error}</Alert>}
+      {/* Spam trap: hidden from people, filled in by simple bots */}
+      <div aria-hidden="true" className="absolute -left-[9999px] top-0 h-px w-px overflow-hidden">
+        <label htmlFor="c-company">Company</label>
+        <input id="c-company" name="company" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" htmlFor="c-name" error={err("name")} required className="sm:col-span-2">
           <Input id="c-name" name="name" autoComplete="name" required />

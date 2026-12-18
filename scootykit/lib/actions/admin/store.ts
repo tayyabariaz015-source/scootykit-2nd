@@ -5,7 +5,7 @@ import { z } from "zod";
 import { assertAdmin } from "@/lib/auth/session";
 import { slugify } from "@/lib/commerce/slug";
 import { createClient } from "@/lib/supabase/server";
-import { categoryAdminSchema, couponAdminSchema, deliveryZoneSchema, orderUpdateSchema, settingsSchema } from "@/lib/validation/schemas";
+import { categoryAdminSchema, couponAdminSchema, deliveryZoneSchema, homepageSchema, orderUpdateSchema, settingsSchema } from "@/lib/validation/schemas";
 import { fieldErrors } from "@/lib/validation/helpers";
 import type { ActionResult } from "@/types";
 import { removeStorageObjects, uploadImageFile, BUCKET } from "./storage";
@@ -110,11 +110,23 @@ export async function updateOrder(_prev: ActionResult | null, formData: FormData
     status: str(formData, "status"),
     payment_status: str(formData, "payment_status"),
     note: str(formData, "note"),
+    courier: str(formData, "courier"),
+    tracking_number: str(formData, "tracking_number"),
+    restock: bool(formData, "restock"),
+    reason: str(formData, "reason"),
   });
-  if (!parsed.success) return { ok: false, error: "Invalid status update." };
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid status update." };
   const v = parsed.data;
-  if (v.status === "cancelled" && formData.get("confirm_cancel") !== "on") {
-    return { ok: false, error: "Tick “Confirm cancellation” — cancelling returns items to stock and can't be undone." };
+  const supabaseRead = await createClient();
+  const { data: current } = await supabaseRead.from("orders").select("status").eq("id", v.order_id).maybeSingle();
+  const closing = (v.status === "cancelled" || v.status === "returned") && current?.status !== v.status;
+  if (closing && formData.get("confirm_cancel") !== "on") {
+    return {
+      ok: false,
+      error: v.status === "returned"
+        ? "Tick “Confirm return” — this closes the order and can't be undone."
+        : "Tick “Confirm cancellation” — cancelling returns items to stock and can't be undone.",
+    };
   }
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_update_order", {
@@ -122,9 +134,17 @@ export async function updateOrder(_prev: ActionResult | null, formData: FormData
     p_status: v.status,
     p_payment_status: v.payment_status,
     p_note: v.note || null,
+    // Empty strings clear the field; the function ignores NULL (= unchanged).
+    p_courier: v.courier,
+    p_tracking_number: v.tracking_number,
+    p_restock: v.status === "returned" ? v.restock : true,
+    p_reason: v.reason || null,
   });
   if (error) {
     if (error.message.includes("ORDER_CANCELLED")) return { ok: false, error: "Cancelled orders can't be reopened. Ask the customer to place a new order." };
+    if (error.message.includes("ORDER_RETURNED")) return { ok: false, error: "Returned orders are closed and can't be reopened." };
+    if (error.message.includes("USE_RETURN")) return { ok: false, error: "A delivered order can't be cancelled. Mark it as Returned instead." };
+    if (error.message.includes("INVALID_TRANSITION")) return { ok: false, error: "Only shipped or delivered orders can be marked as returned." };
     console.error("[admin:order]", error);
     return { ok: false, error: "Couldn't update the order." };
   }
@@ -167,6 +187,12 @@ export async function saveSettings(_prev: ActionResult | null, formData: FormDat
     social_facebook: str(formData, "social_facebook"),
     social_instagram: str(formData, "social_instagram"),
     social_tiktok: str(formData, "social_tiktok"),
+    ordering_enabled: bool(formData, "ordering_enabled"),
+    newsletter_enabled: bool(formData, "newsletter_enabled"),
+    return_policy: str(formData, "return_policy"),
+    shipping_policy: str(formData, "shipping_policy"),
+    privacy_policy: str(formData, "privacy_policy"),
+    terms_conditions: str(formData, "terms_conditions"),
   });
   if (!parsed.success) return { ok: false, error: "Please fix the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
   const v = parsed.data;
@@ -175,6 +201,12 @@ export async function saveSettings(_prev: ActionResult | null, formData: FormDat
     return { ok: false, error: "Add an account number or IBAN before enabling bank transfer.", fieldErrors: { bank_account_number: ["Required"] } };
   }
   if (!v.cod_enabled && !v.bank_transfer_enabled) return { ok: false, error: "Enable at least one payment method, or customers can't check out." };
+  if (v.ordering_enabled) {
+    // Opening the store needs at least one delivery charge customers can be quoted.
+    const sb = await createClient();
+    const { count } = await sb.from("delivery_zones").select("id", { count: "exact", head: true }).eq("is_active", true);
+    if (!count) return { ok: false, error: "Add an active delivery charge before accepting orders.", fieldErrors: { ordering_enabled: ["Needs a delivery charge"] } };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.from("store_settings").update(v).eq("id", 1);
@@ -184,6 +216,48 @@ export async function saveSettings(_prev: ActionResult | null, formData: FormDat
   }
   refresh();
   return { ok: true, message: "Settings saved." };
+}
+
+// ---------------------------------------------------------------------------
+// Homepage selections (layouts and animations are fixed in code; only the choices change)
+// ---------------------------------------------------------------------------
+export async function saveHomepage(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const auth = await assertAdmin();
+  if ("error" in auth) return { ok: false, error: auth.error };
+  const supabase = await createClient();
+  if (formData.get("reset") === "1") {
+    const { error } = await supabase.from("store_settings").update({ homepage: {} }).eq("id", 1);
+    if (error) return { ok: false, error: "Couldn't reset the homepage." };
+    refresh();
+    revalidatePath("/admin/homepage");
+    return { ok: true, message: "Homepage reset to the approved defaults." };
+  }
+  const slots = (prefix: string, n: number, extra: string) =>
+    Array.from({ length: n }, (_, i) => ({ slug: str(formData, `${prefix}_slug_${i}`), [extra]: str(formData, `${prefix}_${extra}_${i}`) || undefined }));
+  const essentials = slots("ess", 4, "need").map((s, i) => ({ ...s, blurb: str(formData, `ess_blurb_${i}`) || undefined }));
+  const showcase = slots("show", 6, "benefit");
+  const pick = (k: string) => formData.getAll(k).map(String).filter(Boolean);
+  const parsed = homepageSchema.safeParse({
+    essentials,
+    showcase,
+    gps_spotlight_slug: str(formData, "gps_slug") || undefined,
+    helmet_spotlight_slug: str(formData, "helmet_slug") || undefined,
+    featured_slugs: pick("featured_slugs"),
+    new_arrival_slugs: pick("new_arrival_slugs"),
+  });
+  if (!parsed.success) return { ok: false, error: `Please check the selections: ${parsed.error.issues[0]?.message ?? "invalid"}` };
+  const dupes = (xs: { slug: string }[]) => new Set(xs.map((x) => x.slug)).size !== xs.length;
+  if (dupes(parsed.data.essentials ?? []) || dupes(parsed.data.showcase ?? [])) {
+    return { ok: false, error: "Each card in a section must show a different category." };
+  }
+  const { error } = await supabase.from("store_settings").update({ homepage: parsed.data }).eq("id", 1);
+  if (error) {
+    console.error("[admin:homepage]", error);
+    return { ok: false, error: "Couldn't save the homepage." };
+  }
+  refresh();
+  revalidatePath("/admin/homepage");
+  return { ok: true, message: "Homepage saved." };
 }
 
 // ---------------------------------------------------------------------------

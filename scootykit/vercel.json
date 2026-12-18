@@ -1,0 +1,7 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "phase2-backend": false
+    }
+  }
+}

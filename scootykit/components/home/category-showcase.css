@@ -1,4 +1,4 @@
-/* Home 2 x 2 category showcase (components/home/category-showcase.tsx).
+/* Home 3 x 2 category showcase (components/home/category-showcase.tsx).
    Stage, orbit rings, float and shadow are shared with essentials.css (.sk-ess-*). */
 
 /* subtle 3D tilt of the whole card towards the pointer (--px / --py come from ParallaxGrid) */
@@ -15,9 +15,9 @@
   border-color: rgb(123 102 186 / 0.45);
 }
 
-/* wider stage than the small cards above */
+/* taller than the small cards above, so the product stays large in a three-column card */
 .sk-ess-stage.sk-cat-stage {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 5 / 4;
 }
 .sk-cat-zoom {
   position: absolute;
@@ -27,14 +27,6 @@
 .sk-cat-card:hover .sk-cat-zoom,
 .sk-cat-card:focus-visible .sk-cat-zoom {
   transform: scale(1.06);
-}
-
-.sk-reveal {
-  transition: opacity 0.8s ease, translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.sk-reveal.sk-reveal-wait {
-  opacity: 0;
-  translate: 0 28px;
 }
 
 .sk-cat-explore {
@@ -54,5 +46,4 @@
   .sk-cat-card:hover .sk-cat-zoom,
   .sk-cat-card:focus-visible .sk-cat-zoom,
   .sk-cat-explore:hover { transform: none; }
-  .sk-reveal.sk-reveal-wait { opacity: 1; translate: none; }
 }

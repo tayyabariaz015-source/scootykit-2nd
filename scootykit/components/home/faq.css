@@ -1,0 +1,132 @@
+/* Home FAQ accordion (components/home/faq-accordion.tsx).
+   Plain prefixed CSS: CSS Modules do not work in this repo. Cream cards, charcoal questions, purple accent. */
+
+.sk-faq-item {
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  background: var(--color-surface); /* #FAF7F0 */
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sk-faq-item:hover {
+  border-color: rgb(85 66 139 / 0.3);
+}
+.sk-faq-item[data-open="true"] {
+  border-color: rgb(85 66 139 / 0.5);
+  box-shadow: var(--shadow-card);
+}
+
+.sk-faq-q {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 1.25rem;
+  text-align: left;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+.sk-faq-q:hover,
+.sk-faq-item[data-open="true"] .sk-faq-q {
+  color: #55428b;
+}
+.sk-faq-q:focus-visible {
+  outline: 2px solid #55428b;
+  outline-offset: 2px;
+}
+@media (min-width: 640px) {
+  .sk-faq-q { padding: 1.3rem 1.6rem; font-size: 1.1875rem; }
+}
+
+/* + turns into - : the bar rotates away while the circle fills purple */
+.sk-faq-icon {
+  position: relative;
+  display: grid;
+  height: 2.1rem;
+  width: 2.1rem;
+  flex: none;
+  place-items: center;
+  border-radius: 9999px;
+  background: #eae4f8;
+  color: #55428b;
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sk-faq-icon svg {
+  position: absolute;
+  height: 1.05rem;
+  width: 1.05rem;
+  transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sk-faq-icon .sk-faq-minus { opacity: 0; transform: rotate(-90deg); }
+.sk-faq-item[data-open="true"] .sk-faq-icon { background: #55428b; color: #fff; }
+.sk-faq-item[data-open="true"] .sk-faq-plus { opacity: 0; transform: rotate(90deg); }
+.sk-faq-item[data-open="true"] .sk-faq-minus { opacity: 1; transform: rotate(0); }
+
+/* smooth height: animate the grid row from 0fr to 1fr (no fixed heights, works for any answer length) */
+.sk-faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s ease;
+}
+.sk-faq-item[data-open="true"] .sk-faq-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.sk-faq-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.sk-faq-a {
+  padding: 0 1.25rem 1.25rem;
+  font-size: 0.96875rem;
+  line-height: 1.75;
+  color: var(--color-ink-soft);
+}
+@media (min-width: 640px) {
+  .sk-faq-a { padding: 0 1.6rem 1.4rem; font-size: 1rem; max-width: 62ch; }
+}
+.sk-faq-a a {
+  font-weight: 700;
+  color: #55428b;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sk-faq-a a:hover { color: #3d2e69; }
+
+.sk-faq-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  color: var(--color-ink-soft);
+}
+.sk-faq-more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 800;
+  color: #55428b;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgb(85 66 139 / 0.35);
+  transition: text-decoration-color 0.25s ease, color 0.25s ease;
+}
+.sk-faq-more a:hover { color: #3d2e69; text-decoration-color: currentColor; }
+.sk-faq-more a svg { transition: transform 0.25s ease; }
+.sk-faq-more a:hover svg { transform: translateX(4px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-faq-item,
+  .sk-faq-icon,
+  .sk-faq-icon svg,
+  .sk-faq-panel,
+  .sk-faq-more a svg { transition: none; }
+  .sk-faq-more a:hover svg { transform: none; }
+}

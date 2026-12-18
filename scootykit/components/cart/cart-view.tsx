@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { ArrowLeft, ShieldCheck, ShoppingBag, Tag, Trash2, X } from "lucide-react";
 import { getCheckoutQuote } from "@/lib/actions/checkout";
-import { cartStore, removeFromCart, setQuantity, useCart, MAX_PER_LINE } from "@/lib/client/cart-store";
+import { cartStore, lineKey, removeFromCart, setQuantity, toOrderItems, useCart, MAX_PER_LINE } from "@/lib/client/cart-store";
 import { couponStore } from "@/lib/client/coupon-store";
 import { formatPKR } from "@/lib/commerce/format";
 import { cartSubtotal, effectivePrice } from "@/lib/commerce/pricing";
@@ -29,11 +29,11 @@ export function CartView({ estimatedDelivery, freeThreshold }: { estimatedDelive
   const [checking, startCheck] = useTransition();
   const [couponInput, setCouponInput] = useState("");
 
-  const itemsKey = lines.map((l) => `${l.productId}:${l.quantity}`).join("|");
+  const itemsKey = lines.map((l) => `${lineKey(l)}:${l.quantity}`).join("|");
   useEffect(() => {
     if (!coupon || lines.length === 0) return;
     let cancelled = false;
-    getCheckoutQuote({ items: lines.map((l) => ({ product_id: l.productId, quantity: l.quantity })), couponCode: coupon }).then((q) => {
+    getCheckoutQuote({ items: toOrderItems(lines), couponCode: coupon }).then((q) => {
       if (cancelled || !q) return;
       if (q.couponCode) {
         setDiscount({ code: q.couponCode, amount: q.discount });
@@ -53,7 +53,7 @@ export function CartView({ estimatedDelivery, freeThreshold }: { estimatedDelive
     const code = couponInput.trim().toUpperCase();
     if (!code) return;
     startCheck(async () => {
-      const q = await getCheckoutQuote({ items: lines.map((l) => ({ product_id: l.productId, quantity: l.quantity })), couponCode: code });
+      const q = await getCheckoutQuote({ items: toOrderItems(lines), couponCode: code });
       if (!q) {
         setCouponError("Coupons aren't available right now.");
       } else if (q.couponCode) {
@@ -116,7 +116,7 @@ export function CartView({ estimatedDelivery, freeThreshold }: { estimatedDelive
           {lines.map((l) => {
             const unit = effectivePrice({ price: l.price, sale_price: l.salePrice });
             return (
-              <li key={l.productId} className="flex gap-4 p-4 sm:p-5">
+              <li key={lineKey(l)} className="flex gap-4 p-4 sm:p-5">
                 <Link href={`/product/${l.slug}`} className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-surface sm:h-28 sm:w-28">
                   {l.image ? <Image src={l.image} alt={l.name} fill sizes="112px" className="object-cover" /> : <ProductImageFallback />}
                 </Link>
@@ -125,17 +125,18 @@ export function CartView({ estimatedDelivery, freeThreshold }: { estimatedDelive
                     <Link href={`/product/${l.slug}`} className="line-clamp-2 text-[15px] font-semibold hover:text-purple-900">
                       {l.name}
                     </Link>
-                    <button onClick={() => removeFromCart(l.productId)} className="-mr-1 -mt-1 rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-red-600" aria-label={`Remove ${l.name}`}>
+                    <button onClick={() => removeFromCart(lineKey(l))} className="-mr-1 -mt-1 rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-red-600" aria-label={`Remove ${l.name}`}>
                       <Trash2 className="h-4.5 w-4.5" />
                     </button>
                   </div>
+                  {l.variantName && <p className="mt-0.5 text-sm font-semibold text-purple-900">{l.variantName}</p>}
                   <p className="mt-1 text-sm text-muted">
                     {formatPKR(unit)} each
                     {l.salePrice !== null && l.salePrice < l.price && <span className="ml-1.5 line-through">{formatPKR(l.price)}</span>}
                   </p>
                   {l.stock <= 5 && <p className="mt-0.5 text-xs font-medium text-amber-700">Only {l.stock} left</p>}
                   <div className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pt-3">
-                    <QuantitySelector size="sm" value={l.quantity} max={Math.min(l.stock, MAX_PER_LINE)} onChange={(q) => setQuantity(l.productId, q)} label={`Quantity for ${l.name}`} />
+                    <QuantitySelector size="sm" value={l.quantity} max={Math.min(l.stock, MAX_PER_LINE)} onChange={(q) => setQuantity(lineKey(l), q)} label={`Quantity for ${l.name}`} />
                     <p className="ml-auto whitespace-nowrap font-display text-base font-extrabold">{formatPKR(unit * l.quantity)}</p>
                   </div>
                 </div>

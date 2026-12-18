@@ -1,0 +1,67 @@
+/* Email field of the home newsletter (components/home/newsletter.tsx): the scooty-typing overlay
+   (components/home/email-typer.tsx). Plain prefixed CSS: CSS Modules do not work in this repo. */
+
+.sk-news-field {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* while the scooty is typing, the real placeholder steps aside (reduced motion and no-JS keep it) */
+.sk-news-field[data-anim="true"] input::placeholder {
+  color: transparent;
+}
+.sk-typer {
+  position: absolute;
+  inset: 0 0.75rem 0 1rem; /* the input's own padding (px-4) */
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  font-size: 15px;
+  line-height: 1;
+  color: rgb(213 202 239 / 0.78);
+}
+
+/* the address is revealed (width grows) exactly as far as the scooty has driven */
+.sk-typer-reveal {
+  display: block;
+  overflow: hidden;
+  width: 0;
+  white-space: nowrap;
+  padding-block: 5px; /* room for the descenders of g and p */
+}
+.sk-typer-text {
+  display: inline-block;
+  white-space: pre;
+}
+.sk-typer-car {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  margin-top: -13.5px;
+  will-change: transform;
+}
+.sk-typer-body {
+  display: block;
+  user-select: none;
+}
+/* the wheels are copies of the photo, masked to the tyre ring and spun in code */
+.sk-typer-wheel {
+  position: absolute;
+  border-radius: 50%;
+  background-repeat: no-repeat;
+  -webkit-mask-image: radial-gradient(circle, transparent 0 60%, #000 64% 97%, transparent 100%);
+  mask-image: radial-gradient(circle, transparent 0 60%, #000 64% 97%, transparent 100%);
+}
+
+/* Subscribe button colours only: lime #D0FF00, bold charcoal #24242A, hover #B7E600 (no gradient).
+   Size, shape, shadow and the 150ms colour transition come from the shared Button. */
+.sk-news-btn {
+  background-color: #d0ff00;
+  background-image: none;
+  color: #24242a;
+  font-weight: 700;
+}
+.sk-news-btn:hover:not(:disabled) {
+  background-color: #b7e600;
+}

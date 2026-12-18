@@ -70,7 +70,8 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
     image: product.images.map((i) => i.url),
     category: product.category?.name,
     brand: { "@type": "Brand", name: "ScootyKit" },
-    ...(priced
+    // Offers only for a priced product that can actually be ordered: no invented prices or availability.
+    ...(priced && settings.ordering_enabled
       ? {
           offers: {
             "@type": "Offer",
@@ -86,9 +87,21 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
       : {}),
   };
 
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { name: "Home", url: SITE_URL },
+      { name: "Shop", url: `${SITE_URL}/shop` },
+      ...(product.category ? [{ name: product.category.name, url: `${SITE_URL}/category/${product.category.slug}` }] : []),
+      { name: product.name, url: `${SITE_URL}/product/${product.slug}` },
+    ].map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b.name, item: b.url })),
+  };
+
   return (
     <div className="container-page py-6 sm:py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <Breadcrumbs
         items={[
           { label: "Shop", href: "/shop" },

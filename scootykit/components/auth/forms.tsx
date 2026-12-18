@@ -18,6 +18,7 @@ import {
 } from "@/lib/validation/schemas";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+import { announceAuthChange } from "@/lib/client/session";
 import { Alert } from "@/components/ui/misc";
 import type { ActionResult } from "@/types";
 
@@ -56,6 +57,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
           applyServerErrors(form, res);
           return;
         }
+        announceAuthChange("signed-in");
         router.replace(res.data!.redirectTo);
         router.refresh();
       })}
@@ -103,6 +105,7 @@ export function RegisterForm() {
           return;
         }
         if (res.data?.redirectTo) {
+          announceAuthChange("signed-in");
           router.replace(res.data.redirectTo);
           router.refresh();
         } else setDone(res.message ?? "Check your email to continue.");
@@ -187,6 +190,7 @@ export function ResetPasswordForm() {
           applyServerErrors(form, res);
           return;
         }
+        announceAuthChange("signed-in");
         router.replace(res.data!.redirectTo);
         router.refresh();
       })}

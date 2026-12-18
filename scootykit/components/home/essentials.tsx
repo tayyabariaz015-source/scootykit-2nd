@@ -4,9 +4,10 @@ import { CategoryIcon } from "@/components/ui/category-icon";
 import { SectionHeading } from "@/components/ui/misc";
 import { TurnCard } from "@/components/home/turn-card";
 import "./essentials.css";
-import type { Category } from "@/types";
+import type { Category, HomepageConfig } from "@/types";
 
-// Local-only cut-outs (see next.config.ts): supplier photographs, not in git until usage rights are confirmed.
+// Local-only cut-outs (see next.config.ts): illustrative renders of the active catalogue products, not in git until
+// their usage rights are reviewed (see the asset register).
 // A build without them shows the category photo from admin, or the category icon.
 const HAS_SHOWCASE = process.env.NEXT_PUBLIC_SK_SHOWCASE === "1";
 
@@ -15,48 +16,49 @@ type Essential = {
   need: string;
   blurb: string;
   tone: "lavender" | "beige" | "cream";
-  file: string;
+  /** Bundled turning cut-out; null for a category the admin picked that has none (shows its photo or icon). */
+  file: string | null;
   alt: string;
   /** Names of the real photographed angles, in turning order */
   views: string[];
 };
 
-const ESSENTIALS: Essential[] = [
+export const ESSENTIALS: Essential[] = [
   {
     slug: "scooty-helmets",
     need: "Protect",
     blurb: "Lightweight city protection",
     tone: "lavender",
-    file: "helmet",
-    alt: "Modular flip-up scooty helmet",
-    views: ["Front", "Side", "Back", "Flip-up"],
+    file: "ess3-helmet",
+    alt: "Retro open-face scooty helmet with a peak visor (illustrative render)",
+    views: ["Front", "Side", "Rear"],
   },
   {
-    slug: "anti-theft-disc-locks",
+    slug: "gps-trackers",
     need: "Secure",
     blurb: "Park with peace of mind",
-    tone: "beige",
-    file: "lock",
-    alt: "Anti-theft disc lock with its key in the lock cylinder and the disc slot visible",
-    views: ["With keys", "Lock body"],
+    tone: "lavender",
+    file: "ess3-gps",
+    alt: "Rechargeable magnetic GPS tracker (illustrative render)",
+    views: ["Top", "Side", "Base", "Cable"],
   },
   {
     slug: "scooty-mobile-holders",
     need: "Navigate",
     blurb: "Navigate hands-free",
-    tone: "cream",
-    file: "cradle",
-    alt: "Scooty mobile holder seen from the front",
-    views: ["Front", "Mirror", "Side", "Bar"],
+    tone: "lavender",
+    file: "ess3-holder",
+    alt: "Mirror-mount scooty phone holder seen from the front (illustrative render)",
+    views: ["Front", "With phone", "Side"],
   },
   {
-    slug: "riding-raincoats",
-    need: "Stay dry",
-    blurb: "Ready for monsoon rides",
+    slug: "scooty-side-bags",
+    need: "Carry",
+    blurb: "Room for the daily load",
     tone: "lavender",
-    file: "raincoat",
-    alt: "Hooded two-piece riding rain suit",
-    views: ["Front", "Back"],
+    file: "ess3-bags",
+    alt: "Pair of black expandable saddlebags (illustrative render)",
+    views: ["Pair", "Side", "Expanded", "Rain cover"],
   },
 ];
 
@@ -79,8 +81,23 @@ export function Orbit({ front = false }: { front?: boolean }) {
   );
 }
 
+/** Admin selections (Homepage page). A slot keeps its approved cut-out only while it shows the same category. */
+function resolveEssentials(config?: HomepageConfig["essentials"]): Essential[] {
+  if (!config || config.length !== ESSENTIALS.length) return ESSENTIALS;
+  return config.map((slot, i) => {
+    const base = ESSENTIALS.find((e) => e.slug === slot.slug);
+    return {
+      ...(base ?? { slug: slot.slug, tone: ESSENTIALS[i].tone, file: null, alt: "", views: [], need: ESSENTIALS[i].need, blurb: "" }),
+      need: slot.need || base?.need || ESSENTIALS[i].need,
+      blurb: slot.blurb || base?.blurb || "",
+    };
+  });
+}
+
+const hasTurn = (item: Essential) => HAS_SHOWCASE && item.file !== null;
+
 function Product({ item, category }: { item: Essential; category: Category }) {
-  if (HAS_SHOWCASE) {
+  if (hasTurn(item)) {
     return item.views.map((view, i) => (
       <Image
         key={i}
@@ -108,8 +125,8 @@ function Product({ item, category }: { item: Essential; category: Category }) {
   );
 }
 
-export function FeaturedCategories({ categories }: { categories: Category[] }) {
-  const featured = ESSENTIALS.flatMap((item) => {
+export function FeaturedCategories({ categories, config }: { categories: Category[]; config?: HomepageConfig["essentials"] }) {
+  const featured = resolveEssentials(config).flatMap((item) => {
     const category = categories.find((c) => c.slug === item.slug);
     return category ? [{ item, category }] : [];
   });
@@ -117,14 +134,14 @@ export function FeaturedCategories({ categories }: { categories: Category[] }) {
 
   return (
     <section className="container-page pt-14 sm:pt-18">
-      <SectionHeading eyebrow="Rider essentials" title="Built around your daily ride" description="Protect, secure, navigate and stay dry: choose what your next ride needs." />
+      <SectionHeading eyebrow="Rider essentials" title="Built around your daily ride" description="Protect, secure, navigate and carry: choose what your next ride needs." />
       <div className="grid auto-rows-fr grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-5 lg:grid-cols-4">
         {featured.map(({ item, category }) => (
           <TurnCard
             key={item.slug}
             href={`/category/${item.slug}`}
-            views={HAS_SHOWCASE ? item.views.length : 1}
-            className="sk-ess-card group flex flex-col overflow-hidden rounded-3xl border border-line bg-card shadow-[var(--shadow-card)]"
+            views={hasTurn(item) ? item.views.length : 1}
+            className="sk-si sk-ess-card group flex flex-col overflow-hidden rounded-3xl border border-line bg-card shadow-[var(--shadow-card)]"
           >
             {/* Product visual on its own stage, apart from the text below */}
             <div className={`sk-ess-stage sk-ess-${item.tone}`} data-turn-stage>
@@ -132,7 +149,7 @@ export function FeaturedCategories({ categories }: { categories: Category[] }) {
               <div className="sk-ess-product">
                 <Product item={item} category={category} />
               </div>
-              {HAS_SHOWCASE && (
+              {hasTurn(item) && (
                 <span className="sk-ess-hint" aria-hidden="true">
                   Tap to turn
                 </span>
@@ -144,7 +161,7 @@ export function FeaturedCategories({ categories }: { categories: Category[] }) {
               <h3 className="mt-1 text-base font-extrabold leading-snug text-ink sm:text-xl">{category.name}</h3>
               <p className="mt-1 text-xs text-muted sm:text-sm">{item.blurb}</p>
 
-              {HAS_SHOWCASE && (
+              {hasTurn(item) && (
                 <ul className="mt-3 flex flex-wrap gap-1" aria-hidden="true">
                   {item.views.map((view) => (
                     <li key={view} className="sk-ess-chip rounded-full bg-purple-50 px-2 py-0.5 text-[11px] font-semibold text-purple-900">
@@ -155,7 +172,7 @@ export function FeaturedCategories({ categories }: { categories: Category[] }) {
               )}
 
               <span className="mt-auto block pt-4">
-                <span className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-purple-900 px-3 text-sm font-semibold text-white transition-colors group-hover:bg-purple-950">
+                <span className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#D0FF00] px-3 text-sm font-bold text-[#24242A] transition-colors group-hover:bg-[#B7E600]">
                   Shop Now
                   <span className="sr-only">: {category.name}</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />

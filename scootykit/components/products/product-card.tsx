@@ -22,7 +22,7 @@ export function ProductCard({ product, priority }: { product: ProductSummary; pr
   const soldOut = priced && product.stock <= 0;
   const lowStock = priced && !soldOut && product.stock <= 5;
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-purple-600/35 hover:shadow-[var(--shadow-lift)]">
+    <article className="sk-si group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-purple-600/35 hover:shadow-[var(--shadow-lift)]">
       <div className="relative aspect-square overflow-hidden bg-surface">
         <Link href={href} tabIndex={-1} aria-hidden="true" className="block h-full w-full">
           {product.image ? (
@@ -44,7 +44,8 @@ export function ProductCard({ product, priority }: { product: ProductSummary; pr
           )}
           {soldOut && <span className="rounded-lg bg-purple-900 px-2 py-1 text-[11px] font-bold text-surface">Sold out</span>}
         </div>
-        <WishlistButton productId={product.id} productName={product.name} className="absolute right-3 top-3" />
+        {/* z-10: above the title link's full-card click area, otherwise a tap on the heart opens the product. */}
+        <WishlistButton productId={product.id} productName={product.name} className="absolute right-3 top-3 z-10" />
       </div>
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         {product.category && (

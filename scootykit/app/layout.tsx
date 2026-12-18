@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { AccountSync } from "@/components/layout/account-sync";
 import { Toaster } from "@/components/ui/toaster";
-import { SITE_URL } from "@/lib/env";
+import { Analytics } from "@/components/layout/analytics";
+import { ALLOW_INDEXING, SITE_URL } from "@/lib/env";
 import "./globals.css";
 
 const inter = localFont({
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
   description:
     "Shop premium electric scooty and scooter accessories in Pakistan — helmets, gloves, covers, anti-theft locks, mobile holders, LED lights and more. Cash on Delivery available.",
   applicationName: "ScootyKit",
-  keywords: ["scooty accessories", "electric scooty", "scooter accessories Pakistan", "helmets", "disc lock", "mobile holder", "ScootyKit"],
+  keywords: ["scooty accessories", "electric scooty", "scooter accessories Pakistan", "helmets", "riding gloves", "mobile holder", "ScootyKit"],
   openGraph: {
     type: "website",
     siteName: "ScootyKit",
@@ -37,6 +38,10 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
+  // Previews and drafts stay out of search results until the public launch sets SK_ALLOW_INDEXING=1.
+  ...(ALLOW_INDEXING ? {} : { robots: { index: false, follow: false, googleBot: { index: false, follow: false } } }),
+  // Google Search Console: set the token Google gives you; nothing is added without it.
+  ...(process.env.SK_GSC_VERIFICATION ? { verification: { google: process.env.SK_GSC_VERIFICATION } } : {}),
 };
 
 export const viewport: Viewport = {
@@ -58,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <AccountSync />
         <Toaster />
+        <Analytics />
       </body>
     </html>
   );

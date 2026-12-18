@@ -24,7 +24,13 @@ export function OrderList({ orders }: { orders: Order[] }) {
               <p className="mt-1 text-sm text-muted">
                 {formatDate(o.created_at)} · {o.items?.reduce((n, i) => n + i.quantity, 0) ?? 0} items
               </p>
-              <p className="mt-0.5 line-clamp-1 text-sm text-muted">{o.items?.map((i) => i.product_name).join(", ")}</p>
+              <p className="mt-0.5 line-clamp-1 text-sm text-muted">{o.items?.map((i) => (i.variant_name ? `${i.product_name} (${i.variant_name})` : i.product_name)).join(", ")}</p>
+              {o.tracking_number && (
+                <p className="mt-0.5 text-xs font-semibold text-purple-900">
+                  {o.courier ? `${o.courier}: ` : "Tracking: "}
+                  {o.tracking_number}
+                </p>
+              )}
             </div>
             <p className="font-display font-extrabold">{formatPKR(o.total)}</p>
             <ChevronRight className="h-4 w-4 text-muted" />

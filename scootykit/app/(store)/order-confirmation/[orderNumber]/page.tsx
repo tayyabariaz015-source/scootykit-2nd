@@ -108,6 +108,12 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
           <Badge tone={PAYMENT_STATUS_TONE[order.payment_status]}>{PAYMENT_STATUS_LABEL[order.payment_status]}</Badge>
         </div>
         <OrderTimeline status={order.status} history={order.history ?? []} />
+        {order.tracking_number && (
+          <p className="mt-5 text-sm font-semibold text-purple-900">
+            {order.courier ? `${order.courier} tracking number: ` : "Tracking number: "}
+            {order.tracking_number}
+          </p>
+        )}
       </section>
 
       <div className="mt-6 grid gap-6 md:grid-cols-[1.4fr_1fr]">
@@ -127,6 +133,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
                   ) : (
                     <p className="font-medium">{i.product_name}</p>
                   )}
+                  {i.variant_name && <p className="text-xs font-semibold text-purple-900">{i.variant_name}</p>}
                   <p className="text-muted">
                     {i.quantity} × {formatPKR(i.unit_price)}
                   </p>

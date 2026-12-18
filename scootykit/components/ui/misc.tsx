@@ -131,11 +131,11 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <div className={cn("sk-si mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div>
         {eyebrow && (
           <p className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-purple-900">
-            <span className="h-2 w-2 rounded-full bg-lime-500 ring-2 ring-lime-400/50" aria-hidden="true" />
+            <span className="sk-eyebrow-dot h-2 w-2 rounded-full bg-lime-500 ring-2 ring-lime-400/50" aria-hidden="true" />
             {eyebrow}
           </p>
         )}

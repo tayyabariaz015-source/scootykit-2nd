@@ -1,9 +1,24 @@
 import type { Metadata } from "next";
 import { ContentPage } from "@/components/content/content-page";
+import { PolicyText } from "@/components/content/policy-text";
+import { getStoreSettings } from "@/lib/data/settings";
 
 export const metadata: Metadata = { title: "Terms & Conditions", alternates: { canonical: "/terms" } };
 
-export default function TermsPage() {
+// The policy written in Admin → Settings replaces the draft template below once it is saved.
+export default async function TermsPage() {
+  const text = (await getStoreSettings()).terms_conditions;
+  if (text) {
+    return (
+      <ContentPage title="Terms & Conditions">
+        <PolicyText text={text} />
+      </ContentPage>
+    );
+  }
+  return <DraftPolicy />;
+}
+
+function DraftPolicy() {
   return (
     <ContentPage title="Terms & Conditions" draft updated="[Date]">
       <p>These terms apply to purchases made on the ScootyKit website operated by [Legal business name], [address].</p>

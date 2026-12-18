@@ -56,7 +56,7 @@ export async function getMyOrders(): Promise<Order[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("orders")
-    .select("id,order_number,user_id,customer_name,phone,email,province,city,address,notes,payment_method,payment_status,payment_reference,status,subtotal,delivery_charge,discount,total,coupon_code,created_at,updated_at,items:order_items(*)")
+    .select("id,order_number,user_id,customer_name,phone,email,province,city,address,notes,payment_method,payment_status,payment_reference,status,subtotal,delivery_charge,discount,total,coupon_code,courier,tracking_number,created_at,updated_at,items:order_items(*)")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(100);

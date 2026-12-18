@@ -60,3 +60,7 @@ next-env.d.ts
 !/public/images/hero/rider-sprite.webp
 !/public/images/hero/rider-still.webp
 /components/home/hero-photo-credits.md
+
+# Curated catalogue renders (2026-12-17): illustrative AI renders awaiting rights review - never commit
+/public/images/catalogue/
+/.next-*/

@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getUser } from "@/lib/auth/session";
 import { getProductsByIds } from "@/lib/data/catalog";
+import { getStoreSettings } from "@/lib/data/settings";
 import { couponErrorMessage, orderErrorMessage } from "@/lib/commerce/errors";
 import { normalizePakistaniPhone } from "@/lib/commerce/phone";
 import { effectivePrice } from "@/lib/commerce/pricing";
@@ -23,7 +24,8 @@ export interface CheckoutQuote {
   total: number;
   couponCode: string | null;
   couponError: string | null;
-  issues: { productId: string; message: string }[];
+  /** key = productId:variantId, as lineKey() in the cart store */
+  issues: { productId: string; key: string; message: string }[];
 }
 
 /**
@@ -31,7 +33,7 @@ export interface CheckoutQuote {
  * zone and coupon. Display only — create_order() recalculates everything.
  */
 export async function getCheckoutQuote(input: {
-  items: { product_id: string; quantity: number }[];
+  items: { product_id: string; variant_id?: string | null; quantity: number }[];
   province?: string;
   city?: string;
   couponCode?: string;
@@ -47,14 +49,18 @@ export async function getCheckoutQuote(input: {
   let subtotal = 0;
   for (const l of lines.data) {
     const p = byId.get(l.product_id);
-    if (!p) {
-      issues.push({ productId: l.product_id, message: "No longer available" });
+    const key = `${l.product_id}:${l.variant_id ?? ""}`;
+    const options = p?.variants ?? [];
+    const v = l.variant_id ? options.find((o) => o.id === l.variant_id) : undefined;
+    if (!p || (options.length > 0 && !v) || (options.length === 0 && l.variant_id)) {
+      issues.push({ productId: l.product_id, key, message: p && options.length > 0 && !l.variant_id ? "Choose an option" : "No longer available" });
       continue;
     }
-    if (p.stock < l.quantity) {
-      issues.push({ productId: l.product_id, message: p.stock > 0 ? `Only ${p.stock} in stock` : "Out of stock" });
+    const stock = v ? v.stock : p.stock;
+    if (stock < l.quantity) {
+      issues.push({ productId: l.product_id, key, message: stock > 0 ? `Only ${stock} in stock` : "Out of stock" });
     }
-    subtotal += effectivePrice(p) * l.quantity;
+    subtotal += (v?.price ?? effectivePrice(p)) * l.quantity;
   }
 
   let delivery: number | null = null;
@@ -106,6 +112,10 @@ export async function placeOrder(input: unknown): Promise<ActionResult<{ orderNu
   if (!isServiceRoleConfigured()) {
     return { ok: false, error: "Checkout isn't configured yet. Please contact the store." };
   }
+  if (!(await getStoreSettings()).ordering_enabled) {
+    // The database refuses too; this just answers early with a clear message.
+    return { ok: false, error: orderErrorMessage("ORDERING_DISABLED") };
+  }
   if (!(await rateLimit("checkout", 8, 600))) {
     return { ok: false, error: "Too many order attempts. Please wait a few minutes and try again." };
   }
@@ -127,13 +137,13 @@ export async function placeOrder(input: unknown): Promise<ActionResult<{ orderNu
       address: v.address,
       notes: v.notes || null,
     },
-    p_items: v.items,
+    p_items: v.items.map((i) => ({ product_id: i.product_id, variant_id: i.variant_id ?? null, quantity: i.quantity })),
     p_payment_method: v.payment_method,
     p_coupon_code: v.coupon_code || null,
   });
 
   if (error || !data) {
-    if (error && !/^(OUT_OF_STOCK|PRODUCT_UNAVAILABLE|COUPON_|EMPTY_CART|INVALID_|PAYMENT_METHOD|DELIVERY_NOT|TOO_MANY)/.test(error.message)) {
+    if (error && !/^(OUT_OF_STOCK|PRODUCT_UNAVAILABLE|VARIANT_REQUIRED|ORDERING_DISABLED|COUPON_|EMPTY_CART|INVALID_|PAYMENT_METHOD|DELIVERY_NOT|TOO_MANY)/.test(error.message)) {
       console.error("[checkout]", error);
     }
     return { ok: false, error: orderErrorMessage(error?.message) };
@@ -158,6 +168,8 @@ export interface TrackedOrder {
   payment_method: PaymentMethod;
   city: string;
   total: number;
+  courier: string | null;
+  tracking_number: string | null;
   first_name: string;
   items: { name: string; quantity: number }[];
   history: { status: OrderStatus; created_at: string }[];

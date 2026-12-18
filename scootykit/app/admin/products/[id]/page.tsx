@@ -4,6 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { ImageManager } from "@/components/admin/image-manager";
 import { ProductForm } from "@/components/admin/product-form";
 import { ActionButton } from "@/components/admin/row-actions";
+import { VariantsEditor } from "@/components/admin/variants-editor";
 import { AdminHeader } from "@/components/admin/ui";
 import { Alert, Badge } from "@/components/ui/misc";
 import { setProductStatus } from "@/lib/actions/admin/products";
@@ -47,13 +48,16 @@ export default async function EditProductPage({ params, searchParams }: PageProp
       />
       {created && (
         <Alert tone="success" className="mb-6">
-          Product created as a draft. Upload images below, then set the status to Active to publish.
+          Product created as a draft. Upload images below. To publish, it needs at least one photo you own or have licensed in public storage.
         </Alert>
       )}
       <div className="mb-6">
         <ImageManager productId={product.id} images={product.images} />
       </div>
       <ProductForm product={product} categories={categories.map((c) => ({ id: c.id, name: c.name }))} />
+      <div className="mt-6">
+        <VariantsEditor productId={product.id} variants={product.variants} />
+      </div>
     </>
   );
 }

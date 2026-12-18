@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import "./motion.css";
 
 // Gentle fade-and-rise the first time an element scrolls into view.
-// The server renders it visible, so nothing is ever hidden without JavaScript.
-export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
+// With `stagger`, the block stays still and its `.sk-si` children (headings, cards) rise one after another.
+// The server renders everything visible, so nothing is ever hidden without JavaScript.
+export function Reveal({ children, delay = 0, stagger = false, className }: { children: ReactNode; delay?: number; stagger?: boolean; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -17,6 +19,7 @@ export function Reveal({ children, delay = 0, className }: { children: ReactNode
       ([entry]) => {
         if (!entry.isIntersecting) return;
         el.classList.remove("sk-reveal-wait");
+        el.classList.add("sk-reveal-in");
         observer.disconnect();
       },
       { rootMargin: "0px 0px -8% 0px" },
@@ -24,12 +27,12 @@ export function Reveal({ children, delay = 0, className }: { children: ReactNode
     observer.observe(el);
     return () => {
       observer.disconnect();
-      el.classList.remove("sk-reveal-wait");
+      el.classList.remove("sk-reveal-wait", "sk-reveal-in");
     };
   }, []);
 
   return (
-    <div ref={ref} className={`sk-reveal ${className ?? ""}`} style={{ transitionDelay: `${delay}ms` }}>
+    <div ref={ref} className={`sk-reveal ${stagger ? "sk-stagger" : ""} ${className ?? ""}`} style={{ transitionDelay: `${delay}ms` }}>
       {children}
     </div>
   );

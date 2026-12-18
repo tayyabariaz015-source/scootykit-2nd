@@ -6,6 +6,7 @@ import {
   Boxes,
   FolderTree,
   LayoutDashboard,
+  LayoutTemplate,
   Mail,
   Menu,
   MessageSquare,
@@ -50,6 +51,7 @@ const GROUPS = [
     label: "Store",
     links: [
       { href: "/admin/delivery", label: "Delivery charges", icon: Truck },
+      { href: "/admin/homepage", label: "Homepage", icon: LayoutTemplate },
       { href: "/admin/settings", label: "Settings", icon: Settings },
       { href: "/admin/newsletter", label: "Newsletter", icon: Mail },
       { href: "/admin/messages", label: "Messages", icon: MessageSquare },

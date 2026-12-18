@@ -4,15 +4,15 @@ import { cn, formatDate } from "@/lib/utils";
 import type { OrderStatus } from "@/types";
 
 export function OrderTimeline({ status, history }: { status: OrderStatus; history: { status: OrderStatus; created_at: string }[] }) {
-  if (status === "cancelled") {
-    const when = [...history].reverse().find((h) => h.status === "cancelled");
+  if (status === "cancelled" || status === "returned") {
+    const when = [...history].reverse().find((h) => h.status === status);
     return (
       <div className="flex items-center gap-3 rounded-2xl bg-red-50 p-4 text-red-800">
         <span className="grid h-9 w-9 place-items-center rounded-full bg-red-100">
           <X className="h-4.5 w-4.5" />
         </span>
         <div>
-          <p className="font-semibold">This order was cancelled</p>
+          <p className="font-semibold">{status === "returned" ? "This order was returned" : "This order was cancelled"}</p>
           {when && <p className="text-sm opacity-80">{formatDate(when.created_at, true)}</p>}
         </div>
       </div>
