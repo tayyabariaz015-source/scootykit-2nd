@@ -1,0 +1,3 @@
+# SQL is applied to the database exactly as checked out. Keep it LF on every machine, so function bodies
+# are byte-identical whether a migration is run from Windows or Linux (see SCHEMA_DIFF_REPORT, CRLF finding).
+*.sql text eol=lf
