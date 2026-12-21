@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MessageCircle, Phone } from "lucide-react";
+import { FileText, MessageCircle, Package, Phone } from "lucide-react";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
 import { AdminHeader, Panel } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/misc";
@@ -24,6 +24,16 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
       <AdminHeader
         title={order.order_number}
         back={{ href: "/admin/orders", label: "Orders" }}
+        actions={
+          <>
+            <Link href={`/admin/orders/${order.id}/print`} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-4 text-sm font-semibold hover:bg-surface">
+              <FileText className="h-4 w-4" /> Invoice
+            </Link>
+            <Link href={`/admin/orders/${order.id}/print?doc=slip`} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-4 text-sm font-semibold hover:bg-surface">
+              <Package className="h-4 w-4" /> Packing slip
+            </Link>
+          </>
+        }
         description={
           <span className="flex flex-wrap items-center gap-2">
             {formatDate(order.created_at, true)}

@@ -127,13 +127,13 @@ export function AdminSidebar({ email }: { email: string }) {
 
   return (
     <>
-      <div className="sticky top-0 z-40 flex h-14 items-center justify-between bg-purple-950 px-4 lg:hidden">
+      <div className="sticky top-0 z-40 flex h-14 items-center justify-between bg-purple-950 px-4 lg:hidden print:!hidden">
         {brand}
         <button onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-lg text-white hover:bg-white/10" aria-label="Open admin menu">
           <Menu className="h-5 w-5" />
         </button>
       </div>
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-6 overflow-y-auto bg-purple-950 p-4 lg:flex">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-6 overflow-y-auto bg-purple-950 p-4 lg:flex print:!hidden">
         {brand}
         <div className="flex-1">
           <NavLinks />

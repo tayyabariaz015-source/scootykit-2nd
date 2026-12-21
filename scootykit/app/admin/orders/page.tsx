@@ -16,25 +16,21 @@ import {
   PAYMENT_STATUS_LABEL,
   PAYMENT_STATUS_TONE,
 } from "@/lib/commerce/status";
-import { firstParam, formatDate } from "@/lib/utils";
-import type { OrderStatus, PaymentStatus } from "@/types";
+import { formatDate } from "@/lib/utils";
+import { parseOrderFilters } from "@/lib/validation/admin-filters";
 
 export const metadata = { title: "Orders" };
 
 export default async function AdminOrdersPage({ searchParams }: PageProps<"/admin/orders">) {
   const sp = await searchParams;
-  const q = firstParam(sp.q) ?? "";
-  const statusRaw = firstParam(sp.status) ?? "";
-  const paymentRaw = firstParam(sp.payment) ?? "";
-  const status = ORDER_STATUSES.includes(statusRaw as OrderStatus) ? statusRaw : "";
-  const payment = PAYMENT_STATUSES.includes(paymentRaw as PaymentStatus) ? paymentRaw : "";
-  const page = Number(firstParam(sp.page)) || 1;
-  const { rows, total, pageCount } = await getAdminOrders({ q, status, payment, page });
+  const { q, status, payment, method, from, to, page } = parseOrderFilters(sp);
+  const { rows, total, pageCount } = await getAdminOrders({ q, status, payment, method, from, to, page });
+  const filtered = Boolean(q || status || payment || method || from || to);
 
   return (
     <>
       <AdminHeader title="Orders" description={`${total} order${total === 1 ? "" : "s"}`} />
-      <AdminFilterBar action="/admin/orders" q={q} placeholder="Order number, name, phone or city…">
+      <AdminFilterBar action="/admin/orders" q={q} placeholder="Order number, name, phone, city or tracking number…">
         <select name="status" defaultValue={status} className={filterSelectClass} aria-label="Order status">
           <option value="">All statuses</option>
           {ORDER_STATUSES.map((s) => (
@@ -51,9 +47,29 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
             </option>
           ))}
         </select>
+        <select name="method" defaultValue={method} className={filterSelectClass} aria-label="Payment method">
+          <option value="">All methods</option>
+          <option value="cod">{PAYMENT_METHOD_LABEL.cod}</option>
+          <option value="bank_transfer">{PAYMENT_METHOD_LABEL.bank_transfer}</option>
+        </select>
+        <label className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+          From
+          <input type="date" name="from" defaultValue={from} className={filterSelectClass} aria-label="Placed from" />
+        </label>
+        <label className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+          To
+          <input type="date" name="to" defaultValue={to} className={filterSelectClass} aria-label="Placed until" />
+        </label>
       </AdminFilterBar>
+      {filtered && (
+        <p className="-mt-2 mb-4 text-sm">
+          <Link href="/admin/orders" className="font-semibold text-purple-900 hover:underline">
+            Clear filters
+          </Link>
+        </p>
+      )}
       {rows.length === 0 ? (
-        <EmptyState icon={ShoppingCart} title={q || status || payment ? "No orders match" : "No orders yet"} description={q || status || payment ? "Try a different search or filter." : "Orders placed on the store will appear here."} />
+        <EmptyState icon={ShoppingCart} title={filtered ? "No orders match" : "No orders yet"} description={filtered ? "Try a different search or filter." : "Orders placed on the store will appear here."} />
       ) : (
         <>
           <Table>
@@ -93,7 +109,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
               ))}
             </tbody>
           </Table>
-          <Pagination page={page} pageCount={pageCount} basePath="/admin/orders" params={{ q: q || undefined, status: status || undefined, payment: payment || undefined }} />
+          <Pagination page={page} pageCount={pageCount} basePath="/admin/orders" params={{ q: q || undefined, status: status || undefined, payment: payment || undefined, method: method || undefined, from: from || undefined, to: to || undefined }} />
         </>
       )}
     </>

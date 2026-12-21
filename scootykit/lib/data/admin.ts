@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { escapeLike, toNullableNumber, toNumber } from "@/lib/utils";
 import { signedUrls } from "@/lib/actions/admin/storage";
+import { isIsoDay, nextIsoDay, phoneSearchTerm, pkDayStart } from "@/lib/validation/admin-filters";
 import { mapOrder } from "./account";
 import type { Category, Coupon, DeliveryZone, ImageBucket, ImageRights, Order, ProductImage, ProductSpec, ProductStatus, ProductVariant } from "@/types";
 
@@ -216,7 +217,20 @@ export async function getAdminCategory(id: string): Promise<Category | null> {
 // ---------------------------------------------------------------------------
 // Orders
 // ---------------------------------------------------------------------------
-export async function getAdminOrders(opts: { q?: string; status?: string; payment?: string; page?: number; pageSize?: number }) {
+export async function getAdminOrders(opts: {
+  q?: string;
+  status?: string;
+  payment?: string;
+  /** payment method: cod | bank_transfer */
+  method?: string;
+  /** YYYY-MM-DD, Pakistan time, inclusive */
+  from?: string;
+  to?: string;
+  /** only orders of this account */
+  userId?: string;
+  page?: number;
+  pageSize?: number;
+}) {
   const supabase = await createClient();
   const pageSize = opts.pageSize ?? 25;
   const page = Math.max(opts.page ?? 1, 1);
@@ -225,10 +239,18 @@ export async function getAdminOrders(opts: { q?: string; status?: string; paymen
     .select("id,order_number,customer_name,phone,city,status,payment_status,payment_method,total,created_at,tracking_number", { count: "exact" });
   if (opts.q) {
     const q = escapeLike(opts.q.trim().slice(0, 60)).replace(/[,()]/g, " ");
-    query = query.or(`order_number.ilike.%${q}%,customer_name.ilike.%${q}%,phone.ilike.%${q}%,city.ilike.%${q}%`);
+    // a phone number typed as +92 / 92 / 03… finds the stored 03… form
+    const phone = phoneSearchTerm(q);
+    query = query.or(
+      `order_number.ilike.%${q}%,customer_name.ilike.%${q}%,phone.ilike.%${phone}%,city.ilike.%${q}%,tracking_number.ilike.%${q}%`,
+    );
   }
   if (opts.status) query = query.eq("status", opts.status);
   if (opts.payment) query = query.eq("payment_status", opts.payment);
+  if (opts.method) query = query.eq("payment_method", opts.method);
+  if (opts.from && isIsoDay(opts.from)) query = query.gte("created_at", pkDayStart(opts.from));
+  if (opts.to && isIsoDay(opts.to)) query = query.lt("created_at", pkDayStart(nextIsoDay(opts.to)));
+  if (opts.userId) query = query.eq("user_id", opts.userId);
   const from = (page - 1) * pageSize;
   const { data, count, error } = await query.order("created_at", { ascending: false }).range(from, from + pageSize - 1);
   if (error && (error as any).code !== "PGRST103") console.error("[admin:orders]", error);
