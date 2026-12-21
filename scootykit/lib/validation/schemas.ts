@@ -347,7 +347,30 @@ export const variantsSchema = z
     }),
   )
   .max(30)
-  .refine((v) => new Set(v.map((x) => x.name.toLowerCase())).size === v.length, { message: "Option names must be different" });
+  .refine((v) => new Set(v.map((x) => x.name.toLowerCase())).size === v.length, { message: "Option names must be different" })
+  .refine((v) => {
+    const skus = v.flatMap((x) => (x.sku ? [x.sku] : []));
+    return new Set(skus).size === skus.length;
+  }, { message: "Each option needs its own SKU" });
+
+/**
+ * Rows of a CSV/Excel import as sent by the browser: header -> cell. Plain text/number cells only, sizes capped
+ * so a crafted request can't push huge payloads through the preview. Papa's "__parsed_extra" (cells beyond the
+ * header) is dropped.
+ */
+export const IMPORT_MAX_ROWS = 1000;
+const importCell = z.union([z.string().max(20_000, "A cell is too long (max 20,000 characters)"), z.number().finite(), z.boolean(), z.null()]);
+export const importRecordsSchema = z
+  .array(
+    z
+      .record(z.string().max(200, "A column header is too long"), z.unknown())
+      .transform((rec) => Object.fromEntries(Object.entries(rec).filter(([k]) => k !== "__parsed_extra")))
+      .pipe(z.record(z.string(), importCell))
+      .refine((rec) => Object.keys(rec).length <= 60, { message: "Too many columns (max 60)" }),
+    { error: "The file has no rows." },
+  )
+  .min(1, "The file has no rows.")
+  .max(IMPORT_MAX_ROWS, "Import up to 1,000 rows at a time.");
 
 export const imageUploadSchema = z.object({
   destination: z.enum(["review", "public"]),

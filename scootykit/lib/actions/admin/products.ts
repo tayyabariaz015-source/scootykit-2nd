@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { assertAdmin } from "@/lib/auth/session";
+import { MAX_BULK_LINES, matchBulkStock, parseBulkStock, type BulkStockMatch, type SkuTarget } from "@/lib/commerce/bulk-stock";
 import { slugify } from "@/lib/commerce/slug";
 import { createClient } from "@/lib/supabase/server";
 import { imageUploadSchema, productAdminSchema, variantsSchema } from "@/lib/validation/schemas";
@@ -11,6 +12,7 @@ import type { ActionResult } from "@/types";
 import { BUCKET, REVIEW_BUCKET, copyToPublic, removeStorageObjects, uploadImageFile, type StorageBucket } from "./storage";
 
 const PUBLISH_RULE = "To publish, the product needs a price, a category and at least one own or licensed photo in public storage.";
+const SKU_TAKEN_MESSAGE = "That SKU is already used by another product or option (capital letters and spaces don't make it different).";
 
 /** Images that may be shown to visitors: public bucket + own/licensed rights. */
 async function clearedImageCount(supabase: Awaited<ReturnType<typeof createClient>>, productId: string) {
@@ -140,6 +142,8 @@ export async function saveProduct(productId: string | null, _prev: ActionResult 
 
 function dbError(error: { code?: string; message: string }): ActionResult {
   if (error.message?.includes("NEEDS_CLEARED_IMAGE")) return { ok: false, error: PUBLISH_RULE, fieldErrors: { status: ["Needs a rights-cleared photo"] } };
+  // migration 06: one SKU per product or option, ignoring case and spaces
+  if (error.message?.startsWith("SKU_TAKEN")) return { ok: false, error: SKU_TAKEN_MESSAGE, fieldErrors: { sku: ["Already in use"] } };
   if (error.code === "23505") {
     if (error.message.includes("sku")) return { ok: false, error: "That SKU is already used by another product.", fieldErrors: { sku: ["Already in use"] } };
     if (error.message.includes("slug")) return { ok: false, error: "That URL slug is already in use.", fieldErrors: { slug: ["Already in use"] } };
@@ -193,6 +197,77 @@ export async function updateStock(productId: string, stock: number, variantId: s
 }
 
 // ---------------------------------------------------------------------------
+// Bulk stock: "SKU, stock" lines -> preview -> one all-or-nothing database call (migration 06)
+// ---------------------------------------------------------------------------
+const bulkStockInput = z.object({
+  text: z.string().max(50_000, "Paste up to 50,000 characters at a time."),
+  note: z.string().trim().max(300, "Keep the note under 300 characters.").optional().default(""),
+});
+
+async function resolveBulkStock(supabase: Awaited<ReturnType<typeof createClient>>, text: string) {
+  const parsed = parseBulkStock(text);
+  if (parsed.lines.length === 0 && parsed.errors.length === 0) return { matches: [], errors: ["Paste at least one line: SKU, stock"] };
+  const [products, variants] = await Promise.all([
+    supabase.from("products").select("id,name,sku,stock,status").not("sku", "is", null).neq("status", "archived").limit(10000),
+    supabase.from("product_variants").select("id,product_id,name,sku,stock,is_active,product:products(name,status)").limit(20000),
+  ]);
+  if (products.error || variants.error) {
+    console.error("[admin:bulk-stock]", products.error ?? variants.error);
+    return { matches: [], errors: ["Couldn't read the products. Please try again."] };
+  }
+  const withOptions = new Set((variants.data ?? []).filter((v) => v.is_active).map((v) => v.product_id as string));
+  const targets: SkuTarget[] = [
+    ...(products.data ?? []).map((p) => ({ productId: p.id as string, variantId: null, name: p.name as string, sku: p.sku as string, stock: p.stock as number, hasOptions: withOptions.has(p.id as string) })),
+    ...(variants.data ?? [])
+      .filter((v) => v.sku && v.is_active)
+      .map((v) => {
+        const product = (Array.isArray(v.product) ? v.product[0] : v.product) as { name: string; status: string } | null;
+        return { productId: v.product_id as string, variantId: v.id as string, name: `${product?.name ?? "Product"} – ${v.name}`, sku: v.sku as string, stock: v.stock as number, hasOptions: false, archived: product?.status === "archived" };
+      })
+      .filter((t) => !t.archived),
+  ];
+  return matchBulkStock(parsed, targets);
+}
+
+export async function previewBulkStock(input: unknown): Promise<ActionResult<{ matches: BulkStockMatch[]; errors: string[] }>> {
+  const auth = await assertAdmin();
+  if ("error" in auth) return { ok: false, error: auth.error };
+  const parsed = bulkStockInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the list." };
+  const supabase = await createClient();
+  return { ok: true, data: await resolveBulkStock(supabase, parsed.data.text) };
+}
+
+export async function applyBulkStock(input: unknown): Promise<ActionResult<{ updated: number }>> {
+  const auth = await assertAdmin();
+  if ("error" in auth) return { ok: false, error: auth.error };
+  const parsed = bulkStockInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the list." };
+  const supabase = await createClient();
+  // Matched again on the server: the preview shown in the browser is never trusted.
+  const { matches, errors } = await resolveBulkStock(supabase, parsed.data.text);
+  if (errors.length) return { ok: false, error: `Nothing was changed. Fix ${errors.length === 1 ? "this problem" : `these ${errors.length} problems`} first: ${errors.slice(0, 3).join("; ")}${errors.length > 3 ? " …" : ""}` };
+  const changes = matches.filter((m) => m.current !== m.next);
+  if (changes.length === 0) return { ok: true, data: { updated: 0 }, message: "Nothing to change: every stock number is already as listed." };
+  const { data, error } = await supabase.rpc("admin_bulk_set_stock", {
+    p_items: changes.map((m) => ({ product_id: m.productId, variant_id: m.variantId, stock: m.next })),
+    p_note: parsed.data.note || "Bulk update",
+  });
+  if (error) {
+    const m = error.message ?? "";
+    if (m.includes("VARIANT_STOCK")) return { ok: false, error: "Nothing was changed: a product gained options meanwhile. Check the list again." };
+    if (m.includes("NOT_FOUND")) return { ok: false, error: "Nothing was changed: a product or option was removed meanwhile. Check the list again." };
+    if (m.includes("TOO_MANY_ITEMS")) return { ok: false, error: `Nothing was changed: update up to ${MAX_BULK_LINES} SKUs at a time.` };
+    if (m.includes("FORBIDDEN")) return { ok: false, error: "You don't have permission to do that." };
+    console.error("[admin:bulk-stock]", error);
+    return { ok: false, error: "Nothing was changed: couldn't save the stock. Please try again." };
+  }
+  refreshStorefront();
+  revalidatePath("/admin/inventory");
+  return { ok: true, data: { updated: Number(data) || changes.length }, message: `Stock updated for ${changes.length} item${changes.length === 1 ? "" : "s"}.` };
+}
+
+// ---------------------------------------------------------------------------
 // Variants (size, colour…). Stock for each option is set separately through updateStock.
 // ---------------------------------------------------------------------------
 export async function saveVariants(productId: string, input: unknown): Promise<ActionResult> {
@@ -216,6 +291,7 @@ export async function saveVariants(productId: string, input: unknown): Promise<A
       ? await supabase.from("product_variants").update(row).eq("id", v.id).eq("product_id", productId)
       : await supabase.from("product_variants").insert({ ...row, product_id: productId, stock: 0 });
     if (error) {
+      if (error.message?.startsWith("SKU_TAKEN")) return { ok: false, error: `Option "${v.name}": ${SKU_TAKEN_MESSAGE}` };
       if (error.code === "23505") return { ok: false, error: "Option names and SKUs must be unique." };
       console.error("[admin:variants]", error);
       return { ok: false, error: "Couldn't save the options." };

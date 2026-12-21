@@ -365,8 +365,28 @@ export async function getMessages() {
   return data ?? [];
 }
 
+/** Every SKU in use, products and options alike (migration 06 keeps them unique across both). */
 export async function getAllSkus(): Promise<string[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("products").select("sku").not("sku", "is", null).limit(10000);
-  return (data ?? []).map((r) => r.sku as string);
+  const [products, variants] = await Promise.all([
+    supabase.from("products").select("sku").not("sku", "is", null).limit(10000),
+    supabase.from("product_variants").select("sku").not("sku", "is", null).limit(20000),
+  ]);
+  return [...(products.data ?? []), ...(variants.data ?? [])].map((r) => (r.sku as string).trim());
+}
+
+export interface DuplicateSku {
+  sku: string;
+  kind: "product" | "option";
+  id: string;
+  product_id: string;
+  name: string;
+}
+
+/** SKUs shared by more than one product/option (only older data can have them). Empty before migration 06. */
+export async function getDuplicateSkus(): Promise<DuplicateSku[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_duplicate_skus");
+  if (error) return [];
+  return (data ?? []) as DuplicateSku[];
 }

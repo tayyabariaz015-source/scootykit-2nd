@@ -5,18 +5,19 @@ import { mapRecords, validateImportRows, type ParsedImportRow } from "@/lib/comm
 import { slugify } from "@/lib/commerce/slug";
 import { getAllSkus } from "@/lib/data/admin";
 import { createClient } from "@/lib/supabase/server";
+import { importRecordsSchema } from "@/lib/validation/schemas";
 import type { ActionResult } from "@/types";
 
 /** Server-side re-validation of the preview (never trust the browser), then insert as DRAFTS. */
 export async function previewImport(records: Record<string, unknown>[]): Promise<ActionResult<{ rows: ParsedImportRow[]; unknownHeaders: string[] }>> {
   const auth = await assertAdmin();
   if ("error" in auth) return { ok: false, error: auth.error };
-  if (!Array.isArray(records) || records.length === 0) return { ok: false, error: "The file has no rows." };
-  if (records.length > 1000) return { ok: false, error: "Import up to 1,000 rows at a time." };
+  const input = importRecordsSchema.safeParse(records);
+  if (!input.success) return { ok: false, error: input.error.issues[0]?.message ?? "The file couldn't be read." };
 
   const supabase = await createClient();
   const { data: categories } = await supabase.from("categories").select("id,name,slug");
-  const { rows, unknownHeaders } = mapRecords(records);
+  const { rows, unknownHeaders } = mapRecords(input.data);
   const parsed = validateImportRows(rows, categories ?? [], new Set(await getAllSkus()));
   return { ok: true, data: { rows: parsed, unknownHeaders } };
 }

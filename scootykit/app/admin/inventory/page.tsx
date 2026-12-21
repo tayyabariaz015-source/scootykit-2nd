@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { Boxes } from "lucide-react";
+import { AlertTriangle, Boxes } from "lucide-react";
 import { AdminFilterBar } from "@/components/admin/admin-search";
+import { BulkStockForm } from "@/components/admin/bulk-stock-form";
 import { StockEditor } from "@/components/admin/stock-editor";
-import { AdminHeader, Table, Td, Th } from "@/components/admin/ui";
+import { AdminHeader, Panel, Table, Td, Th } from "@/components/admin/ui";
 import { Badge, EmptyState } from "@/components/ui/misc";
 import { Pagination } from "@/components/ui/pagination";
-import { getAdminProducts, getStockMovements } from "@/lib/data/admin";
+import { skuKey } from "@/lib/commerce/bulk-stock";
+import { getAdminProducts, getDuplicateSkus, getStockMovements, type DuplicateSku } from "@/lib/data/admin";
 import { formatDate } from "@/lib/utils";
 import { firstParam } from "@/lib/utils";
 
@@ -18,10 +20,47 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
   const q = firstParam(sp.q) ?? "";
   const low = firstParam(sp.low) === "1";
   const page = Number(firstParam(sp.page)) || 1;
-  const [{ rows, total, pageCount }, movements] = await Promise.all([getAdminProducts({ q, lowStock: low, page, pageSize: 50 }), getStockMovements(undefined, 25)]);
+  const [{ rows, total, pageCount }, movements, duplicates] = await Promise.all([
+    getAdminProducts({ q, lowStock: low, page, pageSize: 50 }),
+    getStockMovements(undefined, 25),
+    getDuplicateSkus(),
+  ]);
+  const duplicateGroups = Object.entries(
+    duplicates.reduce<Record<string, DuplicateSku[]>>((acc, d) => {
+      const key = skuKey(d.sku); // same comparison as the database: case and outer spaces ignored
+      acc[key] = [...(acc[key] ?? []), d];
+      return acc;
+    }, {}),
+  ).map(([, items]) => [items[0].sku.trim(), items] as const);
   return (
     <>
       <AdminHeader title="Inventory" description={`${total} product${total === 1 ? "" : "s"}${low ? " with 5 or fewer in stock" : ""}`} />
+      {duplicateGroups.length > 0 && (
+        <div role="alert" data-testid="duplicate-skus" className="mb-5 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+          <p className="flex items-center gap-2 font-semibold">
+            <AlertTriangle className="h-4 w-4" /> {duplicateGroups.length} SKU{duplicateGroups.length === 1 ? " is" : "s are"} shared by more than one item
+          </p>
+          <p className="mt-1">Bulk updates skip shared SKUs. Give each product or option its own SKU (open the product to edit it).</p>
+          <ul className="mt-2 space-y-1">
+            {duplicateGroups.slice(0, 15).map(([sku, items]) => (
+              <li key={sku}>
+                <span className="font-mono font-semibold">{sku}</span>:{" "}
+                {items.map((d, i) => (
+                  <span key={d.id}>
+                    {i > 0 && ", "}
+                    <Link href={`/admin/products/${d.product_id}`} className="underline underline-offset-2 hover:text-purple-900">
+                      {d.name}
+                    </Link>
+                  </span>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <Panel title="Bulk update stock" className="mb-6">
+        <BulkStockForm />
+      </Panel>
       <AdminFilterBar action="/admin/inventory" q={q} placeholder="Search name or SKU…">
         <label className="flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-3 text-sm">
           <input type="checkbox" name="low" value="1" defaultChecked={low} className="h-4 w-4 accent-purple-900" /> Low stock only
