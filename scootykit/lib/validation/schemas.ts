@@ -325,6 +325,18 @@ export const settingsSchema = z.object({
   terms_conditions: optionalText(20000),
 });
 
+/** Store-wide search defaults (migration 06). Empty = use the built-in text. */
+export const seoSettingsSchema = z.object({
+  seo_title: optionalText(70),
+  seo_description: optionalText(170),
+  seo_image_url: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => v === "" || /^https:\/\//i.test(v) || /^\/[^/]/.test(v), { message: "Enter a full https:// image address or a site path such as /brand/share.png" })
+    .transform((v) => (v === "" ? null : v)),
+});
+
 const slugRef = z.string().trim().toLowerCase().max(160).refine((v) => isValidSlug(v), { message: "Choose an item" });
 /** Admin homepage selections. Every slot is optional; empty means the approved default. */
 export const homepageSchema = z.object({

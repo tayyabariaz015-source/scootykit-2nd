@@ -39,7 +39,10 @@ export async function getCheckoutQuote(input: {
   couponCode?: string;
 }): Promise<CheckoutQuote | null> {
   const empty: CheckoutQuote = { subtotal: 0, delivery: null, discount: 0, total: 0, couponCode: null, couponError: null, issues: [] };
-  const lines = linesSchema.safeParse(input.items);
+  // The browser can send anything: unreadable fields count as empty instead of crashing the quote.
+  const text = z.string().max(200).optional().catch(undefined);
+  const fields = z.object({ province: text, city: text, couponCode: text }).catch({}).parse(input ?? {});
+  const lines = linesSchema.safeParse((input as { items?: unknown } | null)?.items);
   if (!isSupabaseConfigured()) return null;
   if (!lines.success) return empty;
 
@@ -64,8 +67,8 @@ export async function getCheckoutQuote(input: {
   }
 
   let delivery: number | null = null;
-  const province = (input.province ?? "").slice(0, 80);
-  const city = (input.city ?? "").slice(0, 80);
+  const province = (fields.province ?? "").slice(0, 80);
+  const city = (fields.city ?? "").slice(0, 80);
   const { data: charge } = await createPublicClient().rpc("resolve_delivery_charge", {
     p_province: province,
     p_city: city,
@@ -76,7 +79,7 @@ export async function getCheckoutQuote(input: {
   let discount = 0;
   let couponCode: string | null = null;
   let couponError: string | null = null;
-  const code = (input.couponCode ?? "").trim().toUpperCase().slice(0, 32);
+  const code = (fields.couponCode ?? "").trim().toUpperCase().slice(0, 32);
   if (code && isServiceRoleConfigured()) {
     if (!(await rateLimit("coupon", 30, 600))) {
       couponError = "Too many coupon attempts. Please wait a few minutes.";

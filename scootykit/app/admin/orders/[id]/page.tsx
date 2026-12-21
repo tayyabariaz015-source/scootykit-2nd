@@ -94,7 +94,15 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
                   <MessageCircle className="h-4 w-4" /> WhatsApp
                 </a>
               </div>
-              <p className="mt-3 text-xs text-muted">{order.user_id ? "Registered customer" : "Guest checkout"}</p>
+              <p className="mt-3 text-xs text-muted">
+                {order.user_id ? (
+                  <Link href={`/admin/customers/${order.user_id}`} className="font-semibold text-purple-800 hover:underline">
+                    Registered customer: view account and order history
+                  </Link>
+                ) : (
+                  "Guest checkout"
+                )}
+              </p>
             </Panel>
             <Panel title="Payment">
               <p className="font-semibold">{PAYMENT_METHOD_LABEL[order.payment_method]}</p>

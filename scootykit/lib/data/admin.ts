@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { escapeLike, toNullableNumber, toNumber } from "@/lib/utils";
 import { signedUrls } from "@/lib/actions/admin/storage";
 import { isIsoDay, nextIsoDay, phoneSearchTerm, pkDayStart } from "@/lib/validation/admin-filters";
+import { parseSalesReport, type SalesReport } from "@/lib/commerce/sales-report";
 import { mapOrder } from "./account";
 import type { Category, Coupon, DeliveryZone, ImageBucket, ImageRights, Order, ProductImage, ProductSpec, ProductStatus, ProductVariant } from "@/types";
 
@@ -55,6 +56,22 @@ export async function getSalesSeries(days = 30): Promise<{ day: string; orders: 
   const { data, error } = await supabase.rpc("admin_sales_series", { p_days: days });
   if (error) console.error("[admin:series]", error);
   return (data ?? []).map((r: any) => ({ day: r.day, orders: toNumber(r.orders), revenue: toNumber(r.revenue) }));
+}
+
+/** Sales report for a date range in Pakistan time (migration 06). Errors are returned, never thrown. */
+export async function getSalesReport(from: string, to: string): Promise<{ report: SalesReport } | { error: string }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_sales_report", { p_from: from, p_to: to });
+  if (error) {
+    const m = error.message ?? "";
+    if (m.includes("RANGE_TOO_LONG")) return { error: "Choose a range of one year or less." };
+    if (m.includes("INVALID_RANGE")) return { error: "Choose a valid date range." };
+    if (m.includes("FORBIDDEN")) return { error: "You don't have permission to see reports." };
+    if (error.code === "PGRST202" || error.code === "42883") return { error: "Reports need database update 06." };
+    console.error("[admin:report]", error);
+    return { error: "Couldn't load the report. Please try again." };
+  }
+  return { report: parseSalesReport(data) };
 }
 
 export async function getTopProducts(limit = 5) {
@@ -317,6 +334,57 @@ export async function getAdminCustomers(opts: { q?: string; page?: number }) {
 // ---------------------------------------------------------------------------
 // Coupons, delivery, newsletter, reviews, messages
 // ---------------------------------------------------------------------------
+export interface AdminCustomerDetail {
+  id: string;
+  full_name: string;
+  email: string | null;
+  phone: string | null;
+  created_at: string;
+  addresses: { id: string; label: string; full_name: string; phone: string; province: string; city: string; address_line: string; is_default: boolean }[];
+  orders: number;
+  spent: number;
+  first: string | null;
+  last: string | null;
+  byStatus: Record<string, number>;
+  /** orders placed without signing in using this account's phone: shown as a hint only, never merged */
+  guestOrdersSamePhone: number;
+}
+
+/** One registered customer for the admin: profile, saved addresses and order totals. Read-only. */
+export async function getAdminCustomer(id: string): Promise<AdminCustomerDetail | null> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const { data: profile } = await supabase.from("profiles").select("id,full_name,email,phone,created_at").eq("id", id).maybeSingle();
+  if (!profile) return null;
+  const [addresses, orders, guest] = await Promise.all([
+    supabase.from("addresses").select("id,label,full_name,phone,province,city,address_line,is_default").eq("user_id", id).order("is_default", { ascending: false }),
+    supabase.from("orders").select("total,status,created_at").eq("user_id", id).limit(10000),
+    profile.phone
+      ? supabase.from("orders").select("id", { count: "exact", head: true }).is("user_id", null).eq("phone", profile.phone)
+      : Promise.resolve({ count: 0 }),
+  ]);
+  const byStatus: Record<string, number> = {};
+  let spent = 0;
+  let first: string | null = null;
+  let last: string | null = null;
+  for (const o of orders.data ?? []) {
+    byStatus[o.status] = (byStatus[o.status] ?? 0) + 1;
+    if (o.status !== "cancelled" && o.status !== "returned") spent += toNumber(o.total);
+    if (!first || o.created_at < first) first = o.created_at;
+    if (!last || o.created_at > last) last = o.created_at;
+  }
+  return {
+    ...(profile as any),
+    addresses: (addresses.data ?? []) as AdminCustomerDetail["addresses"],
+    orders: (orders.data ?? []).length,
+    spent,
+    first,
+    last,
+    byStatus,
+    guestOrdersSamePhone: (guest as { count: number | null }).count ?? 0,
+  };
+}
+
 export async function getCoupons(): Promise<Coupon[]> {
   const supabase = await createClient();
   const { data } = await supabase.from("coupons").select("*").order("created_at", { ascending: false });
@@ -373,6 +441,48 @@ export async function getAllSkus(): Promise<string[]> {
     supabase.from("product_variants").select("sku").not("sku", "is", null).limit(20000),
   ]);
   return [...(products.data ?? []), ...(variants.data ?? [])].map((r) => (r.sku as string).trim());
+}
+
+export interface SeoItem {
+  id: string;
+  name: string;
+  slug: string;
+  status: string;
+  seo_title: string | null;
+  seo_description: string | null;
+  /** text the page falls back to when seo_description is empty */
+  fallback: string | null;
+}
+
+/** Search-listing overview for the admin SEO screen: what each product/category page shows in search results. */
+export async function getSeoOverview(): Promise<{ products: SeoItem[]; categories: SeoItem[]; storeColumnsReady: boolean }> {
+  const supabase = await createClient();
+  const [products, categories, store] = await Promise.all([
+    supabase.from("products").select("id,name,slug,status,seo_title,seo_description,short_description").neq("status", "archived").order("name").limit(5000),
+    supabase.from("categories").select("id,name,slug,is_visible,seo_title,seo_description,description").order("sort_order"),
+    supabase.from("store_settings").select("seo_title").eq("id", 1).maybeSingle(),
+  ]);
+  return {
+    products: (products.data ?? []).map((p: any) => ({
+      id: p.id,
+      name: p.name,
+      slug: p.slug,
+      status: p.status,
+      seo_title: p.seo_title,
+      seo_description: p.seo_description,
+      fallback: p.short_description || null,
+    })),
+    categories: (categories.data ?? []).map((c: any) => ({
+      id: c.id,
+      name: c.name,
+      slug: c.slug,
+      status: c.is_visible ? "visible" : "hidden",
+      seo_title: c.seo_title,
+      seo_description: c.seo_description,
+      fallback: c.description || null,
+    })),
+    storeColumnsReady: !store.error,
+  };
 }
 
 export interface DuplicateSku {

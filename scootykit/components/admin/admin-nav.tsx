@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
+  BarChart3,
   Boxes,
   FolderTree,
   LayoutDashboard,
@@ -11,6 +12,7 @@ import {
   Menu,
   MessageSquare,
   Package,
+  Search,
   Settings,
   ShoppingCart,
   Star,
@@ -42,6 +44,7 @@ const GROUPS = [
     label: "Sales",
     links: [
       { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
+      { href: "/admin/reports", label: "Sales report", icon: BarChart3 },
       { href: "/admin/customers", label: "Customers", icon: Users },
       { href: "/admin/coupons", label: "Coupons", icon: Tag },
       { href: "/admin/reviews", label: "Reviews", icon: Star },
@@ -52,6 +55,7 @@ const GROUPS = [
     links: [
       { href: "/admin/delivery", label: "Delivery charges", icon: Truck },
       { href: "/admin/homepage", label: "Homepage", icon: LayoutTemplate },
+      { href: "/admin/seo", label: "SEO", icon: Search },
       { href: "/admin/settings", label: "Settings", icon: Settings },
       { href: "/admin/newsletter", label: "Newsletter", icon: Mail },
       { href: "/admin/messages", label: "Messages", icon: MessageSquare },

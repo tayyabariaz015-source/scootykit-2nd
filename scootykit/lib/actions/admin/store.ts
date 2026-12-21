@@ -3,9 +3,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { assertAdmin } from "@/lib/auth/session";
+import { checkHomepage } from "@/lib/commerce/homepage-check";
 import { slugify } from "@/lib/commerce/slug";
 import { createClient } from "@/lib/supabase/server";
-import { categoryAdminSchema, couponAdminSchema, deliveryZoneSchema, homepageSchema, orderUpdateSchema, settingsSchema } from "@/lib/validation/schemas";
+import { categoryAdminSchema, couponAdminSchema, deliveryZoneSchema, homepageSchema, orderUpdateSchema, seoSettingsSchema, settingsSchema } from "@/lib/validation/schemas";
 import { fieldErrors } from "@/lib/validation/helpers";
 import type { ActionResult } from "@/types";
 import { removeStorageObjects, uploadImageFile, BUCKET } from "./storage";
@@ -75,7 +76,7 @@ function categoryError(error: { code?: string; message: string }): ActionResult 
 export async function toggleCategoryVisibility(id: string, visible: boolean): Promise<ActionResult> {
   const auth = await assertAdmin();
   if ("error" in auth) return { ok: false, error: auth.error };
-  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Invalid category." };
+  if (!z.uuid().safeParse(id).success || typeof visible !== "boolean") return { ok: false, error: "Invalid category." };
   const supabase = await createClient();
   const { error } = await supabase.from("categories").update({ is_visible: visible }).eq("id", id);
   if (error) return { ok: false, error: "Couldn't update visibility." };
@@ -219,6 +220,31 @@ export async function saveSettings(_prev: ActionResult | null, formData: FormDat
 }
 
 // ---------------------------------------------------------------------------
+// Store-wide SEO defaults (migration 06). Saved on their own so Settings keep working before 06 is applied.
+// ---------------------------------------------------------------------------
+export async function saveSeoSettings(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const auth = await assertAdmin();
+  if ("error" in auth) return { ok: false, error: auth.error };
+  const parsed = seoSettingsSchema.safeParse({
+    seo_title: str(formData, "seo_title"),
+    seo_description: str(formData, "seo_description"),
+    seo_image_url: str(formData, "seo_image_url"),
+  });
+  if (!parsed.success) return { ok: false, error: "Please fix the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
+  const supabase = await createClient();
+  const { error } = await supabase.from("store_settings").update(parsed.data).eq("id", 1);
+  if (error) {
+    // 42703 / PGRST204: the columns don't exist yet (database update 06 not applied)
+    if (error.code === "42703" || error.code === "PGRST204") return { ok: false, error: "Search settings need database update 06. Nothing was saved." };
+    console.error("[admin:seo]", error);
+    return { ok: false, error: "Couldn't save the search settings." };
+  }
+  refresh();
+  revalidatePath("/admin/seo");
+  return { ok: true, message: "Search settings saved." };
+}
+
+// ---------------------------------------------------------------------------
 // Homepage selections (layouts and animations are fixed in code; only the choices change)
 // ---------------------------------------------------------------------------
 export async function saveHomepage(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
@@ -250,6 +276,14 @@ export async function saveHomepage(_prev: ActionResult | null, formData: FormDat
   if (dupes(parsed.data.essentials ?? []) || dupes(parsed.data.showcase ?? [])) {
     return { ok: false, error: "Each card in a section must show a different category." };
   }
+  // Every selection must exist; hidden/draft ones are allowed but reported.
+  const [cats, prods] = await Promise.all([
+    supabase.from("categories").select("slug,name,is_visible"),
+    supabase.from("products").select("slug,name,status").limit(10000),
+  ]);
+  if (cats.error || prods.error) return { ok: false, error: "Couldn't check the selections. Please try again." };
+  const check = checkHomepage(parsed.data, { categories: cats.data ?? [], products: prods.data ?? [] });
+  if (check.unknown.length) return { ok: false, error: `These selections no longer exist: ${check.unknown.slice(0, 5).join(", ")}. Choose again.` };
   const { error } = await supabase.from("store_settings").update({ homepage: parsed.data }).eq("id", 1);
   if (error) {
     console.error("[admin:homepage]", error);
@@ -257,7 +291,8 @@ export async function saveHomepage(_prev: ActionResult | null, formData: FormDat
   }
   refresh();
   revalidatePath("/admin/homepage");
-  return { ok: true, message: "Homepage saved." };
+  const n = check.warnings.length;
+  return { ok: true, message: n ? `Homepage saved. ${n} selection${n === 1 ? " is" : "s are"} not visible to customers yet (see the list above the form).` : "Homepage saved." };
 }
 
 // ---------------------------------------------------------------------------
@@ -357,6 +392,7 @@ export async function moderateReview(reviewId: string, action: "approve" | "unap
   const auth = await assertAdmin();
   if ("error" in auth) return { ok: false, error: auth.error };
   if (!z.uuid().safeParse(reviewId).success) return { ok: false, error: "Invalid review." };
+  if (!z.enum(["approve", "unapprove", "delete"]).safeParse(action).success) return { ok: false, error: "Invalid action." };
   const supabase = await createClient();
   const { error } =
     action === "delete"
@@ -382,7 +418,7 @@ export async function removeSubscriber(id: string): Promise<ActionResult> {
 export async function markMessage(id: string, read: boolean): Promise<ActionResult> {
   const auth = await assertAdmin();
   if ("error" in auth) return { ok: false, error: auth.error };
-  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Invalid message." };
+  if (!z.uuid().safeParse(id).success || typeof read !== "boolean") return { ok: false, error: "Invalid message." };
   const supabase = await createClient();
   await supabase.from("contact_messages").update({ is_read: read }).eq("id", id);
   revalidatePath("/admin/messages");

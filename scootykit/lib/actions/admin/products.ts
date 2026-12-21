@@ -157,6 +157,7 @@ export async function setProductStatus(productId: string, status: "draft" | "act
   const auth = await assertAdmin();
   if ("error" in auth) return { ok: false, error: auth.error };
   if (!z.uuid().safeParse(productId).success) return { ok: false, error: "Invalid product." };
+  if (!z.enum(["draft", "active", "archived"]).safeParse(status).success) return { ok: false, error: "Invalid status." };
   const supabase = await createClient();
   if (status === "active") {
     const { data: p } = await supabase.from("products").select("price, category_id").eq("id", productId).single();

@@ -1,16 +1,10 @@
 import { NextResponse } from "next/server";
 import { getIsAdmin } from "@/lib/auth/session";
+import { csvCell } from "@/lib/commerce/csv";
 import { SITE_URL } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
-
-function csvCell(v: unknown) {
-  const s = String(v ?? "");
-  // Prevent CSV/formula injection in spreadsheet apps
-  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
-  return `"${safe.replace(/"/g, '""')}"`;
-}
 
 export async function GET() {
   if (!(await getIsAdmin())) return new NextResponse("Forbidden", { status: 403 });

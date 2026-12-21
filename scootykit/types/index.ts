@@ -123,6 +123,10 @@ export interface StoreSettings {
   privacy_policy: string | null;
   terms_conditions: string | null;
   homepage: HomepageConfig;
+  /** Store-wide search defaults (migration 06). Pages with their own title/description use those instead. */
+  seo_title: string | null;
+  seo_description: string | null;
+  seo_image_url: string | null;
 }
 
 /** Admin-managed homepage selections. Anything left out uses the built-in (approved) default. */

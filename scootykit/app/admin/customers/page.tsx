@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Users } from "lucide-react";
 import { AdminFilterBar } from "@/components/admin/admin-search";
 import { AdminHeader, Table, Td, Th } from "@/components/admin/ui";
@@ -37,7 +38,9 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
               {rows.map((c) => (
                 <tr key={c.id}>
                   <Td>
-                    <p className="font-semibold">{c.full_name || "—"}</p>
+                    <Link href={`/admin/customers/${c.id}`} className="font-semibold hover:text-purple-900">
+                      {c.full_name || "No name"}
+                    </Link>
                     <p className="text-xs text-muted">{c.email}</p>
                   </Td>
                   <Td className="text-muted">{c.phone ? formatPhone(c.phone) : "—"}</Td>

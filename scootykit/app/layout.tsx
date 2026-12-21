@@ -4,6 +4,7 @@ import { AccountSync } from "@/components/layout/account-sync";
 import { Toaster } from "@/components/ui/toaster";
 import { Analytics } from "@/components/layout/analytics";
 import { ALLOW_INDEXING, SITE_URL } from "@/lib/env";
+import { SEO_DEFAULTS } from "@/lib/seo";
 import "./globals.css";
 
 const inter = localFont({
@@ -23,11 +24,10 @@ const jakarta = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ScootyKit — Electric Scooty & Scooter Accessories in Pakistan",
-    template: "%s | ScootyKit",
+    default: SEO_DEFAULTS.title,
+    template: SEO_DEFAULTS.titleTemplate,
   },
-  description:
-    "Shop premium electric scooty and scooter accessories in Pakistan — helmets, gloves, covers, anti-theft locks, mobile holders, LED lights and more. Cash on Delivery available.",
+  description: SEO_DEFAULTS.description,
   applicationName: "ScootyKit",
   keywords: ["scooty accessories", "electric scooty", "scooter accessories Pakistan", "helmets", "riding gloves", "mobile holder", "ScootyKit"],
   openGraph: {
