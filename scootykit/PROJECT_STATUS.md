@@ -6,8 +6,8 @@ Updated 2026-12-22. Branch `phase3-admin-backend` (made from `phase2-backend` at
 
 | | State |
 | --- | --- |
-| Production (`main`, Vercel, login-protected) | Phase 1 storefront with the curated catalogue. Database at migration 04. |
-| Migration 05 (phase 2) | Approved with conditions on 12-19. Waiting for the verified owner backup, then apply with ordering OFF. |
+| Production database | **Migration 05 applied by the owner on 2026-12-22** (backup, preflight, approve, apply, verify: ALL CHECKS PASSED). The database password was changed afterwards. |
+| Production app (`main` 41a63da, Vercel, login-protected) | Phase 1 storefront. **Not compatible with the phase-2 database.** Never merge, push or deploy `main` without a separate approval from the owner. |
 | Migration 06 (phase 3) | Written and tested on local databases only. Needs approval, and is applied after 05. See `supabase/MIGRATIONS.md`. |
 | Public launch | Not approved. Ordering is off, indexing is blocked, and the deployment is protected. |
 

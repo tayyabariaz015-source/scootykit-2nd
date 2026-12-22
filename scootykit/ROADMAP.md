@@ -4,8 +4,7 @@ Every step that touches production needs the owner's explicit approval. That cov
 
 ## 1. Before the public launch (in this order)
 
-1. **Migration 05 to production** (approved with conditions, 12-19).
-   - verified backup → apply 05 with ordering OFF → merge to `main` after the final diff and secret scan → protected deploy + smoke tests.
+1. **Migration 05 to production: database done** (applied by the owner on 2026-12-22). The app for it is not on `main` yet, and `main` (41a63da) does not work with the new database, so it must not be deployed. The order of the remaining steps, with a rollback for each, is in `RELEASE_PLAN.md` (kept next to `AUDIT_REPORT.md`, outside the repo).
 2. **Migration 06 to production.** After 05 has been verified, follow `supabase/MIGRATIONS.md`. Then merge `phase3-admin-backend` the same way.
 3. **Owner decisions.** The launch can't happen without these:
    - selling prices and stock for each product;
