@@ -11,7 +11,9 @@ import { startTransition, type FormEvent } from "react";
 export function submitKeepingValues(action: (data: FormData) => void) {
   return (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    // Include the clicked button's name/value (e.g. Save vs Reset), as a normal form post would.
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const data = new FormData(event.currentTarget, submitter instanceof HTMLButtonElement || submitter instanceof HTMLInputElement ? submitter : null);
     startTransition(() => action(data));
   };
 }

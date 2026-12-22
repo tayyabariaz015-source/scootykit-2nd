@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import { submitKeepingValues } from "@/lib/client/form-submit";
 import { saveHomepage } from "@/lib/actions/admin/store";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
@@ -58,7 +59,7 @@ export function HomepageForm({ config, categories, products, defaults }: { confi
   );
 
   return (
-    <form action={action} className="max-w-5xl space-y-6">
+    <form action={action} onSubmit={submitKeepingValues(action)} className="max-w-5xl space-y-6">
       <FormMessage state={state} />
       <p className="text-sm text-muted">
         Layouts, colours and animations stay as designed: only the choices below change. A card keeps its studio cut-out
@@ -126,7 +127,8 @@ export function HomepageForm({ config, categories, products, defaults }: { confi
         <Button type="submit" size="lg" loading={pending} className="shadow-lg">
           Save homepage
         </Button>
-        <Button type="submit" name="reset" value="1" size="lg" variant="outline" className="bg-card shadow-lg">
+        {/* Not name="reset": a control with that name hides form.reset(), which React calls after an action. */}
+        <Button type="submit" name="intent" value="reset" size="lg" variant="outline" className="bg-card shadow-lg">
           Reset to approved defaults
         </Button>
       </div>

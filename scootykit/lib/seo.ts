@@ -20,7 +20,9 @@ export function storeMetadata(settings: Pick<StoreSettings, "seo_title" | "seo_d
   const description = settings.seo_description?.trim() || SEO_DEFAULTS.description;
   const image = settings.seo_image_url?.trim() || null;
   return {
-    title: { default: title, template: SEO_DEFAULTS.titleTemplate },
+    // absolute: the root layout's "%s | ScootyKit" template must not wrap the store title itself;
+    // template: pages below still get "Page | ScootyKit".
+    title: { absolute: title, template: SEO_DEFAULTS.titleTemplate },
     description,
     openGraph: {
       type: "website",

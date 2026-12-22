@@ -251,7 +251,7 @@ export async function saveHomepage(_prev: ActionResult | null, formData: FormDat
   const auth = await assertAdmin();
   if ("error" in auth) return { ok: false, error: auth.error };
   const supabase = await createClient();
-  if (formData.get("reset") === "1") {
+  if (formData.get("intent") === "reset") {
     const { error } = await supabase.from("store_settings").update({ homepage: {} }).eq("id", 1);
     if (error) return { ok: false, error: "Couldn't reset the homepage." };
     refresh();

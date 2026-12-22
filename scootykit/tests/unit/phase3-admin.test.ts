@@ -9,14 +9,14 @@ describe("storeMetadata", () => {
   const empty = { seo_title: null, seo_description: null, seo_image_url: null };
   it("falls back to the built-in title and description and adds no image", () => {
     const m = storeMetadata(empty, "https://example.test");
-    expect(m.title).toEqual({ default: SEO_DEFAULTS.title, template: SEO_DEFAULTS.titleTemplate });
+    expect(m.title).toEqual({ absolute: SEO_DEFAULTS.title, template: SEO_DEFAULTS.titleTemplate });
     expect(m.description).toBe(SEO_DEFAULTS.description);
     expect(m.openGraph).not.toHaveProperty("images");
     expect(m.twitter).not.toHaveProperty("images");
   });
   it("uses the store's own text and share image", () => {
     const m = storeMetadata({ seo_title: " Scooty parts ", seo_description: "Desc", seo_image_url: "/brand/share.png" }, "https://example.test");
-    expect(m.title).toEqual({ default: "Scooty parts", template: SEO_DEFAULTS.titleTemplate });
+    expect(m.title).toEqual({ absolute: "Scooty parts", template: SEO_DEFAULTS.titleTemplate });
     expect(m.description).toBe("Desc");
     expect(m.openGraph).toMatchObject({ title: "Scooty parts", siteName: "ScootyKit", images: [{ url: "/brand/share.png", alt: "Scooty parts" }] });
     expect(m.twitter).toMatchObject({ images: ["/brand/share.png"] });
