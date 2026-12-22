@@ -184,7 +184,7 @@ check("Admin opens the dashboard", new URL(page.url()).pathname === "/admin");
   check("+ New product button links to the product form", await page.$eval('[data-dashboard] a[href="/admin/products/new"]', () => true).catch(() => false));
   const hero = await page.$eval("[data-section=hero]", (e) => e.innerText);
   check("Hero shows the Dashboard label, ScootyKit title and today's date", /DASHBOARD/i.test(hero) && hero.includes("ScootyKit") && hero.includes(new Intl.DateTimeFormat("en-PK", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Karachi" }).format(new Date())), hero.slice(0, 80).replace(/\s+/g, " "));
-  check("Hero has the ScootyKit logo in the centre", await page.$eval('[data-section=hero] img[src*="scootykit-icon"]', () => true).catch(() => false));
+  check("Hero has the round ScootyKit badge (ring + rider) in the centre", await page.$eval("[data-section=hero] [data-badge]", (b) => !!b.querySelector("[data-ring] textPath") && !!b.querySelector("[data-disc] [data-rider]")).catch(() => false));
   const trend = await page.$eval("[data-chart=trend]", (e) => ({ points: Number(e.dataset.points), revenue: e.querySelector("[data-total=revenue]")?.textContent, orders: e.querySelector("[data-total=orders]")?.textContent }));
   check("Sales vs orders covers the last 14 days", trend.points === 14, String(trend.points));
   check("Sales vs orders total sales match the database", trend.revenue === pkr(sum(last14)), `${trend.revenue} vs ${pkr(sum(last14))}`);
@@ -299,8 +299,11 @@ check("Admin opens the dashboard", new URL(page.url()).pathname === "/admin");
       const top = cards[0].getBoundingClientRect().top;
       const trend = document.querySelector("[data-chart=trend]").getBoundingClientRect().width;
       const bar = document.querySelector("[data-chart=orders-per-day] [data-bar]")?.getBoundingClientRect().width ?? 0;
-      return { overflow: document.documentElement.scrollWidth - window.innerWidth, perRow: cards.filter((c) => Math.abs(c.getBoundingClientRect().top - top) < 2).length, trend, bar };
+      const badge = document.querySelector("[data-badge]").getBoundingClientRect();
+      return { overflow: document.documentElement.scrollWidth - window.innerWidth, perRow: cards.filter((c) => Math.abs(c.getBoundingClientRect().top - top) < 2).length, trend, bar, badge: [badge.width, badge.height] };
     });
+    const badgeSize = w >= 1280 ? 112 : w >= 768 ? 96 : 80; // same circle sizes as the plain logo it replaced
+    check(`${w}px: logo badge keeps its ${badgeSize}px circle`, m.badge[0] === badgeSize && m.badge[1] === badgeSize, m.badge.join("x"));
     check(`${w}px: no horizontal scroll`, m.overflow <= 0, `overflow ${m.overflow}px`);
     check(`${w}px: ${cols} KPI card(s) per row`, m.perRow === cols, String(m.perRow));
     check(`${w}px: charts stay readable`, m.trend >= Math.min(300, w * 0.6) && m.bar >= 8, `trend ${Math.round(m.trend)}px, bar ${Math.round(m.bar)}px`);
@@ -310,6 +313,91 @@ check("Admin opens the dashboard", new URL(page.url()).pathname === "/admin");
     await sleep(400);
     await page.screenshot({ path: `${OUT}/dashboard-${name}.png`, fullPage: true });
   }
+}
+
+// 10. Logo badge animation: only the ring turns (anticlockwise), the rider stays upright inside the circle
+{
+  await page.setViewport({ width: 1440, height: 1000 });
+  await page.evaluate(() => {
+    window.__shifts = [];
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) window.__shifts.push(e.sources.map((s) => !!s.node?.closest?.("[data-badge]")));
+    }).observe({ type: "layout-shift" });
+  });
+  const rects = () => page.evaluate(() => ["[data-badge]", "[data-section=hero]"].map((s) => JSON.stringify(document.querySelector(s).getBoundingClientRect())));
+  const before = await rects();
+  await sleep(1500);
+  check("Badge and hero do not move or resize while animating", JSON.stringify(before) === JSON.stringify(await rects()));
+  check("No layout shift caused by the badge", await page.evaluate(() => !window.__shifts.flat().includes(true)));
+
+  const parts = await page.evaluate(() => {
+    const badge = document.querySelector("[data-badge]");
+    const disc = badge.querySelector("[data-disc]");
+    const rider = badge.querySelector("[data-rider]");
+    const cs = getComputedStyle(disc);
+    const inside = (el) => { const a = el.getBoundingClientRect(), b = disc.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1; };
+    return {
+      // rounded-full is calc(infinity * 1px): any radius of at least half the width makes a circle
+      clipped: cs.overflow === "hidden" && (cs.borderTopLeftRadius === "50%" || parseFloat(cs.borderTopLeftRadius) >= disc.getBoundingClientRect().width / 2),
+      riderInDisc: disc.contains(rider) && !badge.querySelector("[data-ring]").contains(rider) && inside(rider),
+      riderImage: getComputedStyle(rider).backgroundImage,
+      spriteLoaded: performance.getEntriesByType("resource").some((e) => e.name.endsWith("/images/hero/rider-sprite.webp")),
+      innerRotates: disc.getAnimations({ subtree: true }).some((a) => JSON.stringify(a.effect.getKeyframes()).includes("rotate")),
+      innerRunning: disc.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length,
+    };
+  });
+  check("Rider sits inside the clipped circle, separate from the ring", parts.clipped && parts.riderInDisc, JSON.stringify(parts).slice(0, 120));
+  const borders = await page.evaluate(() => [getComputedStyle(document.querySelector("[data-badge]")).boxShadow, getComputedStyle(document.querySelector("[data-section=hero] form button[type=submit]")).backgroundColor]);
+  check("Badge border is 6px ScootyKit lime, same lime as the Apply button", borders[0] === `${borders[1]} 0px 0px 0px 6px` && borders[1] === "rgb(208, 255, 0)", borders.join(" | "));
+  check("Rider uses the existing hero rider sprite", parts.riderImage.includes("/images/hero/rider-sprite.webp") && parts.spriteLoaded, parts.riderImage.slice(0, 80));
+  check("Rider glides, bounces and has moving road and speed lines, but never spins", parts.innerRunning >= 5 && !parts.innerRotates, `running ${parts.innerRunning}`);
+
+  // Tab hidden -> paused, visible again -> running
+  const playState = () => page.evaluate(() => [document.querySelector("[data-badge]").dataset.paused ?? "", getComputedStyle(document.querySelector("[data-ring]")).animationPlayState, getComputedStyle(document.querySelector("[data-rider]").parentElement).animationPlayState].join(","));
+  const setHidden = (hidden) => page.evaluate((h) => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => h });
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (h ? "hidden" : "visible") });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+  await setHidden(true);
+  const hiddenState = await playState();
+  await setHidden(false);
+  const visibleState = await playState();
+  check("Animation pauses while the tab is hidden and resumes after", hiddenState === "true,paused,paused" && visibleState === ",running,running", `${hiddenState} / ${visibleState}`);
+
+  // The ring turns anticlockwise: a quarter of the cycle = -90 degrees; one turn = 14 s (12-15 s asked)
+  const spin = await page.evaluate(() => {
+    const ring = document.querySelector("[data-ring]");
+    const anim = ring.getAnimations()[0];
+    const angleAt = (ms) => {
+      anim.currentTime = ms;
+      const [a, b] = getComputedStyle(ring).transform.match(/matrix\(([^)]+)\)/)[1].split(",").map(Number);
+      return Math.round((Math.atan2(b, a) * 180) / Math.PI);
+    };
+    anim.pause();
+    const duration = anim.effect.getComputedTiming().duration;
+    const angles = [angleAt(duration / 4), angleAt(duration / 2 - 1), angleAt((duration * 3) / 4)];
+    anim.play();
+    return { duration, angles, name: anim.animationName };
+  });
+  check("Ring turns anticlockwise, one full turn every 14 s", spin.name === "sk-badge-spin" && spin.duration === 14000 && spin.angles[0] === -90 && spin.angles[2] === 90, JSON.stringify(spin));
+
+  await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 3 });
+  await sleep(400);
+  const box = await (await page.$("[data-badge]")).boundingBox();
+  await page.screenshot({ path: `${OUT}/badge-desktop-1440.png`, clip: { x: box.x - 16, y: box.y - 16, width: box.width + 32, height: box.height + 32 } });
+  await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 });
+
+  // Reduced motion: everything stays still (the riding frame is still shown)
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  await go(page, "/admin");
+  await ready(page);
+  const still = await page.evaluate(() => {
+    const badge = document.querySelector("[data-badge]");
+    return { animations: badge.getAnimations({ subtree: true }).length, ring: getComputedStyle(badge.querySelector("[data-ring]")).transform, rider: getComputedStyle(badge.querySelector("[data-rider]")).backgroundImage.includes("rider-sprite") };
+  });
+  check("Reduced motion: badge is completely still, rider still shown", still.animations === 0 && still.ring === "none" && still.rider, JSON.stringify(still));
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "no-preference" }]);
 }
 
 check("No browser errors", errors.length === 0, errors.slice(0, 3).join(" | "));
