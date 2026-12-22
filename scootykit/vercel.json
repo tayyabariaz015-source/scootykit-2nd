@@ -3,6 +3,7 @@
     "deploymentEnabled": {
       "phase2-backend": false,
       "phase3-admin-backend": false,
+      "phase4-admin-dashboard": false,
       "main": false
     }
   }
