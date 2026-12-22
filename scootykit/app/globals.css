@@ -183,6 +183,75 @@
 }
 
 /* ------------------------------------------------------------------
+   Admin dashboard hero: round logo badge
+   (components/admin/dashboard/logo-badge.tsx). Only the ring turns:
+   anticlockwise, one turn every 14s. Inside, the riding frame of the
+   home hero sprite glides gently, bounces on the road and leaves soft
+   speed lines behind. Paused while the tab is hidden ([data-paused]),
+   completely still with reduced motion.
+------------------------------------------------------------------- */
+/* Outer border: the ScootyKit lime of the Apply button, same 6px as before (a shadow, so no layout change) */
+.sk-badge {
+  box-shadow: 0 0 0 6px var(--color-lime-400);
+}
+.sk-badge-ring {
+  transform-origin: 50% 50%;
+  animation: sk-badge-spin 14s linear infinite;
+  will-change: transform;
+}
+.sk-badge-glide {
+  animation: sk-badge-glide 5s ease-in-out infinite;
+  will-change: transform;
+}
+.sk-badge-bounce {
+  animation: sk-badge-bounce 0.9s ease-in-out infinite;
+  will-change: transform;
+}
+/* Last frame of the 4 x 3 sprite: the rider on her way */
+.sk-badge-rider {
+  background-image: url("/images/hero/rider-sprite.webp");
+  background-size: 400% 300%;
+  background-position: 100% 100%;
+  background-repeat: no-repeat;
+}
+/* Dash period = 6.25% of the strip (12.5% of the disc); moving one period loops seamlessly */
+.sk-badge-road {
+  background-image: linear-gradient(90deg, currentColor 0 55%, transparent 55% 100%);
+  background-size: 6.25% 100%;
+  animation: sk-badge-road 0.5s linear infinite;
+  will-change: transform;
+}
+.sk-badge-speed {
+  opacity: 0.55;
+  animation: sk-badge-speed 1.2s linear infinite;
+  will-change: transform, opacity;
+}
+.sk-badge-speed:nth-child(2) { animation-delay: -0.4s; }
+.sk-badge-speed:nth-child(3) { animation-delay: -0.8s; }
+.sk-badge[data-paused],
+.sk-badge[data-paused] * {
+  animation-play-state: paused;
+}
+
+@keyframes sk-badge-spin { to { transform: rotate(-360deg); } }
+@keyframes sk-badge-glide { 0%, 100% { transform: translateX(-3%); } 50% { transform: translateX(3%); } }
+@keyframes sk-badge-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6%); } }
+@keyframes sk-badge-road { to { transform: translateX(-6.25%); } }
+@keyframes sk-badge-speed {
+  0% { opacity: 0; transform: translateX(45%); }
+  25% { opacity: 0.8; }
+  70% { opacity: 0.45; }
+  100% { opacity: 0; transform: translateX(-65%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-badge,
+  .sk-badge * {
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------
    Order confirmation: a one-time success mark. The badge settles in,
    the tick draws itself and a soft halo fades out once. With reduced
    motion everything is shown in its final state at once.

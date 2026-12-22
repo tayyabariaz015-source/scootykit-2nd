@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ExternalLink, Plus } from "lucide-react";
-import { LogoMark } from "@/components/ui/logo";
 import { buttonClasses } from "@/components/ui/button";
 import { longToday, rangeLabel, TOP_PRODUCT_DAYS, TREND_DAYS, type DashboardRange } from "@/lib/commerce/dashboard";
 import type { DashboardData } from "@/lib/data/admin-dashboard";
 import { cn } from "@/lib/utils";
 import { TopProductsChart, TrendChart } from "./charts";
+import { LogoBadge } from "./logo-badge";
 
 export function DashboardTopBar({ orderingEnabled }: { orderingEnabled: boolean }) {
   return (
@@ -92,9 +92,7 @@ export function DashboardHero({ data, now }: { data: DashboardData; now: Date })
         </div>
 
         <div className="flex justify-center" aria-hidden="true">
-          <span className="grid h-20 w-20 place-items-center rounded-full bg-card shadow-[0_0_0_6px_rgb(208_255_0/0.25)] md:h-24 md:w-24 xl:h-28 xl:w-28">
-            <LogoMark className="h-14 w-14 rounded-2xl md:h-16 md:w-16 xl:h-20 xl:w-20" />
-          </span>
+          <LogoBadge />
         </div>
 
         <div className="min-w-0 rounded-2xl bg-white/[0.06] p-3.5 ring-1 ring-inset ring-white/10 sm:p-5">
