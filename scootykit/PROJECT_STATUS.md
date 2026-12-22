@@ -1,14 +1,14 @@
 # Project status
 
-Updated 2026-12-22. Branch `phase3-admin-backend` (made from `phase2-backend` at 741f7c6). It is local only: not pushed, not merged and not deployed.
+Updated 2026-12-22. `main` now contains phase 2 and phase 3 (merge of `phase3-admin-backend`). Pushing `main` does not deploy: `vercel.json` switches git deploys off for it, and production is deployed separately, behind Vercel's login.
 
 ## Where things are
 
 | | State |
 | --- | --- |
-| Production database | **Migration 05 applied by the owner on 2026-12-22** (backup, preflight, approve, apply, verify: ALL CHECKS PASSED). The database password was changed afterwards. |
-| Production app (`main` 41a63da, Vercel, login-protected) | Phase 1 storefront. **Not compatible with the phase-2 database.** Never merge, push or deploy `main` without a separate approval from the owner. |
-| Migration 06 (phase 3) | Written and tested on local databases only. Needs approval, and is applied after 05. See `supabase/MIGRATIONS.md`. |
+| Production database | **Migrations 05 and 06 applied by the owner on 2026-12-22** (backup, preflight, approve, apply, verify: ALL CHECKS PASSED for both). Ordering is off. |
+| Production app (Vercel, login-protected) | Until the next protected deploy: the 2026-12-18 curated demo build, which does not use the database. `main` now matches the database. The phase-1 app (41a63da) is not compatible with it and must not be deployed again. |
+| Migration 06 (phase 3) | Applied in production on 2026-12-22. See `supabase/MIGRATIONS.md`. |
 | Public launch | Not approved. Ordering is off, indexing is blocked, and the deployment is protected. |
 
 ## Admin features

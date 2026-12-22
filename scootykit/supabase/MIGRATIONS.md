@@ -10,9 +10,9 @@ rollback in `supabase/rollback/`. Migration files are never edited after review:
 | 03 | `20261119000003_functions.sql` | Production | — |
 | 04 | `20261119000004_explicit_grants.sql` | Production | — |
 | 05 | `20261218000005_phase2_backend.sql` | **Production, applied by the owner on 2026-12-22.** Backup, preflight, approve, apply and verify all reported ALL CHECKS PASSED (reports kept outside the repo). | `rollback/20261218000005_phase2_backend.down.sql` |
-| 06 | `20261222000006_phase3_admin.sql` | Tested locally only, **not applied**, needs the owner's approval | `rollback/20261222000006_phase3_admin.down.sql` |
+| 06 | `20261222000006_phase3_admin.sql` | **Production, applied by the owner on 2026-12-22** with `owner-db-v2.mjs`. Backup, preflight, approve, apply and verify all reported ALL CHECKS PASSED (reports kept outside the repo). | `rollback/20261222000006_phase3_admin.down.sql` |
 
-> **Production runs the phase-2 schema (01–05).** The app on `main` (41a63da) was written for 01–04 and is **not compatible** with it. Never merge, push or deploy `main` without a separate approval from the owner.
+> **Production runs 01–06** (05 and 06 applied by the owner on 2026-12-22). Since the merge of `phase3-admin-backend`, `main` contains the app for this schema. The older phase-1 app (41a63da and earlier) is **not compatible** with it: never deploy it again.
 
 `SETUP_DATABASE.sql` (a fresh test project) contains 01–04 only. Test databases get 05 and 06 applied on top, in order.
 
@@ -29,6 +29,8 @@ Additive. It drops nothing, and it changes no existing row.
 | Security | The three admin functions check `is_admin()` and are not executable by `anon`. `enforce_unique_sku` is executable by nobody (trigger only). No new table, so no new RLS policy. |
 
 ### Before applying 06
+
+Done in production on 2026-12-22. Kept here for test databases.
 
 1. Migration 05 must be applied and verified first (done in production on 2026-12-22). 06 depends on `product_variants`, `stock_movements` and `admin_set_stock`.
 2. Take a fresh backup (the same two copies as for 05).

@@ -2,12 +2,17 @@
 
 Newest first. Nothing here is live until it is merged to `main` and deployed with the owner's approval.
 
+## 2026-12-22: migration 06 in production; phase 2 and phase 3 merged into `main`
+
+- The owner applied migration 06 to the production database with `owner-db-v2.mjs`: a new verified backup, then preflight, approve, apply and verify, all ALL CHECKS PASSED. Ordering stays off.
+- `phase3-admin-backend` (phase 2 + phase 3) merged into `main`. `vercel.json` switches git deploys off for `main`, so a push does not deploy by itself.
+
 ## 2026-12-22: migration 05 in production
 
 - The owner applied migration 05 to the production database: backup, preflight, approve, apply and verify all reported ALL CHECKS PASSED. The database password was changed afterwards.
 - Production now has the phase-2 schema. `main` (41a63da) is not compatible with it, and must not be merged, pushed or deployed without a separate approval.
 
-## Unreleased: phase 3, admin tools (branch `phase3-admin-backend`)
+## Phase 3, admin tools (merged into `main` 2026-12-22; migration 06 in production)
 
 Needs migration 06, applied after 05. See `supabase/MIGRATIONS.md`.
 
@@ -58,7 +63,7 @@ Needs migration 06, applied after 05. See `supabase/MIGRATIONS.md`.
 ### Fixed
 - **Homepage manager:** "Reset" was named `reset`, which hid `form.reset()` and threw a browser error after every save. The form also kept stale values after saving.
 
-## Phase 2 (branch `phase2-backend`, migration 05: database applied 2026-12-22; the app is not merged to `main` yet)
+## Phase 2 (merged into `main` 2026-12-22; migration 05 in production)
 
 - Product options (size/colour) with stock per option.
 - Ordering switch, off by default and enforced by the database.
