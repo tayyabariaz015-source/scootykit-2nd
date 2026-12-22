@@ -1,9 +1,24 @@
 import type { Metadata } from "next";
 import { ContentPage } from "@/components/content/content-page";
+import { PolicyText } from "@/components/content/policy-text";
+import { getStoreSettings } from "@/lib/data/settings";
 
 export const metadata: Metadata = { title: "Shipping Policy", alternates: { canonical: "/shipping-policy" } };
 
-export default function ShippingPolicyPage() {
+// The policy written in Admin → Settings replaces the draft template below once it is saved.
+export default async function ShippingPolicyPage() {
+  const text = (await getStoreSettings()).shipping_policy;
+  if (text) {
+    return (
+      <ContentPage title="Shipping Policy">
+        <PolicyText text={text} />
+      </ContentPage>
+    );
+  }
+  return <DraftPolicy />;
+}
+
+function DraftPolicy() {
   return (
     <ContentPage title="Shipping Policy" draft updated="[Date]">
       <h2>Where we deliver</h2>

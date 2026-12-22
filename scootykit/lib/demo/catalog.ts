@@ -3,7 +3,7 @@
  * "Demo": it is never written to, or mixed with, a real database.
  */
 import { DEMO_CATEGORIES } from "@/lib/demo/categories";
-import { loadLocalCatalog, type LocalProduct } from "@/lib/demo/local";
+import { loadCuratedCatalog, loadLocalCatalog, type LocalProduct } from "@/lib/demo/local";
 import { effectivePrice } from "@/lib/commerce/pricing";
 import type { ProductFilters, ProductPage } from "@/lib/data/catalog";
 import type { Category, Product, ProductImage, ProductSummary } from "@/types";
@@ -80,7 +80,7 @@ function fromLocal(list: LocalProduct[]): (Product & { popularity: number })[] {
     const images: ProductImage[] = p.images.map((url, n) => ({
       id: uuid("b000", i * 10 + n + 1),
       url,
-      alt: `${p.name}, photo ${n + 1}`,
+      alt: p.image_alts?.[n] ?? `${p.name}, photo ${n + 1}`,
       sort_order: n,
     }));
     const date = new Date(Date.UTC(2026, 0, 1) - i * 60_000).toISOString();
@@ -97,7 +97,7 @@ function fromLocal(list: LocalProduct[]): (Product & { popularity: number })[] {
       low_stock_threshold: 5,
       short_description: p.short_description,
       description: p.description,
-      features: [],
+      features: p.features ?? [],
       specifications: p.specifications,
       image: images[0],
       images,
@@ -113,6 +113,8 @@ function fromLocal(list: LocalProduct[]): (Product & { popularity: number })[] {
 
 const local = loadLocalCatalog();
 const PRODUCTS = local ? fromLocal(local) : DEMO_PRODUCTS;
+// With the curated catalogue, only its categories are live; the rest are hidden like draft products.
+const ACTIVE_CATEGORIES = loadCuratedCatalog()?.active_categories ?? null;
 
 function summary(p: Product): ProductSummary {
   const { id, name, slug, price, sale_price, stock, is_featured, short_description, image, category } = p;
@@ -120,7 +122,8 @@ function summary(p: Product): ProductSummary {
 }
 
 export function categories(): Category[] {
-  return DEMO_CATEGORIES.map((c) => {
+  const list = ACTIVE_CATEGORIES ? DEMO_CATEGORIES.filter((c) => ACTIVE_CATEGORIES.includes(c.slug)) : DEMO_CATEGORIES;
+  return list.map((c) => {
     const leadImage = PRODUCTS.find((p) => p.category?.slug === c.slug)?.image?.url ?? null;
     return {
       ...c,

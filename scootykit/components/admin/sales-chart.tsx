@@ -20,7 +20,7 @@ export function SalesChart({ data }: { data: { day: string; orders: number; reve
       {max === 0 ? (
         <div className="grid h-44 place-items-center rounded-xl bg-surface text-sm text-muted">No orders in this period yet.</div>
       ) : (
-        <div className="flex h-44 items-end gap-[3px]" role="img" aria-label={`Daily order value for the last ${data.length} days`}>
+        <div className="flex h-44 items-end gap-[3px]" role="img" aria-label={`Daily order value, ${data.length} days`}>
           {data.map((d) => (
             <div key={d.day} className="group relative flex h-full flex-1 items-end">
               <div

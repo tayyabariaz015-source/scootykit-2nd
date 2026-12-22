@@ -12,12 +12,15 @@ import type { Category, Product, ProductImage, ProductSpec, ProductSummary, Rati
 // stock, and are not in the database, so they cannot be ordered.
 const FILE_CATALOG = DEMO_PREVIEW || process.env.SK_LOCAL_CATALOG === "1";
 
+// RLS returns only rights-cleared public images and active variants to visitors.
 export const PRODUCT_SUMMARY_SELECT =
-  "id,name,slug,price,sale_price,stock,is_featured,short_description,category:categories(id,name,slug),images:product_images(id,url,alt,sort_order)";
+  "id,name,slug,price,sale_price,stock,is_featured,short_description,category:categories(id,name,slug),images:product_images(id,url,alt,sort_order)," +
+  "variants:product_variants(id,name,price,stock,sort_order)";
 
 const PRODUCT_DETAIL_SELECT =
   "id,name,slug,sku,price,sale_price,stock,is_featured,status,short_description,description,features,low_stock_threshold,seo_title,seo_description,created_at,updated_at," +
-  "category:categories(id,name,slug),images:product_images(id,url,alt,sort_order),specifications:product_specifications(id,label,value,sort_order)";
+  "category:categories(id,name,slug),images:product_images(id,url,alt,sort_order),specifications:product_specifications(id,label,value,sort_order)," +
+  "variants:product_variants(id,name,price,stock,sort_order)";
 
 function sortImages(images: any[] | null | undefined): ProductImage[] {
   return [...(images ?? [])]
@@ -38,6 +41,9 @@ export function mapProductSummary(row: any): ProductSummary {
     short_description: row.short_description ?? "",
     image: images[0] ?? null,
     category: row.category ?? null,
+    variants: [...(row.variants ?? [])]
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((v) => ({ id: v.id, name: v.name, price: toNullableNumber(v.price), stock: v.stock ?? 0, sort_order: v.sort_order })),
   };
 }
 
@@ -234,6 +240,27 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     .maybeSingle();
   if (error) logError("product", error);
   return data ? mapProduct(data) : null;
+}
+
+/** Active products in the given slug order (admin-pinned homepage rails). Unknown or hidden slugs are skipped. */
+export async function getProductsBySlugs(slugs: string[]): Promise<ProductSummary[]> {
+  const list = slugs.slice(0, 12);
+  if (list.length === 0) return [];
+  if (FILE_CATALOG) {
+    const found = await Promise.all(list.map((s) => demo.productBySlug(s)));
+    return found.filter((p): p is Product => Boolean(p));
+  }
+  if (!isSupabaseConfigured()) return [];
+  const { data, error } = await createPublicClient().from("products").select(PRODUCT_SUMMARY_SELECT).eq("status", "active").in("slug", list);
+  if (error) logError("bySlugs", error);
+  const bySlug = new Map((data ?? []).map((r: any) => [r.slug, mapProductSummary(r)]));
+  return list.flatMap((s) => (bySlug.has(s) ? [bySlug.get(s)!] : []));
+}
+
+/** Pinned products first, then the automatic rail, without duplicates. */
+export function withPinned(pinned: ProductSummary[], rest: ProductSummary[], limit = 8): ProductSummary[] {
+  const seen = new Set(pinned.map((p) => p.id));
+  return [...pinned, ...rest.filter((p) => !seen.has(p.id))].slice(0, limit);
 }
 
 export async function getRelatedProducts(product: Product, limit = 4): Promise<ProductSummary[]> {

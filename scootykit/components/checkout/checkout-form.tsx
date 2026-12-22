@@ -7,7 +7,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Banknote, Building2, Lock, ShoppingBag, Tag, X } from "lucide-react";
 import { getCheckoutQuote, placeOrder, type CheckoutQuote } from "@/lib/actions/checkout";
-import { cartStore, clearCart, useCart } from "@/lib/client/cart-store";
+import { cartStore, clearCart, lineKey, toOrderItems, useCart } from "@/lib/client/cart-store";
 import { couponStore } from "@/lib/client/coupon-store";
 import { formatPKR } from "@/lib/commerce/format";
 import { MAJOR_CITIES, PROVINCES } from "@/lib/commerce/pakistan";
@@ -72,8 +72,8 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
     setValue("coupon_code", storedCoupon);
   }
 
-  const items = useMemo(() => lines.map((l) => ({ product_id: l.productId, quantity: l.quantity })), [lines]);
-  const itemsKey = items.map((i) => `${i.product_id}:${i.quantity}`).join("|");
+  const items = useMemo(() => toOrderItems(lines), [lines]);
+  const itemsKey = items.map((i) => `${i.product_id}:${i.variant_id ?? ""}:${i.quantity}`).join("|");
 
   // Live server-side quote (prices, delivery for the chosen city, coupon).
   useEffect(() => {
@@ -147,7 +147,7 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
   const discount = quote?.couponCode ? quote.discount : 0;
   const delivery = quote?.delivery ?? null;
   const total = Math.max(subtotal - discount + (delivery ?? 0), 0);
-  const issues = new Map((quote?.issues ?? []).map((i) => [i.productId, i.message]));
+  const issues = new Map((quote?.issues ?? []).map((i) => [i.key, i.message]));
 
   return (
     <form onSubmit={(e) => handleSubmit(submitOrder)(e)} noValidate className="grid items-start gap-8 lg:grid-cols-[1fr_400px]">
@@ -255,14 +255,15 @@ export function CheckoutForm({ defaults, payment }: { defaults: CheckoutDefaults
         <h2 className="text-xl font-extrabold">Your order</h2>
         <ul className="mt-4 max-h-80 space-y-3.5 overflow-y-auto pr-1">
           {lines.map((l) => (
-            <li key={l.productId} className="flex gap-3">
+            <li key={lineKey(l)} className="flex gap-3">
               <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-surface">
                 {l.image ? <Image src={l.image} alt="" fill sizes="56px" className="object-cover" /> : <ProductImageFallback />}
                 <span className="absolute -right-0 -top-0 grid h-5 min-w-5 place-items-center rounded-bl-lg bg-purple-900 px-1 text-[11px] font-bold text-white">{l.quantity}</span>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 text-sm font-medium">{l.name}</p>
-                {issues.get(l.productId) && <p className="text-xs font-semibold text-red-600">{issues.get(l.productId)}</p>}
+                {l.variantName && <p className="text-xs font-semibold text-purple-900">{l.variantName}</p>}
+                {issues.get(lineKey(l)) && <p className="text-xs font-semibold text-red-600">{issues.get(lineKey(l))}</p>}
               </div>
               <p className="text-sm font-semibold">{formatPKR(effectivePrice({ price: l.price, sale_price: l.salePrice }) * l.quantity)}</p>
             </li>

@@ -1,0 +1,71 @@
+# Changelog
+
+Newest first. Nothing here is live until it is merged to `main` and deployed with the owner's approval.
+
+## 2026-12-22: migration 05 in production
+
+- The owner applied migration 05 to the production database: backup, preflight, approve, apply and verify all reported ALL CHECKS PASSED. The database password was changed afterwards.
+- Production now has the phase-2 schema. `main` (41a63da) is not compatible with it, and must not be merged, pushed or deployed without a separate approval.
+
+## Unreleased: phase 3, admin tools (branch `phase3-admin-backend`)
+
+Needs migration 06, applied after 05. See `supabase/MIGRATIONS.md`.
+
+### Added
+- **Orders**
+  - Filter by payment method and by date range (Pakistan time).
+  - Search by tracking number.
+  - A phone typed as `+92…` or `92…` finds orders stored as `03…`.
+  - "Clear filters" link.
+- **Invoice and packing slip** (`/admin/orders/[id]/print`, `?doc=slip`). Both are print-ready: the admin menu is hidden on paper. The packing slip has no prices and shows "Collect on delivery" for unpaid COD orders.
+- **Bulk stock update** (Admin → Inventory). Paste "SKU, stock" lines, check them, then apply.
+  - Every line is matched on the server and every problem is listed.
+  - Nothing changes unless all lines are valid.
+  - Each change is logged with an optional note.
+- **SKU uniqueness.** A SKU can't be used twice across products and options, ignoring case and spaces. SKUs already shared before migration 06 keep working and are listed on the Inventory page.
+- **Admin → SEO**
+  - Store-wide search title, description and share image.
+  - Lists the products and categories that have no search text of their own.
+  - The storefront uses these as defaults; pages keep their own title.
+- **Sales report** (Admin → Sales report).
+  - Shows: date range with presets, order value, collected money, orders placed, cancelled and returned orders, a daily chart, a money breakdown, status and payment method, top products and top cities.
+  - CSV download, for admins only.
+- **Customer page** (`/admin/customers/[id]`).
+  - Shows contact details, saved addresses, totals and the full order history.
+  - Shows guest orders with the same phone as a hint only; they are never merged.
+  - Linked from the customer list and from each order.
+- **Homepage manager.** Save refuses selections that no longer exist, and the page lists picks that customers can't see (hidden category, draft or archived product).
+
+### Changed
+- **Order confirmation page** redesigned:
+  - thank-you heading with the first name and a success mark (no animation with reduced motion);
+  - order number with a copy button;
+  - order summary;
+  - next steps for the payment method (COD: pay the rider; bank transfer: amount, reference and account details with copy buttons);
+  - delivery text from settings;
+  - Track, WhatsApp help (only when a number is set) and Continue shopping.
+  - Who can see the page is unchanged.
+- **Stricter input checks:**
+  - product import rows (zod: rows, columns and cell sizes capped);
+  - product status;
+  - review moderation action;
+  - message and category toggles;
+  - checkout quote (bad input no longer crashes it).
+- **Import:** checks option SKUs too, and refuses stock above 1,000,000.
+- **Store settings:** read once per request.
+- **Line endings:** `.gitattributes` keeps `*.sql` LF on every checkout.
+
+### Fixed
+- **Homepage manager:** "Reset" was named `reset`, which hid `form.reset()` and threw a browser error after every save. The form also kept stale values after saving.
+
+## Phase 2 (branch `phase2-backend`, migration 05: database applied 2026-12-22; the app is not merged to `main` yet)
+
+- Product options (size/colour) with stock per option.
+- Ordering switch, off by default and enforced by the database.
+- Image rights: private review storage, and only own/licensed photos are public.
+- Courier and tracking numbers; returns.
+- Stock log.
+- Newsletter unsubscribe.
+- Saved addresses and wishlist synced to the account.
+- Password reset.
+- Rollback script and rehearsal on a copy of production.

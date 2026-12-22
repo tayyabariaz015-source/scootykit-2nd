@@ -1,6 +1,6 @@
 import type { OrderStatus, PaymentMethod, PaymentStatus } from "@/types";
 
-export const ORDER_STATUSES: OrderStatus[] = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
+export const ORDER_STATUSES: OrderStatus[] = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled", "returned"];
 export const PAYMENT_STATUSES: PaymentStatus[] = ["unpaid", "awaiting_verification", "paid", "refunded", "failed"];
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
@@ -10,6 +10,7 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   shipped: "Shipped",
   delivered: "Delivered",
   cancelled: "Cancelled",
+  returned: "Returned",
 };
 
 export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
@@ -32,6 +33,7 @@ export const ORDER_STATUS_TONE: Record<OrderStatus, "neutral" | "info" | "warnin
   shipped: "info",
   delivered: "success",
   cancelled: "danger",
+  returned: "danger",
 };
 
 export const PAYMENT_STATUS_TONE: Record<PaymentStatus, "neutral" | "info" | "warning" | "success" | "danger"> = {
@@ -42,5 +44,5 @@ export const PAYMENT_STATUS_TONE: Record<PaymentStatus, "neutral" | "info" | "wa
   failed: "danger",
 };
 
-/** Customer-facing progress steps (cancelled shown separately). */
+/** Customer-facing progress steps (cancelled and returned shown separately). */
 export const PROGRESS_STEPS: OrderStatus[] = ["pending", "confirmed", "processing", "shipped", "delivered"];

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MessageCircle, Phone } from "lucide-react";
+import { FileText, MessageCircle, Package, Phone } from "lucide-react";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
 import { AdminHeader, Panel } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/misc";
@@ -24,6 +24,16 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
       <AdminHeader
         title={order.order_number}
         back={{ href: "/admin/orders", label: "Orders" }}
+        actions={
+          <>
+            <Link href={`/admin/orders/${order.id}/print`} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-4 text-sm font-semibold hover:bg-surface">
+              <FileText className="h-4 w-4" /> Invoice
+            </Link>
+            <Link href={`/admin/orders/${order.id}/print?doc=slip`} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-4 text-sm font-semibold hover:bg-surface">
+              <Package className="h-4 w-4" /> Packing slip
+            </Link>
+          </>
+        }
         description={
           <span className="flex flex-wrap items-center gap-2">
             {formatDate(order.created_at, true)}
@@ -46,6 +56,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
                     ) : (
                       <span className="font-medium">{i.product_name} <span className="text-xs text-muted">(deleted product)</span></span>
                     )}
+                    {i.variant_name && <span className="ml-1.5 text-xs font-semibold text-purple-900">{i.variant_name}</span>}
                     <p className="text-xs text-muted">
                       {i.sku ?? "No SKU"} · {i.quantity} × {formatPKR(i.unit_price)}
                     </p>
@@ -83,12 +94,33 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
                   <MessageCircle className="h-4 w-4" /> WhatsApp
                 </a>
               </div>
-              <p className="mt-3 text-xs text-muted">{order.user_id ? "Registered customer" : "Guest checkout"}</p>
+              <p className="mt-3 text-xs text-muted">
+                {order.user_id ? (
+                  <Link href={`/admin/customers/${order.user_id}`} className="font-semibold text-purple-800 hover:underline">
+                    Registered customer: view account and order history
+                  </Link>
+                ) : (
+                  "Guest checkout"
+                )}
+              </p>
             </Panel>
             <Panel title="Payment">
               <p className="font-semibold">{PAYMENT_METHOD_LABEL[order.payment_method]}</p>
               <p className="text-sm text-muted">{PAYMENT_STATUS_LABEL[order.payment_status]}</p>
               {order.payment_reference && <p className="mt-2 text-sm">Reference: {order.payment_reference}</p>}
+              <div className="mt-4 border-t border-line pt-3 text-sm">
+                <p className="font-semibold">Delivery tracking</p>
+                {order.tracking_number ? (
+                  <p className="text-muted">{order.courier ? `${order.courier} · ` : ""}{order.tracking_number}</p>
+                ) : (
+                  <p className="text-muted">No tracking number yet</p>
+                )}
+              </div>
+              {order.cancel_reason && (
+                <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">
+                  {order.status === "returned" ? "Return" : "Cancellation"} reason (private): {order.cancel_reason}
+                </p>
+              )}
             </Panel>
           </div>
 

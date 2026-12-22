@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/env";
+import { ALLOW_INDEXING, SITE_URL } from "@/lib/env";
 
 export default function robots(): MetadataRoute.Robots {
+  // Before the public launch nothing may be crawled.
+  if (!ALLOW_INDEXING) return { rules: [{ userAgent: "*", disallow: "/" }] };
   return {
     rules: [
       {

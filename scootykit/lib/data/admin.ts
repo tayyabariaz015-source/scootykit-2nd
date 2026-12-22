@@ -3,8 +3,11 @@ import { requireAdmin } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { escapeLike, toNullableNumber, toNumber } from "@/lib/utils";
+import { signedUrls } from "@/lib/actions/admin/storage";
+import { isIsoDay, nextIsoDay, phoneSearchTerm, pkDayStart } from "@/lib/validation/admin-filters";
+import { parseSalesReport, type SalesReport } from "@/lib/commerce/sales-report";
 import { mapOrder } from "./account";
-import type { Category, Coupon, DeliveryZone, Order, ProductImage, ProductSpec, ProductStatus } from "@/types";
+import type { Category, Coupon, DeliveryZone, ImageBucket, ImageRights, Order, ProductImage, ProductSpec, ProductStatus, ProductVariant } from "@/types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // All functions run with the admin's session; RLS (is_admin) authorises every query.
@@ -20,6 +23,9 @@ export interface AdminStats {
   cancelled_orders: number;
   awaiting_payment: number;
   low_stock: number;
+  draft_products: number;
+  returned_orders: number;
+  out_of_stock: number;
 }
 
 export async function getAdminStats(): Promise<AdminStats> {
@@ -39,6 +45,9 @@ export async function getAdminStats(): Promise<AdminStats> {
     cancelled_orders: n("cancelled_orders"),
     awaiting_payment: n("awaiting_payment"),
     low_stock: n("low_stock"),
+    draft_products: n("draft_products"),
+    returned_orders: n("returned_orders"),
+    out_of_stock: n("out_of_stock"),
   };
 }
 
@@ -47,6 +56,22 @@ export async function getSalesSeries(days = 30): Promise<{ day: string; orders: 
   const { data, error } = await supabase.rpc("admin_sales_series", { p_days: days });
   if (error) console.error("[admin:series]", error);
   return (data ?? []).map((r: any) => ({ day: r.day, orders: toNumber(r.orders), revenue: toNumber(r.revenue) }));
+}
+
+/** Sales report for a date range in Pakistan time (migration 06). Errors are returned, never thrown. */
+export async function getSalesReport(from: string, to: string): Promise<{ report: SalesReport } | { error: string }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_sales_report", { p_from: from, p_to: to });
+  if (error) {
+    const m = error.message ?? "";
+    if (m.includes("RANGE_TOO_LONG")) return { error: "Choose a range of one year or less." };
+    if (m.includes("INVALID_RANGE")) return { error: "Choose a valid date range." };
+    if (m.includes("FORBIDDEN")) return { error: "You don't have permission to see reports." };
+    if (error.code === "PGRST202" || error.code === "42883") return { error: "Reports need database update 06." };
+    console.error("[admin:report]", error);
+    return { error: "Couldn't load the report. Please try again." };
+  }
+  return { report: parseSalesReport(data) };
 }
 
 export async function getTopProducts(limit = 5) {
@@ -73,6 +98,21 @@ export interface AdminProductRow {
   updated_at: string;
   category: { name: string } | null;
   image: string | null;
+  variants: { id: string; name: string; stock: number }[];
+}
+
+/** Latest stock changes (orders, cancellations, returns, admin counts) for one product or the whole store. */
+export async function getStockMovements(productId?: string, limit = 30) {
+  const supabase = await createClient();
+  let q = supabase
+    .from("stock_movements")
+    .select("id,change,stock_after,reason,note,created_at,order_id,product:products(name),variant:product_variants(name),order:orders(order_number)")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (productId) q = q.eq("product_id", productId);
+  const { data, error } = await q;
+  if (error) console.error("[admin:movements]", error);
+  return (data ?? []) as any[];
 }
 
 export async function getAdminProducts(opts: { q?: string; status?: string; category?: string; lowStock?: boolean; page?: number; pageSize?: number }) {
@@ -81,7 +121,7 @@ export async function getAdminProducts(opts: { q?: string; status?: string; cate
   const page = Math.max(opts.page ?? 1, 1);
   let query = supabase
     .from("products")
-    .select("id,name,slug,sku,price,sale_price,stock,low_stock_threshold,status,is_featured,units_sold,updated_at,category:categories(name),images:product_images(url,sort_order)", { count: "exact" });
+    .select("id,name,slug,sku,price,sale_price,stock,low_stock_threshold,status,is_featured,units_sold,updated_at,category:categories(name),images:product_images(url,sort_order,bucket),variants:product_variants(id,name,stock,is_active,sort_order)", { count: "exact" });
   if (opts.q) {
     const q = escapeLike(opts.q.slice(0, 80)).replace(/[,()]/g, " ");
     query = query.or(`name.ilike.%${q}%,sku.ilike.%${q}%`);
@@ -97,7 +137,9 @@ export async function getAdminProducts(opts: { q?: string; status?: string; cate
     ...r,
     price: toNumber(r.price),
     sale_price: toNullableNumber(r.sale_price),
-    image: [...(r.images ?? [])].sort((a: any, b: any) => a.sort_order - b.sort_order)[0]?.url ?? null,
+    // Thumbnails only from public storage; restricted review files need signed URLs (product page).
+    image: [...(r.images ?? [])].filter((i: any) => i.bucket !== "review-images").sort((a: any, b: any) => a.sort_order - b.sort_order)[0]?.url ?? null,
+    variants: [...(r.variants ?? [])].filter((v: any) => v.is_active).sort((a: any, b: any) => a.sort_order - b.sort_order),
   }));
   return { rows, total: count ?? 0, page, pageCount: Math.ceil((count ?? 0) / pageSize) };
 }
@@ -120,29 +162,57 @@ export interface AdminProductDetail {
   seo_title: string | null;
   seo_description: string | null;
   units_sold: number;
-  images: (ProductImage & { storage_path: string | null })[];
+  images: AdminImage[];
   specifications: ProductSpec[];
-  sourcing: { supplier_name: string | null; supplier_url: string | null; cost_price: number | null; supplier_image_urls: string[]; notes: string | null } | null;
+  variants: (ProductVariant & { is_active: boolean })[];
+  sourcing: {
+    supplier_name: string | null;
+    supplier_url: string | null;
+    cost_price: number | null;
+    proposed_price: number | null;
+    moq: number | null;
+    supplier_image_urls: string[];
+    notes: string | null;
+  } | null;
+}
+
+/** An image as the admin sees it: `preview` is a public URL, or a short-lived signed URL for restricted files. */
+export interface AdminImage extends ProductImage {
+  storage_path: string | null;
+  bucket: ImageBucket;
+  rights_status: ImageRights;
+  preview: string | null;
 }
 
 export async function getAdminProduct(id: string): Promise<AdminProductDetail | null> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data: row } = await supabase
     .from("products")
     .select(
-      "*, images:product_images(id,url,alt,sort_order,storage_path), specifications:product_specifications(id,label,value,sort_order), sourcing:product_sourcing(supplier_name,supplier_url,cost_price,supplier_image_urls,notes)",
+      "*, images:product_images(id,url,alt,sort_order,storage_path,bucket,rights_status), specifications:product_specifications(id,label,value,sort_order), " +
+        "variants:product_variants(id,name,sku,price,stock,is_active,sort_order), " +
+        "sourcing:product_sourcing(supplier_name,supplier_url,cost_price,proposed_price,moq,supplier_image_urls,notes)",
     )
     .eq("id", id)
     .maybeSingle();
-  if (!data) return null;
+  if (!row) return null;
+  // The select string is built in parts, which the typed client can't parse.
+  const data = row as any;
   const sourcing = Array.isArray(data.sourcing) ? data.sourcing[0] : data.sourcing;
+  const images = [...(data.images ?? [])].sort((a: any, b: any) => a.sort_order - b.sort_order);
+  const signed = await signedUrls(supabase, images.filter((i: any) => i.bucket === "review-images" && i.storage_path).map((i: any) => i.storage_path));
   return {
     ...data,
     price: toNumber(data.price),
     sale_price: toNullableNumber(data.sale_price),
-    images: [...(data.images ?? [])].sort((a: any, b: any) => a.sort_order - b.sort_order),
+    images: images.map((i: any) => ({ ...i, preview: i.bucket === "review-images" ? (signed.get(i.storage_path) ?? null) : i.url })),
     specifications: [...(data.specifications ?? [])].sort((a: any, b: any) => a.sort_order - b.sort_order),
-    sourcing: sourcing ? { ...sourcing, cost_price: toNullableNumber(sourcing.cost_price) } : null,
+    variants: [...(data.variants ?? [])]
+      .sort((a: any, b: any) => a.sort_order - b.sort_order)
+      .map((v: any) => ({ ...v, price: toNullableNumber(v.price) })),
+    sourcing: sourcing
+      ? { ...sourcing, cost_price: toNullableNumber(sourcing.cost_price), proposed_price: toNullableNumber(sourcing.proposed_price) }
+      : null,
   } as AdminProductDetail;
 }
 
@@ -164,26 +234,47 @@ export async function getAdminCategory(id: string): Promise<Category | null> {
 // ---------------------------------------------------------------------------
 // Orders
 // ---------------------------------------------------------------------------
-export async function getAdminOrders(opts: { q?: string; status?: string; payment?: string; page?: number; pageSize?: number }) {
+export async function getAdminOrders(opts: {
+  q?: string;
+  status?: string;
+  payment?: string;
+  /** payment method: cod | bank_transfer */
+  method?: string;
+  /** YYYY-MM-DD, Pakistan time, inclusive */
+  from?: string;
+  to?: string;
+  /** only orders of this account */
+  userId?: string;
+  page?: number;
+  pageSize?: number;
+}) {
   const supabase = await createClient();
   const pageSize = opts.pageSize ?? 25;
   const page = Math.max(opts.page ?? 1, 1);
   let query = supabase
     .from("orders")
-    .select("id,order_number,customer_name,phone,city,status,payment_status,payment_method,total,created_at", { count: "exact" });
+    .select("id,order_number,customer_name,phone,city,status,payment_status,payment_method,total,created_at,tracking_number", { count: "exact" });
   if (opts.q) {
     const q = escapeLike(opts.q.trim().slice(0, 60)).replace(/[,()]/g, " ");
-    query = query.or(`order_number.ilike.%${q}%,customer_name.ilike.%${q}%,phone.ilike.%${q}%,city.ilike.%${q}%`);
+    // a phone number typed as +92 / 92 / 03… finds the stored 03… form
+    const phone = phoneSearchTerm(q);
+    query = query.or(
+      `order_number.ilike.%${q}%,customer_name.ilike.%${q}%,phone.ilike.%${phone}%,city.ilike.%${q}%,tracking_number.ilike.%${q}%`,
+    );
   }
   if (opts.status) query = query.eq("status", opts.status);
   if (opts.payment) query = query.eq("payment_status", opts.payment);
+  if (opts.method) query = query.eq("payment_method", opts.method);
+  if (opts.from && isIsoDay(opts.from)) query = query.gte("created_at", pkDayStart(opts.from));
+  if (opts.to && isIsoDay(opts.to)) query = query.lt("created_at", pkDayStart(nextIsoDay(opts.to)));
+  if (opts.userId) query = query.eq("user_id", opts.userId);
   const from = (page - 1) * pageSize;
   const { data, count, error } = await query.order("created_at", { ascending: false }).range(from, from + pageSize - 1);
   if (error && (error as any).code !== "PGRST103") console.error("[admin:orders]", error);
   return {
     rows: (data ?? []).map((o: any) => ({ ...o, total: toNumber(o.total) })) as Pick<
       Order,
-      "id" | "order_number" | "customer_name" | "phone" | "city" | "status" | "payment_status" | "payment_method" | "total" | "created_at"
+      "id" | "order_number" | "customer_name" | "phone" | "city" | "status" | "payment_status" | "payment_method" | "total" | "created_at" | "tracking_number"
     >[],
     total: count ?? 0,
     page,
@@ -227,7 +318,7 @@ export async function getAdminCustomers(opts: { q?: string; page?: number }) {
     for (const o of orders ?? []) {
       const s = stats.get(o.user_id) ?? { orders: 0, spent: 0, last: null };
       s.orders += 1;
-      if (o.status !== "cancelled") s.spent += toNumber(o.total);
+      if (o.status !== "cancelled" && o.status !== "returned") s.spent += toNumber(o.total);
       if (!s.last || o.created_at > s.last) s.last = o.created_at;
       stats.set(o.user_id, s);
     }
@@ -243,6 +334,57 @@ export async function getAdminCustomers(opts: { q?: string; page?: number }) {
 // ---------------------------------------------------------------------------
 // Coupons, delivery, newsletter, reviews, messages
 // ---------------------------------------------------------------------------
+export interface AdminCustomerDetail {
+  id: string;
+  full_name: string;
+  email: string | null;
+  phone: string | null;
+  created_at: string;
+  addresses: { id: string; label: string; full_name: string; phone: string; province: string; city: string; address_line: string; is_default: boolean }[];
+  orders: number;
+  spent: number;
+  first: string | null;
+  last: string | null;
+  byStatus: Record<string, number>;
+  /** orders placed without signing in using this account's phone: shown as a hint only, never merged */
+  guestOrdersSamePhone: number;
+}
+
+/** One registered customer for the admin: profile, saved addresses and order totals. Read-only. */
+export async function getAdminCustomer(id: string): Promise<AdminCustomerDetail | null> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const { data: profile } = await supabase.from("profiles").select("id,full_name,email,phone,created_at").eq("id", id).maybeSingle();
+  if (!profile) return null;
+  const [addresses, orders, guest] = await Promise.all([
+    supabase.from("addresses").select("id,label,full_name,phone,province,city,address_line,is_default").eq("user_id", id).order("is_default", { ascending: false }),
+    supabase.from("orders").select("total,status,created_at").eq("user_id", id).limit(10000),
+    profile.phone
+      ? supabase.from("orders").select("id", { count: "exact", head: true }).is("user_id", null).eq("phone", profile.phone)
+      : Promise.resolve({ count: 0 }),
+  ]);
+  const byStatus: Record<string, number> = {};
+  let spent = 0;
+  let first: string | null = null;
+  let last: string | null = null;
+  for (const o of orders.data ?? []) {
+    byStatus[o.status] = (byStatus[o.status] ?? 0) + 1;
+    if (o.status !== "cancelled" && o.status !== "returned") spent += toNumber(o.total);
+    if (!first || o.created_at < first) first = o.created_at;
+    if (!last || o.created_at > last) last = o.created_at;
+  }
+  return {
+    ...(profile as any),
+    addresses: (addresses.data ?? []) as AdminCustomerDetail["addresses"],
+    orders: (orders.data ?? []).length,
+    spent,
+    first,
+    last,
+    byStatus,
+    guestOrdersSamePhone: (guest as { count: number | null }).count ?? 0,
+  };
+}
+
 export async function getCoupons(): Promise<Coupon[]> {
   const supabase = await createClient();
   const { data } = await supabase.from("coupons").select("*").order("created_at", { ascending: false });
@@ -291,8 +433,70 @@ export async function getMessages() {
   return data ?? [];
 }
 
+/** Every SKU in use, products and options alike (migration 06 keeps them unique across both). */
 export async function getAllSkus(): Promise<string[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("products").select("sku").not("sku", "is", null).limit(10000);
-  return (data ?? []).map((r) => r.sku as string);
+  const [products, variants] = await Promise.all([
+    supabase.from("products").select("sku").not("sku", "is", null).limit(10000),
+    supabase.from("product_variants").select("sku").not("sku", "is", null).limit(20000),
+  ]);
+  return [...(products.data ?? []), ...(variants.data ?? [])].map((r) => (r.sku as string).trim());
+}
+
+export interface SeoItem {
+  id: string;
+  name: string;
+  slug: string;
+  status: string;
+  seo_title: string | null;
+  seo_description: string | null;
+  /** text the page falls back to when seo_description is empty */
+  fallback: string | null;
+}
+
+/** Search-listing overview for the admin SEO screen: what each product/category page shows in search results. */
+export async function getSeoOverview(): Promise<{ products: SeoItem[]; categories: SeoItem[]; storeColumnsReady: boolean }> {
+  const supabase = await createClient();
+  const [products, categories, store] = await Promise.all([
+    supabase.from("products").select("id,name,slug,status,seo_title,seo_description,short_description").neq("status", "archived").order("name").limit(5000),
+    supabase.from("categories").select("id,name,slug,is_visible,seo_title,seo_description,description").order("sort_order"),
+    supabase.from("store_settings").select("seo_title").eq("id", 1).maybeSingle(),
+  ]);
+  return {
+    products: (products.data ?? []).map((p: any) => ({
+      id: p.id,
+      name: p.name,
+      slug: p.slug,
+      status: p.status,
+      seo_title: p.seo_title,
+      seo_description: p.seo_description,
+      fallback: p.short_description || null,
+    })),
+    categories: (categories.data ?? []).map((c: any) => ({
+      id: c.id,
+      name: c.name,
+      slug: c.slug,
+      status: c.is_visible ? "visible" : "hidden",
+      seo_title: c.seo_title,
+      seo_description: c.seo_description,
+      fallback: c.description || null,
+    })),
+    storeColumnsReady: !store.error,
+  };
+}
+
+export interface DuplicateSku {
+  sku: string;
+  kind: "product" | "option";
+  id: string;
+  product_id: string;
+  name: string;
+}
+
+/** SKUs shared by more than one product/option (only older data can have them). Empty before migration 06. */
+export async function getDuplicateSkus(): Promise<DuplicateSku[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_duplicate_skus");
+  if (error) return [];
+  return (data ?? []) as DuplicateSku[];
 }

@@ -28,19 +28,19 @@ export function Hero({ settings }: { settings: StoreSettings }) {
     // overflow-x-clip: the rider rides out past the edge without adding a horizontal scrollbar
     <section className="overflow-x-clip">
       <div className="container-page grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-16">
-        <div className="animate-fade-up">
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-purple-900">
+        <div>
+          <p style={{ "--sk-d": "0ms" } as React.CSSProperties} className="sk-hero-in mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-purple-900">
             <span className="h-2 w-2 shrink-0 rounded-full bg-lime-400 ring-1 ring-purple-900/30" aria-hidden="true" />
             Built for electric scooty &amp; scooter riders in Pakistan
           </p>
-          <h1 className="font-display text-[2.5rem] font-extrabold leading-[1.04] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[4rem]">
+          <h1 style={{ "--sk-d": "100ms" } as React.CSSProperties} className="sk-hero-in font-display text-[2.5rem] font-extrabold leading-[1.04] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[4rem]">
             Upgrade Your Ride. <span className="text-purple-900">Ride Smarter.</span>
           </h1>
-          <span className="mt-5 block h-1.5 w-20 rounded-full bg-lime-400" aria-hidden="true" />
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-soft">
+          <span className="sk-hero-bar mt-5 block h-1.5 w-20 rounded-full bg-lime-400" aria-hidden="true" />
+          <p style={{ "--sk-d": "220ms" } as React.CSSProperties} className="sk-hero-in mt-5 max-w-lg text-lg leading-relaxed text-ink-soft">
             Discover premium accessories designed to make every scooty ride safer, smarter, and more comfortable.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div style={{ "--sk-d": "340ms" } as React.CSSProperties} className="sk-hero-in mt-8 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/shop" size="lg">
               Shop Accessories <ArrowRight className="h-4.5 w-4.5" />
             </ButtonLink>
@@ -48,7 +48,7 @@ export function Hero({ settings }: { settings: StoreSettings }) {
               Explore Categories
             </ButtonLink>
           </div>
-          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
+          <ul style={{ "--sk-d": "460ms" } as React.CSSProperties} className="sk-hero-in mt-10 flex flex-wrap gap-x-6 gap-y-3">
             {perks.map(({ icon: Icon, label }) => (
               <li key={label} className="flex items-center gap-2 text-sm font-medium text-ink-soft">
                 <Icon className="h-4.5 w-4.5 text-purple-900" aria-hidden="true" />
@@ -64,7 +64,7 @@ export function Hero({ settings }: { settings: StoreSettings }) {
             <Image src={settings.hero_image_url} alt="ScootyKit rider" fill preload sizes="(min-width: 480px) 448px, 100vw" className="object-cover" />
           </div>
         ) : (
-          <div className="relative isolate mx-auto w-full max-w-xl lg:mr-0">
+          <div className="sk-hero-visual relative isolate mx-auto w-full max-w-xl lg:mr-0">
             {/* Lavender accent behind the transparent cut-out */}
             <span className="absolute left-[9%] top-[3%] -z-10 aspect-square w-[84%] rounded-full bg-gradient-to-b from-purple-200/80 via-purple-100/70 to-purple-100/0" aria-hidden="true" />
             <span className="absolute left-[4%] top-0 -z-10 aspect-square w-[92%] rounded-full border border-purple-500/20" aria-hidden="true" />
@@ -114,7 +114,7 @@ const PROMO_PILLARS = [
   },
   {
     eyebrow: "Scooter Protection",
-    title: "Covers, disc locks & GPS trackers",
+    title: "Covers & GPS trackers",
     text: "Shield your parked scooty from dust, sun, and theft.",
     href: "/category/scooty-covers",
     cta: "Protect your scooty",
@@ -123,8 +123,8 @@ const PROMO_PILLARS = [
   },
   {
     eyebrow: "Smart Accessories",
-    title: "Phone mounts, intercoms & EV meters",
-    text: "Keep navigation, battery voltage, and calls within easy reach.",
+    title: "Phone holders, grips & LED lights",
+    text: "Keep navigation in view, hands comfortable, and the road ahead lit.",
     href: "/category/scooty-mobile-holders",
     cta: "Explore smart gear",
     icon: Smartphone,
@@ -132,8 +132,8 @@ const PROMO_PILLARS = [
   },
   {
     eyebrow: "Everyday Riding Essentials",
-    title: "Storage boxes, raincoats & tyre care",
-    text: "Carry groceries safely and stay prepared for sudden rain or low tyres.",
+    title: "Storage boxes, side bags & footrests",
+    text: "Carry groceries safely and give your pillion a steady place to rest.",
     href: "/category/scooty-storage-boxes",
     cta: "Browse essentials",
     icon: Zap,
@@ -152,7 +152,7 @@ export function PromoBanners() {
             <Link
               key={p.eyebrow}
               href={p.href}
-              className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 transition-transform hover:-translate-y-0.5 sm:p-8 ${
+              className={`sk-si group relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 transition-transform hover:-translate-y-0.5 sm:p-8 ${
                 p.dark
                   ? "bg-purple-900 text-surface shadow-[var(--shadow-card)]"
                   : "border border-line bg-card text-ink shadow-[var(--shadow-card)] hover:border-purple-600/40"
@@ -243,12 +243,12 @@ export function WhyChoose({ settings }: { settings: StoreSettings }) {
   ];
   return (
     <section className="container-page pt-16 sm:pt-20">
-      <div className="rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-card)] sm:p-10">
+      <div className="rounded-3xl border border-line bg-card p-6 shadow-[var(--shadow-card)] sm:p-10">
         <SectionHeading eyebrow="Why ScootyKit" title="Why riders choose ScootyKit" className="mb-8" />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {items.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-2xl border border-line bg-card p-5">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-purple-900 text-lime-400 shadow-xs">
+            <div key={title} className="sk-si sk-why-card rounded-2xl border border-line bg-surface p-5">
+              <span className="sk-why-icon grid h-12 w-12 place-items-center rounded-2xl bg-purple-900 text-lime-400 shadow-xs">
                 <Icon className="h-5.5 w-5.5" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-lg font-extrabold text-ink">{title}</h3>
@@ -281,7 +281,7 @@ export function CustomerReviews({ reviews }: { reviews: (Review & { product: { n
       <SectionHeading eyebrow="Verified buyers" title="What customers are saying" />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {reviews.map((r) => (
-          <figure key={r.id} className="flex flex-col rounded-2xl border border-line bg-card p-6 shadow-[var(--shadow-card)]">
+          <figure key={r.id} className="sk-si flex flex-col rounded-2xl border border-line bg-card p-6 shadow-[var(--shadow-card)]">
             <Stars rating={r.rating} />
             {r.title && <p className="mt-3 font-semibold text-ink">{r.title}</p>}
             <blockquote className="mt-2 line-clamp-5 flex-1 text-[15px] leading-7 text-ink-soft">“{r.body}”</blockquote>

@@ -1,0 +1,273 @@
+/* Product Spotlight Sections — strict solid palette, zero gradients */
+
+/* ---------- Section 1: Smart GPS Tracker ---------- */
+.sk-spot-gps-band {
+  background-color: #eae4f8;
+  border-top: 1px solid #d5caef;
+  border-bottom: 1px solid #d5caef;
+  scroll-margin-top: 8.5rem;
+}
+
+.sk-spot-gps-stage {
+  position: relative;
+  background-color: #faf7f0;
+  border: 1px solid #d5caef;
+  border-radius: 1.75rem;
+  box-shadow: 0 20px 44px -26px rgb(85 66 139 / 0.28);
+  overflow: hidden;
+}
+
+.sk-spot-gps-visual-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1.25rem 0.5rem;
+  min-height: 18rem;
+}
+
+@media (min-width: 640px) {
+  .sk-spot-gps-visual-wrap {
+    padding: 1.5rem 2rem 0.5rem;
+    min-height: 19rem;
+  }
+}
+
+.sk-spot-gps-photo {
+  position: relative;
+  width: 100%;
+  max-width: 21.5rem;
+  aspect-ratio: 1 / 1;
+  transition-property: transform;
+  transition-duration: 700ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-name: sk-spot-gps-kf-hover;
+  animation-duration: 7s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.sk-spot-gps-stage[data-state="acc"] .sk-spot-gps-photo {
+  transform: translate3d(-4px, -2px, 0) scale(1.012);
+}
+
+.sk-spot-gps-stage[data-state="fence"] .sk-spot-gps-photo {
+  transform: translate3d(4px, -2px, 0) scale(1.012);
+}
+
+@keyframes sk-spot-gps-kf-hover {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Telemetry sync bar & packet indicator (solid tones, no radial gradients) */
+.sk-spot-gps-link-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 2px;
+  background-color: #e4dfd5;
+  overflow: hidden;
+  border-radius: 9999px;
+}
+
+.sk-spot-gps-link-packet {
+  position: absolute;
+  top: 0;
+  left: -34%;
+  width: 34%;
+  height: 100%;
+  background-color: #7b66ba;
+  border-radius: 9999px;
+  animation-name: sk-spot-gps-kf-packet;
+  animation-duration: 2.4s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-iteration-count: infinite;
+}
+
+@keyframes sk-spot-gps-kf-packet {
+  0% {
+    left: -34%;
+    opacity: 0.4;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0.4;
+  }
+}
+
+.sk-spot-gps-status-card {
+  animation-name: sk-spot-gps-kf-card-in;
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+
+@keyframes sk-spot-gps-kf-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sk-spot-gps-led {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: #d0ff00;
+  box-shadow: 0 0 0 3px rgb(208 255 0 / 0.28);
+  animation-name: sk-spot-gps-kf-led;
+  animation-duration: 2.2s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes sk-spot-gps-kf-led {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- Section 2: Premium Riding Helmet ---------- */
+.sk-spot-helmet-band {
+  background-color: #faf7f0;
+  border-top: 1px solid #e4dfd5;
+  border-bottom: 1px solid #e4dfd5;
+  scroll-margin-top: 8.5rem;
+}
+
+.sk-spot-helmet-stage {
+  --hx: 0;
+  --hy: 0;
+  position: relative;
+  background-color: #f5f1e8;
+  border: 1px solid #e4dfd5;
+  border-radius: 1.75rem;
+  box-shadow: 0 22px 46px -28px rgb(36 36 42 / 0.16);
+  overflow: hidden;
+  user-select: none;
+}
+
+.sk-spot-helmet-viewport {
+  position: relative;
+  perspective: 1200px;
+  display: grid;
+  place-items: center;
+  min-height: 20rem;
+  padding: 2rem 1.5rem 1.25rem;
+  cursor: grab;
+}
+
+@media (min-width: 640px) {
+  .sk-spot-helmet-viewport {
+    min-height: 21rem;
+    padding: 1.75rem 2rem 1rem;
+  }
+}
+
+.sk-spot-helmet-stage[data-dragging="true"] .sk-spot-helmet-viewport {
+  cursor: grabbing;
+}
+
+.sk-spot-helmet-rig {
+  position: relative;
+  width: 100%;
+  max-width: 21.5rem;
+  aspect-ratio: 1 / 1;
+  transform-style: preserve-3d;
+  transform: rotateY(calc(var(--hx) * 8deg)) rotateX(calc(var(--hy) * -4.5deg)) scale(1.015);
+  transition-property: transform;
+  transition-duration: 750ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sk-spot-helmet-frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(0.985);
+  transition-property: opacity, transform;
+  transition-duration: 620ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.sk-spot-helmet-frame[data-active="true"] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Realistic solid contact shadow below helmet — zero CSS gradients */
+.sk-spot-helmet-shadow {
+  position: absolute;
+  left: 24%;
+  right: 24%;
+  bottom: 0.75rem;
+  height: 1.15rem;
+  border-radius: 9999px;
+  background-color: rgb(36 36 42 / 0.16);
+  filter: blur(14px);
+  transform: translateX(calc(var(--hx) * -10px));
+  transition-property: transform;
+  transition-duration: 750ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+/* Shared lime CTA styling scoped explicitly to Product Spotlight Explore buttons */
+.sk-spot-lime-cta {
+  background-color: #d0ff00;
+  color: #24242a;
+  border: 1px solid rgb(36 36 42 / 0.16);
+  box-shadow: 0 10px 22px -12px rgb(85 66 139 / 0.35);
+}
+
+.sk-spot-lime-cta:hover {
+  background-color: #b7e600;
+  border-color: rgb(36 36 42 / 0.28);
+}
+
+.sk-spot-lime-cta:focus-visible {
+  outline: 2px solid #55428b;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-spot-gps-photo,
+  .sk-spot-gps-link-packet,
+  .sk-spot-gps-status-card,
+  .sk-spot-gps-led {
+    animation: none !important;
+  }
+
+  .sk-spot-gps-stage[data-state="acc"] .sk-spot-gps-photo,
+  .sk-spot-gps-stage[data-state="fence"] .sk-spot-gps-photo {
+    transform: none;
+  }
+
+  .sk-spot-helmet-rig,
+  .sk-spot-helmet-shadow {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .sk-spot-helmet-frame {
+    transition-duration: 180ms;
+    transform: none !important;
+  }
+}

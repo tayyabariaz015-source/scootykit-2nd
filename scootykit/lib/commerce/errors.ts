@@ -4,10 +4,14 @@ export function orderErrorMessage(raw: string | undefined | null): string {
   if (msg.startsWith("OUT_OF_STOCK:")) {
     return `Sorry, "${msg.slice("OUT_OF_STOCK:".length)}" doesn't have enough stock for that quantity. Please update your cart.`;
   }
+  if (msg.startsWith("VARIANT_REQUIRED:")) {
+    return `Please choose an option (size or colour) for "${msg.slice("VARIANT_REQUIRED:".length)}".`;
+  }
   if (msg.startsWith("PRODUCT_UNAVAILABLE")) {
     return "One of the products in your cart is no longer available. Please review your cart.";
   }
   const map: Record<string, string> = {
+    ORDERING_DISABLED: "Online ordering hasn't opened yet. Please check back soon or contact us.",
     EMPTY_CART: "Your cart is empty.",
     TOO_MANY_ITEMS: "Your cart has too many different items for a single order.",
     INVALID_QUANTITY: "Please check the quantities in your cart.",

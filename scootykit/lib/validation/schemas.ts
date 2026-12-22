@@ -40,6 +40,8 @@ export type CheckoutFormValues = z.infer<typeof checkoutFormSchema>;
 
 export const cartLineSchema = z.object({
   product_id: z.uuid(),
+  /** Chosen size/colour; required by the database when the product has variants. */
+  variant_id: z.uuid().nullable().optional(),
   quantity: z.number().int().min(1).max(50),
 });
 
@@ -120,7 +122,9 @@ export type AddressValues = z.infer<typeof addressSchema>;
 // ---------------------------------------------------------------------------
 // Engagement
 // ---------------------------------------------------------------------------
-export const newsletterSchema = z.object({ email: z.email("Enter a valid email address").trim().toLowerCase() });
+// Trim and lower-case before checking, so " Rider@X.com " is accepted and matches an existing subscriber.
+export const newsletterSchema = z.object({ email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address")) });
+export const unsubscribeSchema = z.object({ token: z.uuid() });
 
 export const contactSchema = z.object({
   name: z.string().trim().min(2, "Enter your name").max(120),
@@ -214,6 +218,9 @@ export const productAdminSchema = z
         }
       }),
     cost_price: optionalMoney("Cost price"),
+    // Private sourcing notes added in phase 2: optional so older forms and imports still parse.
+    proposed_price: z.string().default("").pipe(optionalMoney("Proposed price")),
+    moq: z.string().trim().default("").transform((v) => (v === "" ? null : Number(v))).pipe(z.number().int("MOQ must be a whole number").min(1).max(1_000_000).nullable()),
     supplier_name: optionalText(160),
     supplier_url: z
       .string()
@@ -310,11 +317,88 @@ export const settingsSchema = z.object({
   social_facebook: urlOrEmpty,
   social_instagram: urlOrEmpty,
   social_tiktok: urlOrEmpty,
+  ordering_enabled: z.boolean(),
+  newsletter_enabled: z.boolean(),
+  return_policy: optionalText(20000),
+  shipping_policy: optionalText(20000),
+  privacy_policy: optionalText(20000),
+  terms_conditions: optionalText(20000),
+});
+
+/** Store-wide search defaults (migration 06). Empty = use the built-in text. */
+export const seoSettingsSchema = z.object({
+  seo_title: optionalText(70),
+  seo_description: optionalText(170),
+  seo_image_url: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => v === "" || /^https:\/\//i.test(v) || /^\/[^/]/.test(v), { message: "Enter a full https:// image address or a site path such as /brand/share.png" })
+    .transform((v) => (v === "" ? null : v)),
+});
+
+const slugRef = z.string().trim().toLowerCase().max(160).refine((v) => isValidSlug(v), { message: "Choose an item" });
+/** Admin homepage selections. Every slot is optional; empty means the approved default. */
+export const homepageSchema = z.object({
+  essentials: z.array(z.object({ slug: slugRef, need: z.string().trim().max(24).optional(), blurb: z.string().trim().max(60).optional() })).length(4).optional(),
+  showcase: z.array(z.object({ slug: slugRef, benefit: z.string().trim().max(90).optional() })).length(6).optional(),
+  gps_spotlight_slug: slugRef.optional(),
+  helmet_spotlight_slug: slugRef.optional(),
+  featured_slugs: z.array(slugRef).max(8).optional(),
+  new_arrival_slugs: z.array(slugRef).max(8).optional(),
+});
+
+export const variantsSchema = z
+  .array(
+    z.object({
+      id: z.uuid().optional(),
+      name: z.string().trim().min(1, "Name each option").max(80),
+      sku: z.string().trim().toUpperCase().max(64).transform((v) => (v === "" ? null : v)),
+      price: z.number().min(1).max(10_000_000).nullable(),
+      is_active: z.boolean(),
+    }),
+  )
+  .max(30)
+  .refine((v) => new Set(v.map((x) => x.name.toLowerCase())).size === v.length, { message: "Option names must be different" })
+  .refine((v) => {
+    const skus = v.flatMap((x) => (x.sku ? [x.sku] : []));
+    return new Set(skus).size === skus.length;
+  }, { message: "Each option needs its own SKU" });
+
+/**
+ * Rows of a CSV/Excel import as sent by the browser: header -> cell. Plain text/number cells only, sizes capped
+ * so a crafted request can't push huge payloads through the preview. Papa's "__parsed_extra" (cells beyond the
+ * header) is dropped.
+ */
+export const IMPORT_MAX_ROWS = 1000;
+const importCell = z.union([z.string().max(20_000, "A cell is too long (max 20,000 characters)"), z.number().finite(), z.boolean(), z.null()]);
+export const importRecordsSchema = z
+  .array(
+    z
+      .record(z.string().max(200, "A column header is too long"), z.unknown())
+      .transform((rec) => Object.fromEntries(Object.entries(rec).filter(([k]) => k !== "__parsed_extra")))
+      .pipe(z.record(z.string(), importCell))
+      .refine((rec) => Object.keys(rec).length <= 60, { message: "Too many columns (max 60)" }),
+    { error: "The file has no rows." },
+  )
+  .min(1, "The file has no rows.")
+  .max(IMPORT_MAX_ROWS, "Import up to 1,000 rows at a time.");
+
+export const imageUploadSchema = z.object({
+  destination: z.enum(["review", "public"]),
+  rights_status: z.enum(["unreviewed", "owned", "licensed"]),
+}).refine((v) => v.destination === "review" || v.rights_status !== "unreviewed", {
+  message: "Only your own or licensed photos can go to public storage",
+  path: ["rights_status"],
 });
 
 export const orderUpdateSchema = z.object({
   order_id: z.uuid(),
-  status: z.enum(["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"]),
+  status: z.enum(["pending", "confirmed", "processing", "shipped", "delivered", "cancelled", "returned"]),
   payment_status: z.enum(["unpaid", "awaiting_verification", "paid", "refunded", "failed"]),
   note: z.string().trim().max(500),
+  courier: z.string().trim().max(80),
+  tracking_number: z.string().trim().max(80).regex(/^[A-Za-z0-9 ./_-]*$/, "Letters, numbers, spaces and - / . _ only"),
+  restock: z.boolean(),
+  reason: z.string().trim().max(500),
 });

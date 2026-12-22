@@ -24,6 +24,7 @@ export default async function AdminDashboard() {
     { done: stats.active_products > 0, label: "Publish your first product", href: "/admin/products/new" },
     { done: Boolean(settings.contact_phone || settings.contact_email), label: "Add contact details", href: "/admin/settings" },
     { done: !zones.some((z) => !z.province && !z.city && z.name.includes("(default)")), label: "Confirm your delivery charges (default is a placeholder)", href: "/admin/delivery" },
+    { done: settings.ordering_enabled, label: "Open online ordering once prices, stock and delivery charges are approved", href: "/admin/settings" },
     { done: settings.bank_transfer_enabled, label: "Optional: enable bank transfer with your account details", href: "/admin/settings", optional: true },
   ];
   const pendingSetup = checklist.filter((c) => !c.done && !("optional" in c));
@@ -55,10 +56,10 @@ export default async function AdminDashboard() {
         <StatCard label="Total sales" value={formatPKR(stats.total_sales)} icon={Banknote} tone="emerald" hint="Paid or delivered orders" />
         <StatCard label="Total orders" value={stats.total_orders} icon={ShoppingCart} href="/admin/orders" />
         <StatCard label="Pending orders" value={stats.pending_orders} icon={Clock} tone="amber" href="/admin/orders?status=pending" />
-        <StatCard label="Completed orders" value={stats.completed_orders} icon={CheckCircle2} tone="emerald" href="/admin/orders?status=delivered" />
-        <StatCard label="Products" value={stats.total_products} icon={Package} href="/admin/products" hint={`${stats.active_products} published`} />
+        <StatCard label="Completed orders" value={stats.completed_orders} icon={CheckCircle2} tone="emerald" href="/admin/orders?status=delivered" hint={stats.returned_orders ? `${stats.returned_orders} returned` : undefined} />
+        <StatCard label="Products" value={stats.total_products} icon={Package} href="/admin/products" hint={`${stats.active_products} published · ${stats.draft_products} drafts`} />
         <StatCard label="Customers" value={stats.total_customers} icon={Users} href="/admin/customers" hint="Registered accounts" />
-        <StatCard label="Low stock" value={stats.low_stock} icon={Boxes} tone="coral" href="/admin/inventory?low=1" />
+        <StatCard label="Low stock" value={stats.low_stock} icon={Boxes} tone="coral" href="/admin/inventory?low=1" hint={`${stats.out_of_stock} out of stock`} />
         <StatCard label="Awaiting payment" value={stats.awaiting_payment} icon={Banknote} tone="amber" href="/admin/orders?payment=awaiting_verification" hint="Bank transfers to verify" />
       </div>
 

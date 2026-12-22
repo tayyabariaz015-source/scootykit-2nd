@@ -7,22 +7,25 @@ import { Orbit } from "@/components/home/essentials";
 import { ParallaxGrid } from "@/components/home/parallax-grid";
 import { Reveal } from "@/components/home/reveal";
 import "./category-showcase.css";
-import type { Category } from "@/types";
+import type { Category, HomepageConfig } from "@/types";
 
-// Local-only cut-outs, like the "Rider essentials" ones (see next.config.ts and .gitignore).
+// Local-only cut-outs of active catalogue products, like the "Rider essentials" ones (see next.config.ts and .gitignore).
 const HAS_SHOWCASE = process.env.NEXT_PUBLIC_SK_SHOWCASE === "1";
 
-// Four categories that the "Rider essentials" row above does not already show.
-const SHOWCASE = [
-  { slug: "riding-gloves", benefit: "Better grip and hand protection on every ride.", tone: "lavender", file: "gloves", alt: "Pair of long-cuff riding gloves with knuckle guards" },
-  { slug: "scooty-storage-boxes", benefit: "Extra space on the back for your daily essentials.", tone: "beige", file: "boxes", alt: "Rear top box for a scooty" },
-  { slug: "scooty-covers", benefit: "Keep dust, sun and rain off your parked scooty.", tone: "beige", file: "covers", alt: "Full-size cover fitted over a parked scooter" },
-  { slug: "scooty-led-lights", benefit: "Stay easier to see on evening rides.", tone: "lavender", file: "lights", alt: "Pair of LED indicator lights" },
+// Six of the ten approved categories, shown as 3 + 3. To change one, edit this list and add its cut-out as
+// public/images/showcase/cat3-<file>.webp. All six use the same lavender stage.
+export const SHOWCASE = [
+  { slug: "riding-gloves", benefit: "Better grip and hand protection on every ride.", tone: "lavender", file: "gloves", alt: "Pair of black full-finger riding gloves with knuckle guards (illustrative render)" },
+  { slug: "scooty-storage-boxes", benefit: "Extra space on the back for your daily essentials.", tone: "lavender", file: "boxes", alt: "Compact black top box with a red reflector (illustrative render)" },
+  { slug: "scooty-covers", benefit: "Keep dust, sun and rain off your parked scooty.", tone: "lavender", file: "covers", alt: "Black heavy-duty cover fitted over a parked scooty (illustrative render)" },
+  { slug: "scooty-led-lights", benefit: "Stay easier to see on evening rides.", tone: "lavender", file: "lights", alt: "Three-lens LED auxiliary light with a bar clamp (illustrative render)" },
+  { slug: "scooty-handlebar-grips", benefit: "A comfortable, secure hold on the handlebar.", tone: "lavender", file: "grips", alt: "Pair of red and black rubber handlebar grips (illustrative render)" },
+  { slug: "scooty-footrests", benefit: "Fold-away rests for a more comfortable pillion ride.", tone: "lavender", file: "footrests", alt: "Pair of black folding anti-slip passenger footrests (illustrative render)" },
 ] as const;
 
-function Product({ file, alt, category }: { file: string; alt: string; category: Category }) {
-  if (HAS_SHOWCASE) {
-    return <Image src={`/images/showcase/cat-${file}.webp`} alt={alt} width={900} height={900} sizes="(min-width: 768px) 560px, 92vw" className="h-full w-full object-contain" />;
+function Product({ file, alt, category }: { file: string | null; alt: string; category: Category }) {
+  if (HAS_SHOWCASE && file) {
+    return <Image src={`/images/showcase/cat3-${file}.webp`} alt={alt} width={900} height={900} sizes="(min-width: 1024px) 400px, (min-width: 768px) 46vw, 92vw" className="h-full w-full object-contain" />;
   }
   if (category.image_url) {
     return (
@@ -38,8 +41,23 @@ function Product({ file, alt, category }: { file: string; alt: string; category:
   );
 }
 
-export function ShopByCategory({ categories }: { categories: Category[] }) {
-  const cards = SHOWCASE.flatMap((item) => {
+/** Admin selections (Homepage page). A card keeps its approved cut-out only while it shows the same category. */
+function resolveShowcase(config?: HomepageConfig["showcase"]) {
+  if (!config || config.length !== SHOWCASE.length) return SHOWCASE.map((s) => ({ ...s, file: s.file as string | null, alt: s.alt as string }));
+  return config.map((slot) => {
+    const base = SHOWCASE.find((s) => s.slug === slot.slug);
+    return {
+      slug: slot.slug,
+      benefit: slot.benefit || base?.benefit || "",
+      tone: "lavender" as const,
+      file: (base?.file ?? null) as string | null,
+      alt: (base?.alt ?? "") as string,
+    };
+  });
+}
+
+export function ShopByCategory({ categories, config }: { categories: Category[]; config?: HomepageConfig["showcase"] }) {
+  const cards = resolveShowcase(config).flatMap((item) => {
     const category = categories.find((c) => c.slug === item.slug);
     return category ? [{ ...item, category }] : [];
   });
@@ -58,9 +76,9 @@ export function ShopByCategory({ categories }: { categories: Category[] }) {
         }
       />
 
-      <ParallaxGrid className="grid auto-rows-fr grid-cols-1 gap-5 md:grid-cols-2 lg:gap-7">
+      <ParallaxGrid className="grid auto-rows-fr grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
         {cards.map(({ slug, benefit, tone, file, alt, category }, i) => (
-          <Reveal key={slug} delay={(i % 2) * 120}>
+          <Reveal key={slug} delay={(i % 3) * 110}>
             <Link
               href={`/category/${slug}`}
               data-parallax
@@ -79,13 +97,13 @@ export function ShopByCategory({ categories }: { categories: Category[] }) {
                 <Orbit front />
               </div>
 
-              <div className="flex flex-1 flex-col gap-4 border-t border-line p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7 md:flex-col md:items-start xl:flex-row xl:items-center">
+              <div className="flex flex-1 flex-col gap-4 border-t border-line p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 md:flex-col md:items-start lg:p-6">
                 <div>
                   <span className="mb-3 block h-1.5 w-12 rounded-full bg-lime-400" aria-hidden="true" />
-                  <h3 className="text-2xl font-extrabold leading-tight text-ink lg:text-[1.75rem]">{category.name}</h3>
+                  <h3 className="text-2xl font-extrabold leading-tight text-ink">{category.name}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-muted">{benefit}</p>
                 </div>
-                <span className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-purple-900 px-6 text-sm font-bold text-white transition-colors group-hover:bg-purple-950">
+                <span className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#D0FF00] px-6 text-sm font-bold text-[#24242A] transition-colors group-hover:bg-[#B7E600]">
                   Shop Now
                   <span className="sr-only">: {category.name}</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />

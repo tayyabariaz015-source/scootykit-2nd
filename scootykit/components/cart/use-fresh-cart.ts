@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { getCartProducts } from "@/lib/actions/cart";
-import { cartStore, refreshCartLines } from "@/lib/client/cart-store";
+import { cartStore, freshItems, lineKey, refreshCartLines } from "@/lib/client/cart-store";
 
 /**
  * On mount, replaces cached cart prices/stock with live server data and reports
@@ -22,19 +22,11 @@ export function useFreshCart() {
     }
     getCartProducts(before.map((l) => l.productId))
       .then((products) => {
-        const fresh = products.map((p) => ({
-          productId: p.id,
-          slug: p.slug,
-          name: p.name,
-          price: p.price,
-          salePrice: p.sale_price,
-          image: p.image?.url ?? null,
-          stock: p.stock,
-        }));
+        const fresh = freshItems(before, products);
         const msgs: string[] = [];
-        const map = new Map(fresh.map((f) => [f.productId, f]));
+        const map = new Map(fresh.map((f) => [lineKey(f), f]));
         for (const l of before) {
-          const f = map.get(l.productId);
+          const f = map.get(lineKey(l));
           if (!f) msgs.push(`"${l.name}" is no longer available and was removed.`);
           else if (f.stock <= 0) msgs.push(`"${l.name}" is now out of stock and was removed.`);
           else if (f.stock < l.quantity) msgs.push(`Only ${f.stock} of "${l.name}" available — quantity updated.`);

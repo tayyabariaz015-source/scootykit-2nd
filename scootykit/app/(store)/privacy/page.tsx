@@ -1,9 +1,24 @@
 import type { Metadata } from "next";
 import { ContentPage } from "@/components/content/content-page";
+import { PolicyText } from "@/components/content/policy-text";
+import { getStoreSettings } from "@/lib/data/settings";
 
 export const metadata: Metadata = { title: "Privacy Policy", alternates: { canonical: "/privacy" } };
 
-export default function PrivacyPage() {
+// The policy written in Admin → Settings replaces the draft template below once it is saved.
+export default async function PrivacyPage() {
+  const text = (await getStoreSettings()).privacy_policy;
+  if (text) {
+    return (
+      <ContentPage title="Privacy Policy">
+        <PolicyText text={text} />
+      </ContentPage>
+    );
+  }
+  return <DraftPolicy />;
+}
+
+function DraftPolicy() {
   return (
     <ContentPage title="Privacy Policy" draft updated="[Date]">
       <p>This policy explains how [Legal business name] (“ScootyKit”, “we”) collects and uses personal information when you use this website.</p>

@@ -10,9 +10,16 @@ insert into auth.users (id, email, raw_user_meta_data) values
 insert into public.admin_users (user_id, role) values ('00000000-0000-0000-0000-00000000000a', 'owner');
 
 insert into public.products (id, category_id, name, slug, sku, price, sale_price, stock, status) values
-  ('10000000-0000-0000-0000-000000000001', (select id from categories where slug = 'scooty-helmets'), 'Test Helmet', 'test-helmet', 'SK-HEL-1', 3500, 2999, 5, 'active'),
-  ('10000000-0000-0000-0000-000000000002', (select id from categories where slug = 'anti-theft-disc-locks'), 'Test Lock', 'test-lock', 'SK-LCK-1', 1200, null, 1, 'active'),
+  ('10000000-0000-0000-0000-000000000001', (select id from categories where slug = 'scooty-helmets'), 'Test Helmet', 'test-helmet', 'SK-HEL-1', 3500, 2999, 5, 'draft'),
+  ('10000000-0000-0000-0000-000000000002', (select id from categories where slug = 'anti-theft-disc-locks'), 'Test Lock', 'test-lock', 'SK-LCK-1', 1200, null, 1, 'draft'),
   ('10000000-0000-0000-0000-000000000003', (select id from categories where slug = 'gps-trackers'), 'Draft Tracker', 'draft-tracker', 'SK-GPS-1', 0, null, 0, 'draft');
+
+-- Migration 05: publishing needs a rights-cleared image in the public bucket, and ordering is switched on explicitly.
+insert into public.product_images (product_id, url, bucket, rights_status) values
+  ('10000000-0000-0000-0000-000000000001', 'https://example.test/helmet.webp', 'product-images', 'owned'),
+  ('10000000-0000-0000-0000-000000000002', 'https://example.test/lock.webp', 'product-images', 'licensed');
+update public.products set status = 'active' where id in ('10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000002');
+update public.store_settings set ordering_enabled = true where id = 1;
 
 insert into public.coupons (code, discount_type, discount_value, min_order_amount, usage_limit, per_customer_limit)
 values ('WELCOME10', 'percent', 10, 1000, 100, 1);
@@ -29,6 +36,7 @@ do $$ begin
     insert into products (name, slug, price, status) values ('Bad', 'bad-active', 0, 'active');
     raise exception 'should have failed';
   exception when check_violation then null;
+    when raise_exception then assert sqlerrm = 'NEEDS_CLEARED_IMAGE', sqlerrm;
   end;
   begin
     insert into products (name, slug, price, sale_price) values ('Bad2', 'bad-sale', 100, 150);

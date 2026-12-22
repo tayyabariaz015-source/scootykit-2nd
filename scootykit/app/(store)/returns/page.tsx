@@ -1,9 +1,24 @@
 import type { Metadata } from "next";
 import { ContentPage } from "@/components/content/content-page";
+import { PolicyText } from "@/components/content/policy-text";
+import { getStoreSettings } from "@/lib/data/settings";
 
 export const metadata: Metadata = { title: "Return & Exchange Policy", alternates: { canonical: "/returns" } };
 
-export default function ReturnsPage() {
+// The policy written in Admin → Settings replaces the draft template below once it is saved.
+export default async function ReturnsPage() {
+  const text = (await getStoreSettings()).return_policy;
+  if (text) {
+    return (
+      <ContentPage title="Return & Exchange Policy">
+        <PolicyText text={text} />
+      </ContentPage>
+    );
+  }
+  return <DraftPolicy />;
+}
+
+function DraftPolicy() {
   return (
     <ContentPage title="Return & Exchange Policy" draft updated="[Date]">
       <h2>Eligibility</h2>

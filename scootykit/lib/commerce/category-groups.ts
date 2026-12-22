@@ -7,47 +7,49 @@ export interface CategoryGroupDef {
   slugs: string[];
 }
 
+// Blurbs describe the 10 active categories (catalogue curation 2026-12-17). The slug lists still include the
+// hidden categories so they regroup on their own if reactivated; update the blurbs then.
 export const CATEGORY_GROUPS: CategoryGroupDef[] = [
   {
     id: "safety",
     title: "Helmets & Riding Safety",
-    blurb: "Helmets, gloves, glasses & protective guards for daily rides.",
+    blurb: "Helmets and riding gloves for daily rides.",
     slugs: ["scooty-helmets", "riding-gloves", "riding-glasses", "knee-elbow-guards", "scooty-dupatta-guards"],
   },
   {
     id: "security",
-    title: "Locks & Anti-Theft",
-    blurb: "Disc locks & GPS tracking to keep your scooty protected.",
+    title: "Anti-Theft & Tracking",
+    blurb: "GPS tracking to help keep your scooty protected.",
     slugs: ["anti-theft-disc-locks", "gps-trackers"],
   },
   {
     id: "smart",
     title: "Mobile & Smart Tech",
-    blurb: "Handlebar phone mounts & helmet Bluetooth intercoms.",
+    blurb: "Mirror and handlebar phone holders.",
     slugs: ["scooty-mobile-holders", "helmet-bluetooth-intercoms"],
   },
   {
     id: "storage",
     title: "Storage & Luggage",
-    blurb: "Top boxes, front baskets & side saddle bags.",
+    blurb: "Top boxes and side saddle bags.",
     slugs: ["scooty-storage-boxes", "scooty-baskets", "scooty-side-bags"],
   },
   {
     id: "protection",
-    title: "Covers, Rain & Shielding",
-    blurb: "All-weather body covers, raincoats, windshields & stand pads.",
+    title: "Covers & Protection",
+    blurb: "Full-body covers for your parked scooty.",
     slugs: ["scooty-covers", "scooty-seat-covers", "riding-raincoats", "scooty-windshields", "scooty-parking-side-stand-pads"],
   },
   {
     id: "electrical",
     title: "Lighting & Electrical",
-    blurb: "LED headlights, loud horns & EV battery voltage meters.",
+    blurb: "LED auxiliary lights and indicators.",
     slugs: ["scooty-led-lights", "scooty-horns", "scooty-battery-voltage-meters"],
   },
   {
     id: "comfort",
-    title: "Comfort, Mirrors & Tyres",
-    blurb: "Mirrors, grips, backrests, footrests, decals & tyre care.",
+    title: "Grips & Comfort",
+    blurb: "Handlebar grips and passenger footrests.",
     slugs: [
       "scooty-mirrors",
       "scooty-handlebar-grips",

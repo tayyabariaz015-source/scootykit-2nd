@@ -182,6 +182,7 @@ export function validateImportRows(
     if (r.stock.trim() !== "") {
       const n = Number(r.stock.replace(/,/g, ""));
       if (!Number.isInteger(n) || n < 0) errors.push("Stock must be a whole number ≥ 0");
+      else if (n > 1_000_000) errors.push("Stock must be 1,000,000 or less");
       else stock = n;
     } else {
       warnings.push("No stock — will import as 0");

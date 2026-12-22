@@ -1,8 +1,10 @@
 import "server-only";
+import { cache } from "react";
 import { DEMO_PREVIEW, isSupabaseConfigured } from "@/lib/env";
 import { createPublicClient } from "@/lib/supabase/public";
 import { toNullableNumber } from "@/lib/utils";
-import type { DeliveryZone, StoreSettings } from "@/types";
+import { homepageSchema } from "@/lib/validation/schemas";
+import type { DeliveryZone, HomepageConfig, StoreSettings } from "@/types";
 
 export const DEFAULT_SETTINGS: StoreSettings = {
   store_name: "ScootyKit",
@@ -28,6 +30,18 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   social_facebook: null,
   social_instagram: null,
   social_tiktok: null,
+  // Phase 2. Until migration 05 is applied these columns don't exist, so the safe values apply.
+  ordering_enabled: false,
+  newsletter_enabled: true,
+  return_policy: null,
+  shipping_policy: null,
+  privacy_policy: null,
+  terms_conditions: null,
+  homepage: {},
+  // Migration 06. Until it is applied these stay empty and the built-in title/description apply.
+  seo_title: null,
+  seo_description: null,
+  seo_image_url: null,
 };
 
 /** A preview says what it is in the announcement bar. */
@@ -40,7 +54,8 @@ const DEMO_SETTINGS: StoreSettings = {
       : "Design preview: demo products and prices. Ordering and sign-in are switched off.",
 };
 
-export async function getStoreSettings(): Promise<StoreSettings> {
+/** Cached per request: the store layout, its metadata and the page can all ask without extra queries. */
+export const getStoreSettings = cache(async function getStoreSettings(): Promise<StoreSettings> {
   if (DEMO_PREVIEW) return DEMO_SETTINGS;
   if (!isSupabaseConfigured()) return DEFAULT_SETTINGS;
   const { data, error } = await createPublicClient().from("store_settings").select("*").eq("id", 1).maybeSingle();
@@ -52,7 +67,15 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     ...DEFAULT_SETTINGS,
     ...data,
     free_delivery_threshold: toNullableNumber(data.free_delivery_threshold),
+    ordering_enabled: data.ordering_enabled === true,
+    homepage: parseHomepage(data.homepage),
   } as StoreSettings;
+});
+
+/** Homepage selections are re-validated on read, so a bad value can only fall back to the defaults. */
+export function parseHomepage(raw: unknown): HomepageConfig {
+  const parsed = homepageSchema.safeParse(raw ?? {});
+  return parsed.success ? parsed.data : {};
 }
 
 export async function getActiveDeliveryZones(): Promise<DeliveryZone[]> {
