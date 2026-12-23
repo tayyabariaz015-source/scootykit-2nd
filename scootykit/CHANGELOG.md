@@ -2,6 +2,19 @@
 
 Newest first. Nothing here is live until it is merged to `main` and deployed with the owner's approval.
 
+## 2026-12-23: storefront basket and quick view; public launch with search engines allowed
+
+### Added
+- **Floating basket** at the middle of the right edge on every store page except cart and checkout. It shows the item count and opens the cart.
+- **Fly to basket:** on Add to cart the product image flies into the basket, then the count goes up. The success toast is gone; the "Maximum quantity reached" error stays.
+- **Product card quick actions** (on hover, always visible on touch screens): add to cart, quick view and copy link. For a product with options the cart icon opens the quick view, so a size can be chosen.
+- **Quick view** dialog with the gallery, price, stock, options and Add to cart, plus "View full details".
+
+### Changed
+- The owner approved the public launch: the site is public on https://scootykit.com, and search engines may index it (`SK_ALLOW_INDEXING=1`). Admin, account, cart and checkout pages stay out of search.
+- Store-wide search title and description set by the owner (Admin → SEO).
+- `tests/e2e/ui-flow.mjs` now also works with a database: it checks out with a real product and places the order only on a local app.
+
 ## 2026-12-22: migration 06 in production; phase 2 and phase 3 merged into `main`
 
 - The owner applied migration 06 to the production database with `owner-db-v2.mjs`: a new verified backup, then preflight, approve, apply and verify, all ALL CHECKS PASSED. Ordering stays off.

@@ -6,7 +6,17 @@ import { cn } from "@/lib/utils";
 import type { ProductImage } from "@/types";
 import { ProductImageFallback } from "./product-card";
 
-export function ProductGallery({ images, name }: { images: ProductImage[]; name: string }) {
+export function ProductGallery({
+  images,
+  name,
+  sizes = "(min-width: 1024px) 50vw, 100vw",
+  priority = true,
+}: {
+  images: ProductImage[];
+  name: string;
+  sizes?: string;
+  priority?: boolean;
+}) {
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState<Record<string, boolean>>({});
   const current = images[index];
@@ -24,6 +34,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
   return (
     <div>
       <div
+        data-fly-source
         className="group relative aspect-square overflow-hidden rounded-3xl border border-line bg-surface"
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") go(1);
@@ -38,8 +49,8 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
             src={current.url}
             alt={current.alt || `${name} — image ${index + 1}`}
             fill
-            priority={index === 0}
-            sizes="(min-width: 1024px) 50vw, 100vw"
+            priority={priority && index === 0}
+            sizes={sizes}
             className="animate-fade-up object-cover"
             onError={() => setFailed((f) => ({ ...f, [current.id]: true }))}
           />

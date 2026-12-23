@@ -5,6 +5,7 @@ import { Price } from "@/components/ui/price";
 import { discountPercent, isOnSale, isPriced } from "@/lib/commerce/pricing";
 import type { ProductSummary } from "@/types";
 import { AddToCartButton } from "./add-to-cart-button";
+import { CardActions } from "./card-actions";
 import { WishlistButton } from "./wishlist-button";
 
 export function ProductImageFallback({ label }: { label?: string }) {
@@ -22,8 +23,8 @@ export function ProductCard({ product, priority }: { product: ProductSummary; pr
   const soldOut = priced && product.stock <= 0;
   const lowStock = priced && !soldOut && product.stock <= 5;
   return (
-    <article className="sk-si group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-purple-600/35 hover:shadow-[var(--shadow-lift)]">
-      <div className="relative aspect-square overflow-hidden bg-surface">
+    <article data-fly-scope className="sk-si sk-card group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-purple-600/35 hover:shadow-[var(--shadow-lift)]">
+      <div data-fly-source className="relative aspect-square overflow-hidden bg-surface">
         <Link href={href} tabIndex={-1} aria-hidden="true" className="block h-full w-full">
           {product.image ? (
             <Image
@@ -46,6 +47,7 @@ export function ProductCard({ product, priority }: { product: ProductSummary; pr
         </div>
         {/* z-10: above the title link's full-card click area, otherwise a tap on the heart opens the product. */}
         <WishlistButton productId={product.id} productName={product.name} className="absolute right-3 top-3 z-10" />
+        <CardActions product={product} />
       </div>
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         {product.category && (

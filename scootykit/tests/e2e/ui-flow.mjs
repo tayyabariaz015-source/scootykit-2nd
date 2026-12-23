@@ -1,7 +1,10 @@
 // Browser smoke test. Requires: npm i -D puppeteer-core, a running app (npm run start -p 3100) and Chrome.
 // Usage: CHROME_PATH=/path/to/chrome node tests/e2e/ui-flow.mjs
+// Works with and without a database. With one (the shop lists products), checkout uses a real product, and the
+// final order is placed only when BASE_URL is a local app (localhost / 127.0.0.1), never on a live site.
 import puppeteer from "puppeteer-core";
 const BASE = process.env.BASE_URL || "http://localhost:3100";
+const LOCAL_APP = ["localhost", "127.0.0.1"].includes(new URL(BASE).hostname);
 const out = process.env.SCREENSHOT_DIR || "/tmp";
 const results = [];
 const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"}  ${name}${extra ? " — " + extra : ""}`); };
@@ -32,8 +35,32 @@ await new Promise((r) => setTimeout(r, 800));
 const cartText = await page.evaluate(() => document.querySelector("main").innerText);
 check("Cart refresh drops products the server doesn't confirm", cartText.includes("no longer available") || cartText.includes("Your cart is empty"));
 
-// Re-seed and go to checkout (quote fails gracefully without DB)
-await page.evaluate((l) => localStorage.setItem("scootykit:cart:v1", JSON.stringify([l])), line);
+// Is a database behind the app? Then the shop lists real products and checkout needs one of them.
+await page.goto(BASE + "/shop", { waitUntil: "networkidle0" });
+const productHrefs = await page.$$eval('main a[href^="/product/"]', (as) => [...new Set(as.map((a) => a.getAttribute("href")))]);
+const DB_MODE = productHrefs.length > 0;
+if (DB_MODE) {
+  // Add a real in-stock product without options through its own page.
+  await page.evaluate(() => localStorage.removeItem("scootykit:cart:v1"));
+  let added = false;
+  for (const href of productHrefs.slice(0, 10)) {
+    await page.goto(BASE + href, { waitUntil: "networkidle0" });
+    added = await page.evaluate(() => {
+      if (document.querySelector("main fieldset")) return false; // has options
+      const b = [...document.querySelectorAll("main button")].find((x) => x.textContent.trim() === "Add to Cart" && !x.disabled);
+      if (!b) return false;
+      b.click();
+      return true;
+    });
+    if (added) break;
+  }
+  await new Promise((r) => setTimeout(r, 1000));
+  const lines = await page.evaluate(() => JSON.parse(localStorage.getItem("scootykit:cart:v1") || "[]").length);
+  check("Database mode: a real in-stock product goes into the cart", added && lines > 0, `${lines} line(s)`);
+} else {
+  // Re-seed and go to checkout (quote fails gracefully without DB)
+  await page.evaluate((l) => localStorage.setItem("scootykit:cart:v1", JSON.stringify([l])), line);
+}
 await page.goto(BASE + "/checkout", { waitUntil: "networkidle0" });
 await page.waitForSelector("#full_name");
 await page.click("main button[type=submit]");
@@ -52,11 +79,22 @@ check("Landline / invalid mobile rejected", phoneErr === "true");
 await page.$eval("#phone", (i) => (i.value = ""));
 await page.type("#phone", "+923001234567");
 await page.screenshot({ path: `${out}/checkout-filled.png`, fullPage: true });
-await page.click("main button[type=submit]");
-await page.waitForFunction(() => document.body.innerText.includes("We couldn't place your order"), { timeout: 8000 }).catch(() => {});
-const body = await page.evaluate(() => document.body.innerText);
-check("Order submit reaches server action and fails safely without DB (no fake success)", body.includes("We couldn't place your order") && !page.url().includes("order-confirmation"));
-await page.screenshot({ path: `${out}/checkout-error.png` });
+if (!DB_MODE) {
+  await page.click("main button[type=submit]");
+  await page.waitForFunction(() => document.body.innerText.includes("We couldn't place your order"), { timeout: 8000 }).catch(() => {});
+  const body = await page.evaluate(() => document.body.innerText);
+  check("Order submit reaches server action and fails safely without DB (no fake success)", body.includes("We couldn't place your order") && !page.url().includes("order-confirmation"));
+  await page.screenshot({ path: `${out}/checkout-error.png` });
+} else if (LOCAL_APP) {
+  const cod = await page.$("#pm-cod");
+  if (cod) await cod.click();
+  await page.click("main button[type=submit]");
+  await page.waitForFunction(() => location.pathname.startsWith("/order-confirmation/"), { timeout: 20000 }).catch(() => {});
+  check("Database mode: order submit reaches the server action and opens the confirmation page (local app only)", page.url().includes("/order-confirmation/"), page.url());
+  await page.screenshot({ path: `${out}/checkout-confirmation.png` });
+} else {
+  check("Database mode on a non-local app: order submit skipped (tests never place real orders)", true);
+}
 
 // Track order validation
 await page.goto(BASE + "/track-order", { waitUntil: "networkidle0" });
