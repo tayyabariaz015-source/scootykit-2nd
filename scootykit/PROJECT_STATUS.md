@@ -1,15 +1,27 @@
 # Project status
 
-Updated 2026-12-22. `main` now contains phase 2 and phase 3 (merge of `phase3-admin-backend`). Pushing `main` does not deploy: `vercel.json` switches git deploys off for it, and production is deployed separately, behind Vercel's login.
+Updated 2026-12-23. `main` contains phases 2–4 (backend, admin, dashboard) and the storefront basket / quick view. Pushing `main` does not deploy: `vercel.json` switches git deploys off for it, and production is deployed separately by the owner's approved method.
 
 ## Where things are
 
 | | State |
 | --- | --- |
-| Production database | **Migrations 05 and 06 applied by the owner on 2026-12-22** (backup, preflight, approve, apply, verify: ALL CHECKS PASSED for both). Ordering is off. |
-| Production app (Vercel, login-protected) | Until the next protected deploy: the 2026-12-18 curated demo build, which does not use the database. `main` now matches the database. The phase-1 app (41a63da) is not compatible with it and must not be deployed again. |
+| Production database | **Migrations 05 and 06 applied by the owner on 2026-12-22** (backup, preflight, approve, apply, verify: ALL CHECKS PASSED for both). **Ordering is on since 2026-12-23** (Cash on Delivery; bank transfer off). |
+| Production app | `main` (phase 4) on **https://scootykit.com** (www redirects to it), using the database. The phase-1 app (41a63da) is not compatible with the database and must not be deployed again. |
 | Migration 06 (phase 3) | Applied in production on 2026-12-22. See `supabase/MIGRATIONS.md`. |
-| Public launch | Not approved. Ordering is off, indexing is blocked, and the deployment is protected. |
+| Public launch | **Public since 2026-12-23** (owner approval). Vercel Authentication is off for the production domains only; preview deployments stay protected. **Search engines are allowed since the 2026-12-23 release** (`SK_ALLOW_INDEXING=1` in Production, owner approval): `robots.txt` allows the shop and blocks admin, account, cart and checkout pages. |
+| Store search texts | Set on 2026-12-23 (owner's wording): title "ScootyKit — Scooty & Electric Scooter Accessories in Pakistan", description "Helmets, riding gloves, covers, mobile holders, GPS trackers, top boxes, LED lights and more for your scooty. Cash on Delivery all over Pakistan." Editable in Admin → SEO. |
+| Still to finish while live | Contact details, policy texts, Supabase Site URL (email links), real product photos. |
+
+## Catalogue (owner decisions, 2026-12-23)
+
+- The 20 curated products (10 categories × 2) are ScootyKit's real products. All 20 are active and sellable.
+- **Images:** the AI renders are used as the product images by the owner's decision. They are in the public product-images storage with their rights recorded, and every product text says the images are illustrative. The rights basis is kept in the private asset register (outside this repo).
+- **Prices:** the proposed selling prices from the private pricing report are the real selling prices.
+- **Stock:** 5 per product as the owner's starting number, to be corrected in Inventory.
+- **Options:** only the Full-Finger Riding Gloves have options (sizes S / M / L, same price, stock S 1 · M 2 · L 2), because that is the only listing that clearly offers them. The reasons for the other 19 are in the private pricing report.
+- A rollback snapshot of these 20 products (and their options, images and categories) from before the change is kept privately, outside the repo.
+- One internal Cash on Delivery test order was placed on 2026-12-23 to check checkout; it is to be cancelled in admin so its stock returns.
 
 ## Admin features
 
@@ -63,3 +75,6 @@ Everything ran against embedded PostgreSQL and a local gateway on 127.0.0.1, wit
 - **Admin pages and the layout's admin check run at the same time.** When a non-admin opens an admin URL, a page can start its queries before the redirect happens. The database refuses them (`FORBIDDEN`), so no data is shown, but the server log gets an error line. This was there before phase 3.
 - **Store settings are cached on the static policy pages.** These pages (privacy, returns, shipping, terms) are cached. A save in the admin refreshes them, but a change made directly in the database shows only after the cache expires.
 - **Shared SKUs from before 06.** SKUs that are shared before migration 06 must be fixed by hand. Inventory lists them.
+- **`/shop` and the noindex setting.** `/shop` sets its own `robots` value (noindex only for search results), which replaces the site-wide value. With indexing on this is the intended behaviour; on a build without `SK_ALLOW_INDEXING` the `X-Robots-Tag` header and `robots.txt` still keep it out of search.
+- **Admin form labels in public JavaScript.** `lib/validation/schemas.ts` holds both the checkout and the admin product schemas, so the checkout, login and product pages load the admin field labels (for example "Cost price", "MOQ"). No values are included. Split the admin schemas into their own file in the next code release.
+- **"Illustrative image" note is text only.** It is a sentence at the end of each product's short description. A proper caption under the gallery is planned for the next code release.

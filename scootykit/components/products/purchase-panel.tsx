@@ -10,7 +10,8 @@ import { useOrderingOpen } from "./ordering-context";
 import { QuantitySelector } from "./quantity-selector";
 import { WishlistButton } from "./wishlist-button";
 
-export function PurchasePanel({ product }: { product: ProductSummary }) {
+/** `quick`: the compact version inside a product card quick view (no Buy Now, no wishlist button). */
+export function PurchasePanel({ product, quick }: { product: ProductSummary; quick?: boolean }) {
   const lines = useCart();
   const orderingOpen = useOrderingOpen();
   const options = product.variants ?? [];
@@ -56,11 +57,15 @@ export function PurchasePanel({ product }: { product: ProductSummary }) {
           {inCart > 0 && <span className="text-sm text-muted">{inCart} already in your cart</span>}
         </div>
       )}
-      <div className="grid gap-2.5 sm:grid-cols-[1fr_1fr_auto]">
+      {quick ? (
         <AddToCartButton product={product} variant={variant} quantity={quantity} size="lg" className="h-12 w-full" />
-        {!soldOut && <AddToCartButton product={product} variant={variant} quantity={quantity} size="lg" buyNow className="h-12 w-full" />}
-        <WishlistButton productId={product.id} productName={product.name} withLabel />
-      </div>
+      ) : (
+        <div className="grid gap-2.5 sm:grid-cols-[1fr_1fr_auto]">
+          <AddToCartButton product={product} variant={variant} quantity={quantity} size="lg" className="h-12 w-full" />
+          {!soldOut && <AddToCartButton product={product} variant={variant} quantity={quantity} size="lg" buyNow className="h-12 w-full" />}
+          <WishlistButton productId={product.id} productName={product.name} withLabel />
+        </div>
+      )}
       {!soldOut && available === 0 && <p className="text-sm text-amber-700">You have the maximum available quantity in your cart.</p>}
     </div>
   );

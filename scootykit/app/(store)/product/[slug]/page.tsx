@@ -110,7 +110,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         ]}
       />
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
+      <div data-fly-scope className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
         <ProductGallery images={product.images} name={product.name} />
 
         <div>

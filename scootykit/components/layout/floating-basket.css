@@ -1,0 +1,105 @@
+/* ------------------------------------------------------------------
+   Floating basket (components/layout/floating-basket.tsx): a purple
+   tab pinned to the middle of the right edge, lime count badge. It sits
+   between the WhatsApp (bottom-left) and back-to-top (bottom-right)
+   buttons' layer (z-40) and the header/menus (z-50).
+------------------------------------------------------------------- */
+.sk-basket {
+  position: fixed;
+  z-index: 40;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 46px;
+  padding-left: 2px;
+  border-radius: 14px 0 0 14px;
+  background: #55428b;
+  color: #d0ff00;
+  box-shadow: 0 12px 26px -12px rgb(36 36 42 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  transition: background-color 0.2s ease, width 0.2s ease;
+}
+.sk-basket:hover {
+  background: #3d2e69;
+}
+.sk-basket:focus-visible {
+  outline: 2px solid #d0ff00;
+  outline-offset: 2px;
+}
+.sk-basket-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.sk-basket-icon svg {
+  width: 19px;
+  height: 19px;
+}
+.sk-basket-count {
+  position: absolute;
+  top: -10px;
+  left: -12px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #d0ff00;
+  color: #24242a;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 0 2px #55428b;
+}
+@media (min-width: 640px) {
+  .sk-basket {
+    width: 56px;
+    height: 62px;
+    border-radius: 16px 0 0 16px;
+  }
+  .sk-basket:hover {
+    width: 62px;
+  }
+  .sk-basket-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+  .sk-basket-count {
+    min-width: 21px;
+    height: 21px;
+    font-size: 11px;
+  }
+}
+
+/* The small product image that flies into the basket (lib/client/fly-to-basket.ts) */
+.sk-flyer {
+  position: fixed;
+  z-index: 1000;
+  top: 0;
+  left: 0;
+  border-radius: 14px;
+  object-fit: cover;
+  background: #ede7f8;
+  box-shadow: 0 10px 24px -8px rgb(36 36 42 / 0.45), 0 0 0 2px #fffcf6;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+span.sk-flyer {
+  background: radial-gradient(circle, #d0ff00 0 22%, #55428b 24%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-basket,
+  .sk-basket:hover {
+    transition: none;
+  }
+}
+
+@media print {
+  .sk-basket {
+    display: none;
+  }
+}

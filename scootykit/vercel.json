@@ -5,6 +5,7 @@
       "phase3-admin-backend": false,
       "phase4-admin-dashboard": false,
       "dashboard-logo-animation": false,
+      "storefront-basket-quickview": false,
       "main": false
     }
   }

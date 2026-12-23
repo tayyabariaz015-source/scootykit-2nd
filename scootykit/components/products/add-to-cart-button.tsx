@@ -1,6 +1,8 @@
 "use client";
 import { ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
+import type { MouseEvent } from "react";
+import { addToBasket } from "@/lib/client/add-to-basket";
 import { addToCart, lineKey, toCartItem, useCart } from "@/lib/client/cart-store";
 import { toast } from "@/lib/client/toast-store";
 import { isPriced } from "@/lib/commerce/pricing";
@@ -37,25 +39,20 @@ export function AddToCartButton({
   const soldOut = stock <= 0;
   const maxed = !soldOut && inCart >= Math.min(stock, 50);
 
-  function handle() {
-    if (buyNow && inCart > 0) {
-      router.push("/checkout");
-      return;
-    }
-    const { added, capped } = addToCart(toCartItem(product, variant), quantity);
-    if (added === 0) {
-      toast({ title: "Maximum quantity reached", description: `Only ${stock} available.`, tone: "error" });
-      return;
-    }
+  function handle(event: MouseEvent<HTMLButtonElement>) {
     if (buyNow) {
+      if (inCart === 0) {
+        const { added } = addToCart(toCartItem(product, variant), quantity);
+        if (added === 0) {
+          toast({ title: "Maximum quantity reached", description: `Only ${stock} available.`, tone: "error" });
+          return;
+        }
+      }
       router.push("/checkout");
       return;
     }
-    toast({
-      title: capped ? `Added ${added} (stock limit reached)` : "Added to cart",
-      description: variant ? `${product.name} (${variant.name})` : product.name,
-      action: { label: "View cart", href: "/cart" },
-    });
+    // The image flies into the floating basket; the page itself does not change.
+    addToBasket(product, variant, quantity, event.currentTarget);
   }
 
   if (!isPriced(product)) {

@@ -1,0 +1,168 @@
+/* Product card quick actions: a slim purple bar that slides up over the bottom of the card image. */
+.sk-ca {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 10; /* above the title link's full-card click area */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: 42px;
+  background: rgb(85 66 139 / 0.94);
+  backdrop-filter: blur(6px);
+  transform: translateY(101%);
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sk-card:hover .sk-ca,
+.sk-card:has(:focus-visible) .sk-ca,
+.sk-ca:focus-within {
+  transform: translateY(0);
+}
+.sk-ca-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: #fffcf6;
+  transition: background-color 150ms, color 150ms;
+}
+.sk-ca-btn + .sk-ca-btn {
+  box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.16);
+}
+.sk-ca-btn svg {
+  width: 19px;
+  height: 19px;
+}
+.sk-ca-btn:hover {
+  background: #d0ff00;
+  color: #3d2e69;
+}
+.sk-ca-btn:focus-visible {
+  outline: 3px solid #d0ff00;
+  outline-offset: -3px;
+}
+.sk-ca-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+.sk-ca-btn[aria-disabled="true"] svg {
+  opacity: 0.45;
+}
+.sk-ca-btn[aria-disabled="true"]:hover {
+  background: transparent;
+  color: #fffcf6;
+}
+
+/* Tooltip above each button: on hover, keyboard focus, or after a tap ("Link copied", "Out of stock"). */
+.sk-ca-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #24242a;
+  color: #fffcf6;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity 140ms, transform 140ms;
+}
+.sk-ca-btn:first-child .sk-ca-tip {
+  left: 6px;
+  transform: translate(0, 4px);
+}
+.sk-ca-btn:last-child .sk-ca-tip {
+  left: auto;
+  right: 6px;
+  transform: translate(0, 4px);
+}
+.sk-ca-btn:hover .sk-ca-tip,
+.sk-ca-btn:focus-visible .sk-ca-tip,
+.sk-ca-btn[data-tip-open] .sk-ca-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.sk-ca-btn:first-child:hover .sk-ca-tip,
+.sk-ca-btn:first-child:focus-visible .sk-ca-tip,
+.sk-ca-btn:first-child[data-tip-open] .sk-ca-tip,
+.sk-ca-btn:last-child:hover .sk-ca-tip,
+.sk-ca-btn:last-child:focus-visible .sk-ca-tip,
+.sk-ca-btn:last-child[data-tip-open] .sk-ca-tip {
+  transform: translate(0, 0);
+}
+.sk-ca-btn[data-tip-open] .sk-ca-tip {
+  background: #3d2e69;
+  color: #d0ff00;
+}
+
+/* Touch screens (no hover): three small round icons always on show at the bottom of the image. */
+@media (hover: none) {
+  .sk-ca {
+    left: 50%;
+    right: auto;
+    bottom: 8px;
+    display: flex;
+    gap: 5px;
+    height: auto;
+    background: none;
+    backdrop-filter: none;
+    transform: translateX(-50%);
+    transition: none;
+  }
+  .sk-card:hover .sk-ca,
+  .sk-card:has(:focus-visible) .sk-ca,
+  .sk-ca:focus-within {
+    transform: translateX(-50%);
+  }
+  .sk-ca-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: rgb(85 66 139 / 0.92);
+    box-shadow: 0 2px 8px rgb(37 27 66 / 0.25);
+  }
+  .sk-ca-btn + .sk-ca-btn {
+    box-shadow: 0 2px 8px rgb(37 27 66 / 0.25);
+  }
+  .sk-ca-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+  .sk-ca-btn:hover,
+  .sk-ca-btn[aria-disabled="true"]:hover {
+    background: rgb(85 66 139 / 0.92);
+    color: #fffcf6;
+  }
+  /* Only the tap-feedback tooltip; hover/focus tooltips would stick after a tap. */
+  .sk-ca-btn:hover .sk-ca-tip,
+  .sk-ca-btn:focus-visible .sk-ca-tip {
+    opacity: 0;
+  }
+  .sk-ca-btn[data-tip-open] .sk-ca-tip {
+    opacity: 1;
+  }
+  .sk-ca-btn .sk-ca-tip,
+  .sk-ca-btn:first-child .sk-ca-tip,
+  .sk-ca-btn:last-child .sk-ca-tip {
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, 0);
+  }
+  .sk-ca-btn:first-child[data-tip-open] .sk-ca-tip,
+  .sk-ca-btn:last-child[data-tip-open] .sk-ca-tip {
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-ca,
+  .sk-ca-tip {
+    transition: none;
+  }
+}
+@media print {
+  .sk-ca {
+    display: none;
+  }
+}

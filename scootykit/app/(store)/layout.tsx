@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
+import { FloatingBasket } from "@/components/layout/floating-basket";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { OrderingProvider } from "@/components/products/ordering-context";
@@ -23,6 +24,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
         <OrderingProvider open={settings.ordering_enabled}>{children}</OrderingProvider>
       </main>
       <Footer settings={settings} categories={categories} />
+      <FloatingBasket />
     </>
   );
 }
