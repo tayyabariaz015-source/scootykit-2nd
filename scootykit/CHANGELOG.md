@@ -2,6 +2,11 @@
 
 Newest first. Nothing here is live until it is merged to `main` and deployed with the owner's approval.
 
+## 2026-12-23: bigger floating basket on phones (owner request)
+
+### Changed
+- **Floating basket on phones (below 640px):** back from the 16px slim tab to about 87% of the original phone tab: 33 x 40 (was 38 x 46), bag icon 17px, count badge 16px with the original 10px bold text, inside the tab's top-left corner. An invisible 44 x 48 tap area at the right edge makes it easy to hit. It stays at the middle of the right edge; at the top of the page the hero text is free, and while scrolling it covers at most the last letters of a line (less than the original). Tablet and desktop unchanged (56 x 62, never shrunk).
+
 ## 2026-12-23: footer tweaks on phones (owner request)
 
 ### Changed (phones only, below 640px; tablet and desktop unchanged)

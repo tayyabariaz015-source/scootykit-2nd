@@ -162,7 +162,7 @@ for (const [label, mobile] of [
     check(`${label} ${name}: basket on screen`, basket && basket.w > 0);
     check(`${label} ${name}: basket pinned to the right edge`, basket && Math.abs(basket.r - vw.w) <= 1, basket && `right ${basket.r} of ${vw.w}`);
     check(`${label} ${name}: basket vertically centred`, basket && Math.abs(basket.y + basket.h / 2 - vw.h / 2) <= 2, basket && `centre ${basket.y + basket.h / 2} vs ${vw.h / 2}`);
-    check(`${label} ${name}: basket size`, basket && (mobile ? basket.w === 16 && basket.h === 64 : basket.w === 56 && basket.h === 62), basket && `${basket.w}×${basket.h}`);
+    check(`${label} ${name}: basket size`, basket && (mobile ? basket.w === 33 && basket.h === 40 : basket.w === 56 && basket.h === 62), basket && `${basket.w}×${basket.h}`);
     check(`${label} ${name}: header has no cart button`, (await page.$$('header a[href="/cart"]')).length === 0);
     // Scroll so the back-to-top button appears too.
     await page.evaluate(() => window.scrollTo({ top: 1400, behavior: "instant" }));
@@ -438,10 +438,11 @@ await section("reduced motion", async () => {
 });
 
 // ---------------------------------------------------------------------------
-// 4b. No header cart button; hero buttons on one line on phones; slim basket tab that covers no text;
+// 4b. No header cart button; hero buttons on one line on phones; phone basket (33 x 40, 44 x 48 tap area) that
+//     leaves the hero text free and covers at most the last letters of a line while scrolling;
 //     keyboard order. Phones 320/375/414, tablet 768, desktop 1440.
 // ---------------------------------------------------------------------------
-/** Text lines (of visible text in the page) that the basket covers. */
+/** Text lines (of visible text in the page) that the basket covers, with how many px of each line it covers. */
 const textUnderBasket = (page) =>
   page.evaluate(() => {
     const b = document.querySelector("[data-basket]").getBoundingClientRect();
@@ -456,7 +457,7 @@ const textUnderBasket = (page) =>
       const range = document.createRange();
       range.selectNodeContents(n);
       for (const r of range.getClientRects()) {
-        if (r.width && r.right > b.left + 0.5 && r.left < b.right && r.bottom > b.top && r.top < b.bottom) hits.push(n.textContent.trim().slice(0, 40));
+        if (r.width && r.right > b.left + 0.5 && r.left < b.right && r.bottom > b.top && r.top < b.bottom) hits.push({ text: n.textContent.trim().slice(0, 40), ov: Math.round(Math.min(r.right, b.right) - Math.max(r.left, b.left)) });
       }
     }
     return hits;
@@ -503,7 +504,7 @@ const heroButtons = (page) =>
       pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     };
   });
-await section("header, hero buttons and slim tab", async () => {
+await section("header, hero buttons and phone basket", async () => {
   for (const w of [320, 375, 414]) {
     const ctx = await browser.createBrowserContext();
     const page = await ctx.newPage();
@@ -535,27 +536,45 @@ await section("header, hero buttons and slim tab", async () => {
     check(`${w}px: hero labels fit without overflow`, !s.overflow && !c.overflow && !hb.pageOverflow, `${s.text} | ${c.text}`);
     check(`${w}px: hero labels ${short ? "short" : "full"}`, short ? s.text === "Shop Now" && c.text === "Categories" : s.text === "Shop Accessories" && c.text === "Explore Categories", `${s.text} | ${c.text}`);
     const tab = await rect(page, "[data-basket]");
-    check(`${w}px: basket is a slim tab on the right edge, middle`, tab.w === 16 && tab.h === 64 && Math.abs(tab.r - w) <= 0.5 && Math.abs(tab.y + tab.h / 2 - 400) <= 1, JSON.stringify(tab));
+    check(`${w}px: basket on the right edge, middle, about 87% of the original 38 x 46`, tab.w === 33 && tab.h === 40 && Math.abs(tab.r - w) <= 0.5 && Math.abs(tab.y + tab.h / 2 - 400) <= 1, JSON.stringify(tab));
+    // Tap area: every point of a 44 x 44 square at the right edge, around the basket centre, opens the basket.
+    const tap = await page.evaluate(() => {
+      const b = document.querySelector("[data-basket]").getBoundingClientRect();
+      const cy = b.top + b.height / 2;
+      const pts = [];
+      // x from 1px inside the right edge (the last pixel column) to 43.5px in
+      for (const dx of [1, 22, 43.5]) for (const dy of [-21.5, 0, 21.5]) pts.push([innerWidth - dx, cy + dy]);
+      return pts.filter(([x, y]) => !document.elementFromPoint(x, y)?.closest("[data-basket]")).map((p) => p.map(Math.round).join(","));
+    });
+    check(`${w}px: tap area at least 44 x 44`, tap.length === 0, tap.join(" ") || "all 9 points hit the basket");
     for (const y of [0, 500, 1200, 2000]) {
       await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
       await sleep(250);
       const hits = await textUnderBasket(page);
-      check(`${w}px: basket covers no text (scrolled ${y}px)`, hits.length === 0, hits.slice(0, 3).join(" | "));
+      const most = Math.max(0, ...hits.map((h) => h.ov));
+      // At the top the hero text is free; further down a line may pass behind the tab, by at most the 17px it reaches past the page margin.
+      check(`${w}px: basket ${y === 0 ? "leaves the hero text free" : "covers at most the last letters of a line"} (scrolled ${y}px)`, y === 0 ? hits.length === 0 : most <= 17, hits.slice(0, 3).map((h) => `${h.text} (${h.ov}px)`).join(" | ") || "nothing covered");
     }
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await sleep(200);
     await page.screenshot({ path: `${OUT}/mobile-${w}-home.png` });
-    // The count sits inside the slim tab.
+    // The count sits inside the tab and keeps the original 10px text.
     await page.evaluate((l) => localStorage.setItem("scootykit:cart:v1", JSON.stringify([l])), { productId: A.id, slug: A.slug, name: A.name, price: Number(A.price), salePrice: null, image: null, stock: A.stock, quantity: 3 });
     await go(page, "/");
     await sleep(600);
     const inTab = await page.evaluate(() => {
       const b = document.querySelector("[data-basket]").getBoundingClientRect();
       const c = document.querySelector("[data-basket-count]").getBoundingClientRect();
-      return { count: document.querySelector("[data-basket-count]").textContent, inside: c.left >= b.left - 0.5 && c.right <= b.right + 0.5 && c.top >= b.top && c.bottom <= b.bottom };
+      const cs = getComputedStyle(document.querySelector("[data-basket-count]"));
+      return { count: document.querySelector("[data-basket-count]").textContent, inside: c.left >= b.left - 0.5 && c.right <= b.right + 0.5 && c.top >= b.top && c.bottom <= b.bottom, h: c.height, font: cs.fontSize, weight: cs.fontWeight };
     });
-    check(`${w}px: count shown inside the slim tab`, inTab.count === "3" && inTab.inside, JSON.stringify(inTab));
+    check(`${w}px: count badge inside the tab and readable (16px, 10px bold)`, inTab.count === "3" && inTab.inside && inTab.h === 16 && inTab.font === "10px" && Number(inTab.weight) >= 700, JSON.stringify(inTab));
     await page.screenshot({ path: `${OUT}/mobile-${w}-basket-count.png`, clip: { x: w - 120, y: 330, width: 120, height: 140 } });
+    // A real finger tap at the left edge of the tap area, outside the visible tab, opens the cart.
+    const cy = await page.$eval("[data-basket]", (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; });
+    await page.touchscreen.tap(w - 43, cy + 20);
+    await page.waitForFunction(() => location.pathname === "/cart", { timeout: 10000 }).catch(() => {});
+    check(`${w}px: a tap beside the tab (inside the 44px area) opens the cart`, new URL(page.url()).pathname === "/cart", page.url());
     await ctx.close();
   }
   for (const [label, w, h] of [["tablet", 768, 1024], ["desktop", 1440, 900]]) {

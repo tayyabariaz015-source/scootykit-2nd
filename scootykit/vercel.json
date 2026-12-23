@@ -8,6 +8,7 @@
       "storefront-basket-quickview": false,
       "storefront-mobile-polish": false,
       "footer-mobile-polish": false,
+      "basket-mobile-size": false,
       "main": false
     }
   }
