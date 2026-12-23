@@ -40,12 +40,17 @@ export function Hero({ settings }: { settings: StoreSettings }) {
           <p style={{ "--sk-d": "220ms" } as React.CSSProperties} className="sk-hero-in mt-5 max-w-lg text-lg leading-relaxed text-ink-soft">
             Discover premium accessories designed to make every scooty ride safer, smarter, and more comfortable.
           </p>
-          <div style={{ "--sk-d": "340ms" } as React.CSSProperties} className="sk-hero-in mt-8 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/shop" size="lg">
-              Shop Accessories <ArrowRight className="h-4.5 w-4.5" />
+          {/* Phones: both buttons on one line, half width each, with slightly smaller text and padding;
+              below 410px the shorter labels. From 640px (tablet, desktop) exactly as before. */}
+          <div style={{ "--sk-d": "340ms" } as React.CSSProperties} className="sk-hero-in mt-8 grid grid-cols-2 gap-2.5 sm:flex sm:flex-row sm:gap-3">
+            <ButtonLink href="/shop" size="lg" className="max-sm:px-3 max-sm:text-[15px]">
+              <span className="min-[410px]:hidden">Shop Now</span>
+              <span className="hidden min-[410px]:inline">Shop Accessories</span>
+              <ArrowRight className="h-4.5 w-4.5" />
             </ButtonLink>
-            <ButtonLink href="/categories" size="lg" variant="outline">
-              Explore Categories
+            <ButtonLink href="/categories" size="lg" variant="outline" className="max-sm:px-3 max-sm:text-[15px]">
+              <span className="min-[410px]:hidden">Categories</span>
+              <span className="hidden min-[410px]:inline">Explore Categories</span>
             </ButtonLink>
           </div>
           <ul style={{ "--sk-d": "460ms" } as React.CSSProperties} className="sk-hero-in mt-10 flex flex-wrap gap-x-6 gap-y-3">

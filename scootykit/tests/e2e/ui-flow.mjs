@@ -20,8 +20,9 @@ await page.goto(BASE + "/", { waitUntil: "networkidle0" });
 const line = { productId: "10000000-0000-4000-8000-000000000001", slug: "test-helmet", name: "Half Face Helmet (test)", price: 3500, salePrice: 2999, image: null, stock: 4, quantity: 2 };
 await page.evaluate((l) => localStorage.setItem("scootykit:cart:v1", JSON.stringify([l])), line);
 await page.reload({ waitUntil: "networkidle0" });
-const badge = await page.$eval('a[href="/cart"]', (a) => a.getAttribute("aria-label"));
-check("Header cart badge reads persisted cart", badge.includes("2 items"), badge);
+const badge = await page.$eval("[data-basket]", (a) => a.getAttribute("aria-label"));
+check("Floating basket reads persisted cart", badge.includes("2 items"), badge);
+check("Header has no cart button (the floating basket opens the cart)", (await page.$$('header a[href="/cart"]')).length === 0);
 
 // Mega menu + mobile menu
 await page.click("button[aria-controls]");

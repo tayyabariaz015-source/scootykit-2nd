@@ -2,6 +2,13 @@
 
 Newest first. Nothing here is live until it is merged to `main` and deployed with the owner's approval.
 
+## 2026-12-23: header Track Order button, mobile hero buttons, slim basket tab (owner request)
+
+### Changed
+- **Header:** the Cart button is gone on all screen sizes; the floating basket opens the cart. In its place, in the same style, is a **Track Order** button (`/track-order`; icon only on phones). "Track Order" is no longer in the navigation menu (desktop and mobile). The header's side columns are 14.25rem from 768px up, so the button fits beside Account and Wishlist.
+- **Mobile hero buttons:** on phones (below 640px) "Shop Accessories" and "Explore Categories" sit side by side on one line, half width each, with slightly smaller text and padding; below 410px they read "Shop Now" and "Categories". Tablet and desktop are unchanged.
+- **Floating basket on phones:** a slim 16px tab on the right edge, inside the page margin, so it no longer covers text; the count sits above the bag. Desktop and tablet are unchanged. The basket now comes right after the header in the page order, so keyboard and screen-reader users reach it early ("Cart (n items)").
+
 ## 2026-12-23: storefront basket and quick view; public launch with search engines allowed
 
 ### Added
