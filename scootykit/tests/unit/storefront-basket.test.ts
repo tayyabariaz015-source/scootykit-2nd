@@ -148,9 +148,18 @@ describe("storefront wiring", () => {
     expect(read("components/layout/floating-basket.tsx")).toMatch(/aria-label=\{`Cart \(/);
   });
 
-  it("makes the basket a 16px tab on phones only and keeps tablet/desktop at 56 x 62", () => {
+  it("makes the phone basket about 87% of the original 38 x 46 with a 44 x 48 tap area, and keeps tablet/desktop at 56 x 62", () => {
     const css = read("components/layout/floating-basket.css");
-    expect(css).toMatch(/@media \(max-width: 639\.98px\)\s*\{\s*\.sk-basket\s*\{[^}]*width:\s*16px;[^}]*height:\s*64px/);
+    // the original phone tab (base rule)
+    expect(css).toMatch(/\.sk-basket\s*\{[^}]*width:\s*38px;[^}]*height:\s*46px/);
+    const phone = css.slice(css.indexOf("@media (max-width: 639.98px)"), css.indexOf("@media (min-width: 640px)"));
+    expect(phone).toMatch(/\.sk-basket\s*\{[^}]*width:\s*33px;[^}]*height:\s*40px/);
+    expect(phone).toMatch(/\.sk-basket::after\s*\{[^}]*content:\s*"";[^}]*right:\s*0;[^}]*width:\s*44px;[^}]*height:\s*48px/);
+    expect(phone).toMatch(/\.sk-basket-icon svg\s*\{[^}]*width:\s*17px;[^}]*height:\s*17px/);
+    expect(phone).toMatch(/\.sk-basket-count\s*\{[^}]*min-width:\s*16px;[^}]*height:\s*16px/);
+    // the count keeps the original 10px bold text on phones
+    expect(phone).not.toContain("font-size");
+    expect(css).toMatch(/\.sk-basket-count\s*\{[^}]*font-size:\s*10px;[^}]*font-weight:\s*800/);
     expect(css).toMatch(/@media \(min-width: 640px\)\s*\{\s*\.sk-basket\s*\{[^}]*width:\s*56px;[^}]*height:\s*62px/);
   });
 
@@ -180,6 +189,7 @@ describe("storefront wiring", () => {
     const vercel = JSON.parse(read("vercel.json"));
     expect(vercel.git.deploymentEnabled["storefront-basket-quickview"]).toBe(false);
     expect(vercel.git.deploymentEnabled["storefront-mobile-polish"]).toBe(false);
+    expect(vercel.git.deploymentEnabled["basket-mobile-size"]).toBe(false);
     expect(vercel.git.deploymentEnabled.main).toBe(false);
   });
 });
