@@ -93,16 +93,22 @@ export function Footer({ settings, categories }: { settings: StoreSettings; cate
           </FooterColumn>
 
           <FooterColumn title="Contact Us" className="col-span-2 md:col-span-1">
-            <ul className="space-y-4">
+            {/* Phones (below 640px): Phone and WhatsApp side by side in two equal columns, Email (and address,
+                hours) below on its own line; a number wraps inside its column. From 640px exactly as before. */}
+            <ul className="space-y-4 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-4 max-sm:space-y-0">
               {contacts.map(({ label, Icon, value, href }) => (
-                <li key={label} className="flex items-center gap-3">
+                <li key={label} className={label === "Email" ? "flex items-center gap-3 max-sm:col-span-2" : "flex items-center gap-3 max-sm:min-w-0"}>
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-purple-900/15 bg-white text-purple-900">
                     <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-xs font-bold uppercase tracking-wider text-muted">{label}</span>
                     {value ? (
-                      <a href={href} className="sk-link break-all font-medium" {...(label === "WhatsApp" ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                      <a
+                        href={href}
+                        className={label === "Email" ? "sk-link break-all font-medium" : "sk-link break-all font-medium max-sm:[word-break:normal] max-sm:[overflow-wrap:anywhere]"}
+                        {...(label === "WhatsApp" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      >
                         {value}
                       </a>
                     ) : (
@@ -112,13 +118,13 @@ export function Footer({ settings, categories }: { settings: StoreSettings; cate
                 </li>
               ))}
               {settings.business_address && (
-                <li className="flex items-start gap-3">
+                <li className="flex items-start gap-3 max-sm:col-span-2">
                   <MapPin className="mx-[11px] mt-1 h-[18px] w-[18px] shrink-0 text-purple-900" aria-hidden="true" />
                   <span>{settings.business_address}</span>
                 </li>
               )}
               {settings.business_hours && (
-                <li className="flex items-start gap-3">
+                <li className="flex items-start gap-3 max-sm:col-span-2">
                   <Clock className="mx-[11px] mt-1 h-[18px] w-[18px] shrink-0 text-purple-900" aria-hidden="true" />
                   <span>{settings.business_hours}</span>
                 </li>
@@ -130,10 +136,12 @@ export function Footer({ settings, categories }: { settings: StoreSettings; cate
           </FooterColumn>
         </div>
 
+        {/* Phones: About is hidden here (the page stays at /about and in the tablet/desktop footer) and the other
+            three links sit on one line with slightly smaller text and spacing. */}
         <div className="container-page">
-          <ul className="flex flex-wrap justify-center gap-x-7 gap-y-2 border-t border-line py-4 text-sm text-ink/80">
+          <ul className="flex flex-wrap justify-center gap-x-7 gap-y-2 border-t border-line py-4 text-sm text-ink/80 max-sm:flex-nowrap max-sm:gap-x-4 max-sm:whitespace-nowrap max-sm:text-[13px]">
             {COMPANY_LINKS.map((l) => (
-              <li key={l.href}>
+              <li key={l.href} className={l.href === "/about" ? "max-sm:hidden" : undefined}>
                 <Link href={l.href} className="sk-link">
                   {l.label}
                 </Link>
@@ -157,7 +165,8 @@ export function Footer({ settings, categories }: { settings: StoreSettings; cate
                   <Building2 className="h-4 w-4 text-lime-400" aria-hidden="true" /> Bank Transfer
                 </span>
               )}
-              <span>Prices in Pakistani Rupees (PKR)</span>
+              {/* hidden on phones (owner request); tablet and desktop unchanged */}
+              <span className="max-sm:hidden">Prices in Pakistani Rupees (PKR)</span>
             </div>
           </div>
         </div>
