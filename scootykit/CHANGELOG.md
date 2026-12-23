@@ -2,6 +2,14 @@
 
 Newest first. Nothing here is live until it is merged to `main` and deployed with the owner's approval.
 
+## 2026-12-23: footer tweaks on phones (owner request)
+
+### Changed (phones only, below 640px; tablet and desktop unchanged)
+- **Contact Us:** Phone and WhatsApp side by side in two equal columns (same icon and label style); Email, and the address and hours when saved, below on their own line. A number wraps inside its column. "Send us a message" unchanged.
+- **Purple bar:** the line "Prices in Pakistani Rupees (PKR)" is hidden; the copyright and payment lines stay.
+- **Links row:** "About ScootyKit" is hidden; Shop, Privacy Policy and Terms & Conditions sit on one line, centred, at 13px with 16px spacing. The About page stays at `/about`, in the sitemap and in the tablet/desktop footer.
+- New tests: `tests/unit/footer-mobile.test.ts` and `tests/e2e/footer-mobile.mjs` (320, 375, 414, 640, 768, 1024, 1440px; with and without saved contact details on the local stack).
+
 ## 2026-12-23: header Track Order button, mobile hero buttons, slim basket tab (owner request)
 
 ### Changed
