@@ -20,11 +20,13 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
     <>
       <AnnouncementBar settings={settings} />
       <Header categories={categories.map((c) => ({ name: c.name, slug: c.slug, icon: c.icon }))} />
+      {/* Right after the header in the page order, so keyboard and screen-reader users reach the cart early
+          (it is fixed to the middle of the right edge, so its place here does not change the layout). */}
+      <FloatingBasket />
       <main id="main" className="flex-1">
         <OrderingProvider open={settings.ordering_enabled}>{children}</OrderingProvider>
       </main>
       <Footer settings={settings} categories={categories} />
-      <FloatingBasket />
     </>
   );
 }

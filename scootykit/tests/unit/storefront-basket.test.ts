@@ -116,6 +116,53 @@ describe("storefront wiring", () => {
     expect(read("app/(store)/layout.tsx")).toContain("<FloatingBasket />");
   });
 
+  it("has no cart button in the header bar; the cart link stays only in the mobile menu", () => {
+    const header = read("components/layout/header.tsx");
+    const drawer = header.indexOf("Mobile drawer");
+    const links = [...header.matchAll(/href="\/cart"/g)].map((m) => m.index ?? 0);
+    expect(drawer).toBeGreaterThan(0);
+    expect(links).toHaveLength(1);
+    expect(links[0]).toBeGreaterThan(drawer);
+  });
+
+  it("puts a Track Order button in the header bar and takes Track Order out of the menus", () => {
+    const header = read("components/layout/header.tsx");
+    const drawer = header.indexOf("Mobile drawer");
+    const track = [...header.matchAll(/href="\/track-order"/g)].map((m) => m.index ?? 0);
+    expect(track).toHaveLength(1);
+    expect(track[0]).toBeLessThan(drawer);
+    expect(header).toContain('<span className="hidden text-xs font-bold sm:inline">Track Order</span>');
+    const nav = header.slice(header.indexOf("const NAV_LINKS"), header.indexOf("];", header.indexOf("const NAV_LINKS")));
+    expect(nav).not.toContain("track-order");
+    expect(nav).toContain('"/contact"');
+  });
+
+  it("puts the basket right after the header in the page order, for keyboard and screen-reader users", () => {
+    const layout = read("app/(store)/layout.tsx");
+    const header = layout.indexOf("<Header ");
+    const basket = layout.indexOf("<FloatingBasket />");
+    const main = layout.indexOf("<main ");
+    expect(header).toBeGreaterThan(0);
+    expect(basket).toBeGreaterThan(header);
+    expect(main).toBeGreaterThan(basket);
+    expect(read("components/layout/floating-basket.tsx")).toMatch(/aria-label=\{`Cart \(/);
+  });
+
+  it("makes the basket a 16px tab on phones only and keeps tablet/desktop at 56 x 62", () => {
+    const css = read("components/layout/floating-basket.css");
+    expect(css).toMatch(/@media \(max-width: 639\.98px\)\s*\{\s*\.sk-basket\s*\{[^}]*width:\s*16px;[^}]*height:\s*64px/);
+    expect(css).toMatch(/@media \(min-width: 640px\)\s*\{\s*\.sk-basket\s*\{[^}]*width:\s*56px;[^}]*height:\s*62px/);
+  });
+
+  it("puts the hero buttons on one line on phones and leaves tablet/desktop as before", () => {
+    const hero = read("components/home/sections.tsx");
+    expect(hero).toContain("grid grid-cols-2 gap-2.5 sm:flex sm:flex-row sm:gap-3");
+    expect(hero).toContain('<span className="min-[410px]:hidden">Shop Now</span>');
+    expect(hero).toContain('<span className="hidden min-[410px]:inline">Shop Accessories</span>');
+    expect(hero).toContain('<span className="min-[410px]:hidden">Categories</span>');
+    expect(hero).toContain('<span className="hidden min-[410px]:inline">Explore Categories</span>');
+  });
+
   it("skips the flight with reduced motion", () => {
     expect(read("lib/client/fly-to-basket.ts")).toContain("(prefers-reduced-motion: reduce)");
   });
@@ -132,6 +179,7 @@ describe("storefront wiring", () => {
   it("guards the new branch from automatic Vercel deployments", () => {
     const vercel = JSON.parse(read("vercel.json"));
     expect(vercel.git.deploymentEnabled["storefront-basket-quickview"]).toBe(false);
+    expect(vercel.git.deploymentEnabled["storefront-mobile-polish"]).toBe(false);
     expect(vercel.git.deploymentEnabled.main).toBe(false);
   });
 });

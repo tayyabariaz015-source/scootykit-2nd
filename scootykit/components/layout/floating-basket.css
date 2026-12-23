@@ -54,6 +54,33 @@
   line-height: 1;
   box-shadow: 0 0 0 2px #55428b;
 }
+/* Phones: a slim tab that hugs the right edge. At 16px wide it stays inside the page's 16px side margin
+   (container-page px-4), so it never covers page text; the count sits above the bag inside the tab. */
+@media (max-width: 639.98px) {
+  .sk-basket {
+    width: 16px;
+    height: 64px;
+    padding-left: 0;
+    border-radius: 9px 0 0 9px;
+  }
+  .sk-basket-icon svg {
+    width: 12px;
+    height: 12px;
+  }
+  .sk-basket-icon:has(.sk-basket-count) {
+    margin-top: 17px;
+  }
+  .sk-basket-count {
+    top: -17px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+    font-size: 9px;
+    box-shadow: none;
+  }
+}
 @media (min-width: 640px) {
   .sk-basket {
     width: 56px;

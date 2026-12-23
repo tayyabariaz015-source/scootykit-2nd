@@ -162,7 +162,8 @@ for (const [label, mobile] of [
     check(`${label} ${name}: basket on screen`, basket && basket.w > 0);
     check(`${label} ${name}: basket pinned to the right edge`, basket && Math.abs(basket.r - vw.w) <= 1, basket && `right ${basket.r} of ${vw.w}`);
     check(`${label} ${name}: basket vertically centred`, basket && Math.abs(basket.y + basket.h / 2 - vw.h / 2) <= 2, basket && `centre ${basket.y + basket.h / 2} vs ${vw.h / 2}`);
-    check(`${label} ${name}: basket size`, basket && (mobile ? basket.w <= 40 : basket.w >= 52), basket && `${basket.w}×${basket.h}`);
+    check(`${label} ${name}: basket size`, basket && (mobile ? basket.w === 16 && basket.h === 64 : basket.w === 56 && basket.h === 62), basket && `${basket.w}×${basket.h}`);
+    check(`${label} ${name}: header has no cart button`, (await page.$$('header a[href="/cart"]')).length === 0);
     // Scroll so the back-to-top button appears too.
     await page.evaluate(() => window.scrollTo({ top: 1400, behavior: "instant" }));
     await sleep(500);
@@ -221,7 +222,7 @@ await section("desktop", async () => {
   let r = await rec(page);
   check("cart icon: a product image flies", r.flyers.length === 1 && r.flyers[0].src.length > 0 && r.flyers[0].parent === "BODY" && r.flyers[0].w === 56, JSON.stringify(r.flyers[0] ?? {}));
   check("cart icon: badge waits for the landing", (await badgeText(page)) === "" && r.flyers[0]?.badgeAtStart === "");
-  check("cart icon: header cart updates at once", (await page.$eval('header a[href="/cart"]', (a) => a.getAttribute("aria-label"))) === "Cart (1 items)");
+  check("cart icon: basket label waits for the landing too", (await page.$eval("[data-basket]", (a) => a.getAttribute("aria-label"))) === "Cart (0 items)");
   await sleep(1100);
   r = await rec(page);
   const ms = r.flyers[0]?.t1 && r.flyers[0].t1 - r.flyers[0].t0;
@@ -434,6 +435,175 @@ await section("reduced motion", async () => {
   check("reduced motion: no bounce", r.bounce === 0, `${r.bounce}`);
   check("reduced motion: message still announced", (await live(page)) === `Added ${A.name} to your cart. 1 item in your cart.`);
   await page.browserContext().close();
+});
+
+// ---------------------------------------------------------------------------
+// 4b. No header cart button; hero buttons on one line on phones; slim basket tab that covers no text;
+//     keyboard order. Phones 320/375/414, tablet 768, desktop 1440.
+// ---------------------------------------------------------------------------
+/** Text lines (of visible text in the page) that the basket covers. */
+const textUnderBasket = (page) =>
+  page.evaluate(() => {
+    const b = document.querySelector("[data-basket]").getBoundingClientRect();
+    const hits = [];
+    const walker = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const el = n.parentElement;
+      if (!el || el.closest("[data-basket], .sr-only, [aria-hidden=true]")) continue;
+      const st = getComputedStyle(el);
+      if (st.visibility === "hidden" || Number(st.opacity) === 0) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      for (const r of range.getClientRects()) {
+        if (r.width && r.right > b.left + 0.5 && r.left < b.right && r.bottom > b.top && r.top < b.bottom) hits.push(n.textContent.trim().slice(0, 40));
+      }
+    }
+    return hits;
+  });
+/** The Track Order button where the cart button used to be: last item of the header bar, purple, inside the page width. */
+const trackButton = (page) =>
+  page.evaluate(() => {
+    const bar = document.querySelector('header nav[aria-label="Account"]');
+    const items = [...bar.children].filter((e) => e.getBoundingClientRect().width > 0);
+    const a = bar.querySelector('a[href="/track-order"]');
+    if (!a) return null;
+    const r = a.getBoundingClientRect();
+    const box = document.querySelector("header .container-page").getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(document.querySelector("header .container-page")).paddingRight);
+    const navLinks = [...document.querySelectorAll('header nav[aria-label="Main"] a, header nav[aria-label="Main"] button')].map((e) => e.textContent.trim());
+    const sp = a.querySelector("span");
+    return {
+      last: items[items.length - 1] === a,
+      // not squeezed: the label stays on one line, nothing is cut, the icons keep their size
+      squeezed: a.scrollWidth > a.clientWidth + 0.5 || (getComputedStyle(sp).display !== "none" && sp.getClientRects().length !== 1) || items.some((e) => e !== a && Math.round(e.getBoundingClientRect().width) < 36),
+      text: a.innerText.trim(),
+      label: a.getAttribute("aria-label"),
+      bg: getComputedStyle(a).backgroundColor,
+      h: r.height,
+      top: r.top,
+      inside: r.right <= box.right - pad + 0.5,
+      overflow: bar.scrollWidth > bar.clientWidth + 0.5 || document.querySelector("header").scrollWidth > document.querySelector("header").clientWidth,
+      navHasTrack: navLinks.some((t) => /track order/i.test(t)),
+      navLinks,
+    };
+  });
+const heroButtons = (page) =>
+  page.evaluate(() => {
+    const row = document.querySelector('main a[href="/shop"]').parentElement;
+    return {
+      display: getComputedStyle(row).display,
+      dir: getComputedStyle(row).flexDirection,
+      buttons: [...row.querySelectorAll("a")].map((a) => {
+        const r = a.getBoundingClientRect();
+        const cs = getComputedStyle(a);
+        return { text: a.innerText.trim(), x: r.x, y: r.y, w: r.width, h: r.height, overflow: a.scrollWidth > a.clientWidth + 0.5, font: cs.fontSize, pad: cs.paddingLeft };
+      }),
+      content: row.getBoundingClientRect().width,
+      pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    };
+  });
+await section("header, hero buttons and slim tab", async () => {
+  for (const w of [320, 375, 414]) {
+    const ctx = await browser.createBrowserContext();
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.emulate({ viewport: { width: w, height: 800, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" });
+    await go(page, "/");
+    await sleep(900);
+    check(`${w}px: header has no cart button`, (await page.$$('header a[href="/cart"]')).length === 0);
+    const hdr = await page.$eval("header", (h) => ({ over: h.scrollWidth > h.clientWidth, wish: Boolean(h.querySelector('a[href="/wishlist"]')?.getBoundingClientRect().width), menu: Boolean(h.querySelector('[aria-label="Open menu"]')?.getBoundingClientRect().width) }));
+    check(`${w}px: header fits (menu, logo, wishlist), no overflow`, !hdr.over && hdr.wish && hdr.menu, JSON.stringify(hdr));
+    const tb = await trackButton(page);
+    check(`${w}px: Track Order button where the cart was (icon, purple, last in the bar)`, tb && tb.last && !tb.squeezed && tb.text === "" && tb.label === "Track Order" && tb.bg === "rgb(85, 66, 139)" && tb.h === 40 && tb.inside && !tb.overflow, JSON.stringify(tb));
+    await page.tap('header [aria-label="Open menu"]');
+    await page.waitForSelector('[role=dialog][aria-label="Menu"]');
+    const drawer = await page.$$eval('nav[aria-label="Mobile main"] a, nav[aria-label="Mobile main"] button', (els) => els.map((e) => e.textContent.trim()));
+    check(`${w}px: mobile menu has no Track Order entry`, drawer.length >= 4 && !drawer.some((t) => /track order/i.test(t)), drawer.join(" · "));
+    await page.tap('[role=dialog] [aria-label="Close menu"]:not(.absolute)');
+    await sleep(300);
+    await page.tap('header a[href="/track-order"]');
+    await page.waitForFunction(() => location.pathname === "/track-order", { timeout: 10000 }).catch(() => {});
+    check(`${w}px: Track Order button opens the tracking page`, new URL(page.url()).pathname === "/track-order", page.url());
+    await go(page, "/");
+    await sleep(600);
+    const hb = await heroButtons(page);
+    const [s, c] = hb.buttons;
+    const short = w < 410;
+    check(`${w}px: hero buttons side by side on one line`, hb.display === "grid" && Math.abs(s.y - c.y) < 1 && s.h === 52 && c.h === 52, `${hb.display}, y ${s.y}/${c.y}, h ${s.h}/${c.h}`);
+    check(`${w}px: each hero button half width`, Math.abs(s.w - c.w) < 1 && Math.abs(s.w + c.w + 10 - hb.content) < 1.5, `${s.w} + ${c.w} of ${hb.content}`);
+    check(`${w}px: hero labels fit without overflow`, !s.overflow && !c.overflow && !hb.pageOverflow, `${s.text} | ${c.text}`);
+    check(`${w}px: hero labels ${short ? "short" : "full"}`, short ? s.text === "Shop Now" && c.text === "Categories" : s.text === "Shop Accessories" && c.text === "Explore Categories", `${s.text} | ${c.text}`);
+    const tab = await rect(page, "[data-basket]");
+    check(`${w}px: basket is a slim tab on the right edge, middle`, tab.w === 16 && tab.h === 64 && Math.abs(tab.r - w) <= 0.5 && Math.abs(tab.y + tab.h / 2 - 400) <= 1, JSON.stringify(tab));
+    for (const y of [0, 500, 1200, 2000]) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+      await sleep(250);
+      const hits = await textUnderBasket(page);
+      check(`${w}px: basket covers no text (scrolled ${y}px)`, hits.length === 0, hits.slice(0, 3).join(" | "));
+    }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await sleep(200);
+    await page.screenshot({ path: `${OUT}/mobile-${w}-home.png` });
+    // The count sits inside the slim tab.
+    await page.evaluate((l) => localStorage.setItem("scootykit:cart:v1", JSON.stringify([l])), { productId: A.id, slug: A.slug, name: A.name, price: Number(A.price), salePrice: null, image: null, stock: A.stock, quantity: 3 });
+    await go(page, "/");
+    await sleep(600);
+    const inTab = await page.evaluate(() => {
+      const b = document.querySelector("[data-basket]").getBoundingClientRect();
+      const c = document.querySelector("[data-basket-count]").getBoundingClientRect();
+      return { count: document.querySelector("[data-basket-count]").textContent, inside: c.left >= b.left - 0.5 && c.right <= b.right + 0.5 && c.top >= b.top && c.bottom <= b.bottom };
+    });
+    check(`${w}px: count shown inside the slim tab`, inTab.count === "3" && inTab.inside, JSON.stringify(inTab));
+    await page.screenshot({ path: `${OUT}/mobile-${w}-basket-count.png`, clip: { x: w - 120, y: 330, width: 120, height: 140 } });
+    await ctx.close();
+  }
+  for (const [label, w, h] of [["tablet", 768, 1024], ["desktop", 1440, 900]]) {
+    const ctx = await browser.createBrowserContext();
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.setViewport({ width: w, height: h });
+    await go(page, "/");
+    await sleep(900);
+    check(`${label}: header has no cart button`, (await page.$$('header a[href="/cart"]')).length === 0);
+    const search = await rect(page, 'header form[role="search"]');
+    check(`${label}: search stays centred in the header`, Math.abs(search.x + search.w / 2 - w / 2) <= 1.5, `centre ${search.x + search.w / 2} of ${w}`);
+    const tb = await trackButton(page);
+    check(`${label}: Track Order button where the cart was (icon + text, purple, last in the bar, inside the page)`, tb && tb.last && !tb.squeezed && tb.text === "Track Order" && tb.bg === "rgb(85, 66, 139)" && tb.h === 40 && tb.inside && !tb.overflow, JSON.stringify(tb));
+    const searchClear = await page.evaluate(() => {
+      const s = document.querySelector('header form[role="search"]').getBoundingClientRect();
+      const n = document.querySelector('header nav[aria-label="Account"]').getBoundingClientRect();
+      return n.left - s.right;
+    });
+    check(`${label}: header buttons do not touch the search`, searchClear >= 12, `${searchClear}px apart`);
+    if (label === "desktop") check("desktop: main navigation has no Track Order", tb && !tb.navHasTrack && tb.navLinks.length === 5, tb?.navLinks.join(" · "));
+    const hb = await heroButtons(page);
+    const [s, c] = hb.buttons;
+    check(`${label}: hero buttons unchanged (row, full labels, 16px, 28px padding)`, hb.display === "flex" && hb.dir === "row" && s.text === "Shop Accessories" && c.text === "Explore Categories" && s.font === "16px" && c.font === "16px" && s.pad === "28px" && c.pad === "28px" && s.h === 52 && Math.abs(c.x - (s.x + s.w + 12)) < 1, `${hb.display} ${hb.dir} ${s.w}x${s.h} ${s.font} ${s.pad} | ${c.w}`);
+    const tab = await rect(page, "[data-basket]");
+    check(`${label}: basket unchanged (56 x 62)`, tab.w === 56 && tab.h === 62, `${tab.w}x${tab.h}`);
+    await page.screenshot({ path: `${OUT}/${label}-header-hero.png` });
+    if (label === "desktop") {
+      // Keyboard: the basket is the next stop after the header, before anything in the page itself.
+      const order = await page.evaluate(() => Boolean(document.querySelector("header").compareDocumentPosition(document.querySelector("[data-basket]")) & Node.DOCUMENT_POSITION_FOLLOWING) && Boolean(document.querySelector("[data-basket]").compareDocumentPosition(document.querySelector("main")) & Node.DOCUMENT_POSITION_FOLLOWING));
+      check("keyboard: basket comes right after the header, before the page content", order);
+      let reached = false;
+      let mainFirst = false;
+      for (let i = 0; i < 40 && !reached; i++) {
+        await page.keyboard.press("Tab");
+        const at = await page.evaluate(() => ({ basket: document.activeElement?.hasAttribute("data-basket"), inMain: Boolean(document.activeElement?.closest("main")) }));
+        reached = at.basket;
+        mainFirst ||= at.inMain;
+      }
+      check("keyboard: Tab reaches the basket before the page content", reached && !mainFirst);
+      const focus = await page.$eval("[data-basket]", (a) => ({ outline: getComputedStyle(a).outlineStyle, label: a.getAttribute("aria-label"), href: a.getAttribute("href") }));
+      check("keyboard: basket shows a focus ring and has a clear label", focus.outline === "solid" && focus.label === "Cart (0 items)" && focus.href === "/cart", JSON.stringify(focus));
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => location.pathname === "/cart", { timeout: 10000 }).catch(() => {});
+      check("keyboard: Enter on the basket opens the cart page", new URL(page.url()).pathname === "/cart", page.url());
+    }
+    await ctx.close();
+  }
 });
 
 // ---------------------------------------------------------------------------

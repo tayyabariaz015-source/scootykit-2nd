@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ChevronDown, Heart, LayoutGrid, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { ChevronDown, Heart, LayoutGrid, Menu, PackageSearch, Search, ShoppingBag, User, X } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
 import { CategoryIcon } from "@/components/ui/category-icon";
 import { groupCategories } from "@/lib/commerce/category-groups";
@@ -16,13 +16,12 @@ export interface NavCategory {
   icon: string;
 }
 
-// "Shop" is a dropdown; every other entry is a plain link.
+// "Shop" is a dropdown; every other entry is a plain link. Track Order is the button in the header bar.
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop", menu: true },
   { href: "/shop?sort=newest", label: "New Arrivals" },
   { href: "/shop?sort=popular", label: "Best Sellers" },
-  { href: "/track-order", label: "Track Order" },
   { href: "/contact", label: "Contact Us" },
 ];
 
@@ -124,8 +123,9 @@ export function Header({ categories }: { categories: NavCategory[] }) {
     <>
       <header className="sticky top-0 z-50 border-b border-line bg-card/95 backdrop-blur-md supports-[backdrop-filter]:bg-card/85">
         <div className="container-page">
-          {/* From md up, both side columns are the same width so the search sits in the true centre. */}
-          <div className="flex h-16 items-center gap-1.5 sm:gap-3 md:grid md:grid-cols-[14.25rem_minmax(0,1fr)_14.25rem] lg:grid-cols-[12.5rem_minmax(0,1fr)_12.5rem] lg:h-[74px] lg:gap-7">
+          {/* From md up, both side columns are the same width so the search sits in the true centre.
+              14.25rem fits Account + Wishlist + the Track Order button without squeezing them. */}
+          <div className="flex h-16 items-center gap-1.5 sm:gap-3 md:grid md:grid-cols-[14.25rem_minmax(0,1fr)_14.25rem] lg:h-[74px] lg:gap-7">
             <div className="flex items-center gap-1.5 sm:gap-3">
               <button className={cn(iconBtn, "-ml-2 lg:hidden")} onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}>
                 <Menu className="h-5.5 w-5.5" />
@@ -141,14 +141,16 @@ export function Header({ categories }: { categories: NavCategory[] }) {
                 <Heart className="h-5.5 w-5.5" />
                 <CountBadge count={wishlistCount} />
               </Link>
+              {/* Where the cart button used to be, in the same style. The floating basket
+                  (components/layout/floating-basket.tsx) opens the cart now. */}
               <Link
-                href="/cart"
+                href="/track-order"
                 className="relative inline-flex h-10 items-center gap-2 rounded-xl bg-purple-900 px-2.5 text-surface transition-colors hover:bg-purple-800 sm:px-3.5"
-                aria-label={`Cart (${cartCount} items)`}
+                aria-label="Track Order"
+                aria-current={pathname === "/track-order" ? "page" : undefined}
               >
-                <ShoppingBag className="h-4.5 w-4.5 text-lime-400" />
-                <span className="hidden text-xs font-bold sm:inline">Cart</span>
-                <CountBadge count={cartCount} />
+                <PackageSearch className="h-4.5 w-4.5 text-lime-400" />
+                <span className="hidden text-xs font-bold sm:inline">Track Order</span>
               </Link>
             </nav>
           </div>
