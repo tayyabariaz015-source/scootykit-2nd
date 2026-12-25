@@ -489,6 +489,18 @@ const trackButton = (page) =>
       navLinks,
     };
   });
+/** The small pill above the hero heading: text, lines, style, inside the page. */
+const heroBadge = (page) =>
+  page.evaluate(() => {
+    const p = document.querySelector("main h1").previousElementSibling;
+    const r = p.getBoundingClientRect();
+    const cs = getComputedStyle(p);
+    const range = document.createRange();
+    range.selectNodeContents(p.lastChild);
+    const lines = new Set([...range.getClientRects()].filter((x) => x.width).map((x) => Math.round(x.top))).size;
+    const dot = p.querySelector("span[aria-hidden=true]");
+    return { text: p.textContent.trim(), lines, font: cs.fontSize, weight: cs.fontWeight, pill: cs.borderRadius, dot: dot ? getComputedStyle(dot).backgroundColor : "", inside: r.left >= 0 && r.right <= document.documentElement.clientWidth, overflow: p.scrollWidth > p.clientWidth + 0.5 };
+  });
 const heroButtons = (page) =>
   page.evaluate(() => {
     const row = document.querySelector('main a[href="/shop"]').parentElement;
@@ -534,6 +546,8 @@ await section("header, hero buttons and phone basket", async () => {
     check(`${w}px: hero buttons side by side on one line`, hb.display === "grid" && Math.abs(s.y - c.y) < 1 && s.h === 52 && c.h === 52, `${hb.display}, y ${s.y}/${c.y}, h ${s.h}/${c.h}`);
     check(`${w}px: each hero button half width`, Math.abs(s.w - c.w) < 1 && Math.abs(s.w + c.w + 10 - hb.content) < 1.5, `${s.w} + ${c.w} of ${hb.content}`);
     check(`${w}px: hero labels fit without overflow`, !s.overflow && !c.overflow && !hb.pageOverflow, `${s.text} | ${c.text}`);
+    const badge = await heroBadge(page);
+    check(`${w}px: hero badge reads "Make every daily ride feel better", one line, same pill and lime dot`, badge.text === "Make every daily ride feel better" && badge.lines === 1 && badge.font === "12px" && badge.weight === "600" && parseFloat(badge.pill) >= 9999 && badge.dot === "rgb(208, 255, 0)" && badge.inside && !badge.overflow, JSON.stringify(badge));
     check(`${w}px: hero labels ${short ? "short" : "full"}`, short ? s.text === "Shop Now" && c.text === "Categories" : s.text === "Shop Accessories" && c.text === "Explore Categories", `${s.text} | ${c.text}`);
     const tab = await rect(page, "[data-basket]");
     check(`${w}px: basket on the right edge, middle, about 87% of the original 38 x 46`, tab.w === 33 && tab.h === 40 && Math.abs(tab.r - w) <= 0.5 && Math.abs(tab.y + tab.h / 2 - 400) <= 1, JSON.stringify(tab));
@@ -598,6 +612,8 @@ await section("header, hero buttons and phone basket", async () => {
     if (label === "desktop") check("desktop: main navigation has no Track Order", tb && !tb.navHasTrack && tb.navLinks.length === 5, tb?.navLinks.join(" · "));
     const hb = await heroButtons(page);
     const [s, c] = hb.buttons;
+    const badge = await heroBadge(page);
+    check(`${label}: hero badge reads "Make every daily ride feel better", one line, same pill and lime dot`, badge.text === "Make every daily ride feel better" && badge.lines === 1 && badge.font === "12px" && badge.weight === "600" && parseFloat(badge.pill) >= 9999 && badge.dot === "rgb(208, 255, 0)" && badge.inside && !badge.overflow, JSON.stringify(badge));
     check(`${label}: hero buttons unchanged (row, full labels, 16px, 28px padding)`, hb.display === "flex" && hb.dir === "row" && s.text === "Shop Accessories" && c.text === "Explore Categories" && s.font === "16px" && c.font === "16px" && s.pad === "28px" && c.pad === "28px" && s.h === 52 && Math.abs(c.x - (s.x + s.w + 12)) < 1, `${hb.display} ${hb.dir} ${s.w}x${s.h} ${s.font} ${s.pad} | ${c.w}`);
     const tab = await rect(page, "[data-basket]");
     check(`${label}: basket unchanged (56 x 62)`, tab.w === 56 && tab.h === 62, `${tab.w}x${tab.h}`);

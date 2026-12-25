@@ -2,6 +2,11 @@
 
 Newest first. Nothing here is live until it is merged to `main` and deployed with the owner's approval.
 
+## 2026-12-25: new hero badge text (owner request)
+
+### Changed
+- The small badge above the homepage hero heading now reads "Make every daily ride feel better" (was "Built for electric scooty & scooter riders in Pakistan"). Same pill, lime dot, font and size; one line down to 320px.
+
 ## 2026-12-23: bigger floating basket on phones (owner request)
 
 ### Changed
