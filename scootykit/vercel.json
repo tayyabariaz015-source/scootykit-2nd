@@ -9,6 +9,7 @@
       "storefront-mobile-polish": false,
       "footer-mobile-polish": false,
       "basket-mobile-size": false,
+      "hero-badge-text": false,
       "main": false
     }
   }

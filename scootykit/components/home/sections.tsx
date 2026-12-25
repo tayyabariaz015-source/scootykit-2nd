@@ -31,7 +31,7 @@ export function Hero({ settings }: { settings: StoreSettings }) {
         <div>
           <p style={{ "--sk-d": "0ms" } as React.CSSProperties} className="sk-hero-in mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-purple-900">
             <span className="h-2 w-2 shrink-0 rounded-full bg-lime-400 ring-1 ring-purple-900/30" aria-hidden="true" />
-            Built for electric scooty &amp; scooter riders in Pakistan
+            Make every daily ride feel better
           </p>
           <h1 style={{ "--sk-d": "100ms" } as React.CSSProperties} className="sk-hero-in font-display text-[2.5rem] font-extrabold leading-[1.04] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[4rem]">
             Upgrade Your Ride. <span className="text-purple-900">Ride Smarter.</span>
